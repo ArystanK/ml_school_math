@@ -14,7 +14,6 @@
 \externaldocument[L1-]{../Lecture1/lecture1}[../Lecture1/lecture1.pdf]
 \externaldocument[L3-]{lecture3}[lecture3.pdf]
 \externaldocument[L4-]{../Lecture4/lecture4}[../Lecture4/lecture4.pdf]
-\externaldocument[B-]{../Lecture4/appendix_measure}[../Lecture4/appendix_measure.pdf]
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, calc}
@@ -39,6 +38,8 @@
 }
 % Inline Python code, e.g. \py{np.linalg.solve(A, b)}; unlike \lstinline, it can break at spaces.
 \newcommand{\py}[1]{\texttt{\detokenize{#1}}}
+% Exercises assigned as graded homework are marked with \homework (as in the lectures).
+\newcommand{\homework}{\textcolor{red!70!black}{\textbf{Homework.}}}
 
 % Norms and inner products.
 \newcommand{\norm}[1]{\lVert #1 \rVert}
@@ -91,212 +92,15 @@
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-In Lecture~3, we used several facts without proof: that a continuous function on a closed and bounded set attains its maximum, that a function with continuous partial derivatives is differentiable (Theorem~\ref{L3-thm:C1}), that integrals depending on a parameter are continuous (in the proof of Proposition~\ref{L3-prop:leibniz}), the implicit function theorem in the proof of the Lagrange multiplier theorem (Theorem~\ref{L3-thm:lagrange}), the necessity of the KKT conditions (Theorem~\ref{L3-thm:kkt}), and the existence and uniqueness of solutions of differential equations (Theorem~\ref{L3-thm:picard}). We also met sets that are not open subsets of $\mathbb{R}^n$, but curved objects: spheres, the set of orthogonal matrices, and level sets of functions. And in Lectures~2 and~4, we worked with vector spaces of functions and of random variables, which are infinite-dimensional. This appendix provides the mathematical background.
+Lecture~3 develops the topology and the differential topology that its calculus needs: metric spaces, continuity and compactness (Section~\ref{L3-sec:functions} of Lecture~3), the inverse and implicit function theorems, submanifolds and tangent spaces (Section~\ref{L3-sec:constrained} of Lecture~3), and differential forms with Stokes' theorem (Section~\ref{L3-sec:forms} of Lecture~3). This appendix continues from there. It also proves the existence and uniqueness of solutions of differential equations (Theorem~\ref{L3-thm:picard} of Lecture~3), and it studies the vector spaces of functions and of random variables of Lectures~2 and~4, which are infinite-dimensional.
 \begin{itemize}
-    \item Sections~\ref{sec:metric}--\ref{sec:connected} are about topology, the mathematics of nearness and continuity. Its central notions are open sets, compactness and connectedness. Topology studies the properties of sets that do not change under continuous deformations.
-    \item Sections~\ref{sec:inverse}--\ref{sec:forms} are about differential topology, which studies manifolds, i.e., sets that look like $\mathbb{R}^k$ near each of their points, and differentiable maps between them. Its main tools are the inverse and implicit function theorems. The matrix groups of Lectures~1 and~2, such as the rotations, are manifolds as well, and they are Lie groups. Morse theory connects the critical points of a function, classified by the eigenvalues of its Hessian as in Lecture~3, with the shape of the space on which it is defined. Finally, differential forms, which are built from the tensors of Lecture~1, unify the integral theorems of Lecture~3 in one theorem of Stokes, and they detect holes in a space.
+    \item Section~\ref{sec:connected} adds the last basic notion of topology, connectedness. Topology studies the properties of sets that do not change under continuous deformations.
+    \item Sections~\ref{sec:lie-groups}--\ref{sec:de-rham} continue the differential topology of Lecture~3, the study of manifolds, i.e., sets that look like $\mathbb{R}^k$ near each of their points. The matrix groups of Lectures~1 and~2, such as the rotations, are manifolds and Lie groups. Gradient descent can run on a manifold. Morse theory connects the critical points of a function, classified by the eigenvalues of its Hessian as in Lecture~3, with the shape of the space on which it is defined. Finally, closed and exact differential forms detect holes in a space.
     \item Section~\ref{sec:ml} collects some places where these ideas appear in machine learning.
-    \item Sections~\ref{sec:banach}--\ref{sec:rkhs} are about functional analysis, i.e., linear algebra and analysis in infinite-dimensional vector spaces, such as spaces of functions. Its central notions are completeness, orthogonal projections and the spectral theorem for compact operators. They prove the existence theorem for differential equations of Lecture~3 and the Radon--Nikodym theorem of the appendix to Lecture~4, and they lead to Fourier series, to expansions of random functions, and to the theory of kernel methods. Section~\ref{sec:fa-ml} returns to machine learning.
+    \item Sections~\ref{sec:banach}--\ref{sec:rkhs} are about functional analysis, i.e., linear algebra and analysis in infinite-dimensional vector spaces, such as spaces of functions. Its central notions are completeness, orthogonal projections and the spectral theorem for compact operators. They prove the existence theorem for differential equations of Lecture~3 and the Radon--Nikodym theorem of Lecture~4, and they lead to Fourier series, to expansions of random functions, and to the theory of kernel methods. Section~\ref{sec:fa-ml} returns to machine learning.
     \item Section~\ref{sec:fisher} brings geometry and statistics together: a family of probability distributions is a manifold, and the Fisher information of Lecture~4 is a Riemannian metric on it. This explains the Cram\'er--Rao bound geometrically, shows that the distributions on finitely many outcomes form a piece of a sphere and the Gaussians a hyperbolic plane, and leads to the natural gradient.
 \end{itemize}
 We use the notation of Lecture~3: vectors in $\mathbb{R}^n$ are bold, and $\norm{\cdot}$ is the Euclidean norm unless we say otherwise. Elements of general vector spaces, such as functions, are written in normal font.
-
-\section{Metric Spaces and Open Sets}\label{sec:metric}
-
-\begin{definition}[Metric space]\label{def:metric}
-    A metric on a set $X$ is a function $d: X \times X \to \mathbb{R}$ such that for all $x, y, z \in X$:
-    \begin{enumerate}
-        \item $d(x, y) \geq 0$, and $d(x, y) = 0$ if and only if $x = y$;
-        \item $d(x, y) = d(y, x)$;
-        \item $d(x, z) \leq d(x, y) + d(y, z)$ (triangle inequality).
-    \end{enumerate}
-    A set with a metric is a metric space.
-\end{definition}
-
-\begin{example}\label{ex:metrics}
-    \begin{enumerate}
-        \item Every norm on a vector space defines a metric $d(\mathbf{x}, \mathbf{y}) = \norm{\mathbf{x} - \mathbf{y}}$ (Lecture~2). In particular, $\mathbb{R}^n$ with the $\ell_1$, $\ell_2$ or $\ell_\infty$ norm is a metric space.
-        \item On the space $C[a, b]$ of continuous functions on $[a, b]$, $d(f, g) = \max_{x \in [a, b]}|f(x) - g(x)|$ is a metric.
-        \item Every subset of a metric space is a metric space with the same metric. For example, the unit sphere $S^{n-1} = \{\mathbf{x} \in \mathbb{R}^n : \norm{\mathbf{x}} = 1\}$ is a metric space with the Euclidean distance.
-        \item On any set, the discrete metric $d(x, y) = 1$ for $x \neq y$ (and $d(x, x) = 0$) is a metric.
-    \end{enumerate}
-\end{example}
-
-\begin{definition}[Open and closed sets]\label{def:open-closed}
-    Let $(X, d)$ be a metric space. The open ball with center $x$ and radius $r > 0$ is $B(x, r) = \{y \in X : d(x, y) < r\}$. A set $U \subseteq X$ is open if for every $x \in U$ there is an $r > 0$ with $B(x, r) \subseteq U$. A set $C \subseteq X$ is closed if its complement $X \setminus C$ is open.
-\end{definition}
-
-For $X = \mathbb{R}^n$, this is the definition of open sets in Lecture~3. Closed is not the opposite of open: $\mathbb{R}^n$ and $\emptyset$ are both open and closed, and the half-open interval $[0, 1)$ is neither open nor closed in $\mathbb{R}$.
-
-\begin{proposition}\label{prop:open-sets}
-    In a metric space $X$:
-    \begin{enumerate}
-        \item every open ball is open;
-        \item every union of open sets is open, and every intersection of finitely many open sets is open;
-        \item every intersection of closed sets is closed, and every union of finitely many closed sets is closed.
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    (1) If $y \in B(x, r)$, let $s = r - d(x, y) > 0$. For $z \in B(y, s)$, the triangle inequality gives $d(x, z) \leq d(x, y) + d(y, z) < d(x, y) + s = r$, so $B(y, s) \subseteq B(x, r)$.
-
-    (2) If $x$ lies in a union of open sets, it lies in one of them, $U$, and some ball $B(x, r) \subseteq U$ lies in the union. If $x \in U_1 \cap \cdots \cap U_m$ with $B(x, r_i) \subseteq U_i$, then $B(x, \min_i r_i)$ lies in the intersection.
-
-    (3) Take complements in (2).
-\end{proof}
-
-Infinite intersections of open sets need not be open: $\bigcap_{k \geq 1}(-\frac{1}{k}, \frac{1}{k}) = \{0\}$. For a set $A \subseteq X$, the interior $\interior A$ is the union of all open sets contained in $A$ (the largest open subset of $A$), the closure $\overline{A}$ is the intersection of all closed sets containing $A$ (the smallest closed set containing $A$), and the boundary is $\partial A = \overline{A} \setminus \interior A$. For example, the closed ball $\{\mathbf{x} : \norm{\mathbf{x}} \leq 1\}$ in $\mathbb{R}^n$ has the open ball as interior and the sphere $S^{n-1}$ as boundary.
-
-\begin{definition}[Convergence]\label{def:convergence}
-    A sequence $(x_k)$ in a metric space converges to $x$ if $d(x_k, x) \to 0$ as $k \to \infty$. It is a Cauchy sequence if for every $\varepsilon > 0$ there is an $N$ with $d(x_k, x_l) < \varepsilon$ for all $k, l \geq N$.
-\end{definition}
-
-Closed sets are exactly the sets that cannot be left by taking limits.
-
-\begin{proposition}\label{prop:closed-limits}
-    A subset $C$ of a metric space $X$ is closed if and only if the limit of every convergent sequence of points of $C$ lies in $C$.
-\end{proposition}
-
-\begin{proof}
-    Let $C$ be closed, and let $x_k \in C$ converge to $x$. If $x \notin C$, then some ball $B(x, r)$ lies in the open set $X \setminus C$; but $x_k \in B(x, r)$ for large $k$, a contradiction. Conversely, suppose that $C$ is not closed. Then $X \setminus C$ is not open, so there is an $x \notin C$ such that every ball $B(x, \frac{1}{k})$ contains a point $x_k \in C$. Then $x_k \to x$, and $x \notin C$.
-\end{proof}
-
-\section{Continuity and Topological Spaces}\label{sec:continuity}
-
-Continuity can be described with open sets alone, without mentioning distances.
-
-\begin{proposition}\label{prop:continuity-open}
-    Let $f: X \to Y$ be a map between metric spaces. Then $f$ is continuous (at every point, in the $\varepsilon$-$\delta$ sense of Lecture~3) if and only if for every open set $V \subseteq Y$, the preimage $f^{-1}(V) = \{x \in X : f(x) \in V\}$ is open.
-\end{proposition}
-
-\begin{proof}
-    Let $f$ be continuous, $V \subseteq Y$ open, and $x \in f^{-1}(V)$. There is an $\varepsilon > 0$ with $B(f(x), \varepsilon) \subseteq V$, and by continuity a $\delta > 0$ such that $d(x, x') < \delta$ implies $d(f(x), f(x')) < \varepsilon$, i.e., $B(x, \delta) \subseteq f^{-1}(V)$. Conversely, if preimages of open sets are open, then for $x \in X$ and $\varepsilon > 0$, the set $f^{-1}(B(f(x), \varepsilon))$ is open and contains $x$, so it contains a ball $B(x, \delta)$; this is the $\varepsilon$-$\delta$ condition.
-\end{proof}
-
-Taking complements, $f$ is continuous if and only if preimages of closed sets are closed.
-
-\begin{corollary}\label{cor:level-sets-closed}
-    Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuous and $c \in \mathbb{R}$. Then the set $\{f < c\}$ is open, and the sublevel set $\{f \leq c\}$ and the level set $\{f = c\}$ are closed. The same holds for intersections of finitely many such sets.
-\end{corollary}
-
-\begin{proof}
-    These are the preimages of the open set $(-\infty, c)$ and the closed sets $(-\infty, c]$ and $\{c\}$.
-\end{proof}
-
-So the feasible sets of the constrained problems in Lecture~3, such as $\{\mathbf{x} : g_1(\mathbf{x}) \leq 0, \ldots, g_m(\mathbf{x}) \leq 0\}$ for continuous $g_i$, are closed. Similarly, the set $\mathrm{GL}(n, \mathbb{R})$ of invertible $n \times n$ matrices is open in $\mathbb{R}^{n \times n}$, as the preimage of the open set $\mathbb{R} \setminus \{0\}$ under the continuous function $\det$ (a polynomial in the entries).
-
-Proposition~\ref{prop:continuity-open} suggests an abstraction: forget the metric, and only remember which sets are open.
-
-\begin{definition}[Topological space]\label{def:topology}
-    A topology on a set $X$ is a collection $\mathcal{T}$ of subsets of $X$, called open sets, such that $\emptyset, X \in \mathcal{T}$, every union of sets in $\mathcal{T}$ lies in $\mathcal{T}$, and every intersection of finitely many sets in $\mathcal{T}$ lies in $\mathcal{T}$. A map $f: X \to Y$ between topological spaces is continuous if preimages of open sets are open. A homeomorphism is a continuous bijection whose inverse is also continuous; if one exists, $X$ and $Y$ are homeomorphic.
-\end{definition}
-
-By Proposition~\ref{prop:open-sets}, the open sets of a metric space form a topology. Two metrics can give the same topology: we will see in Theorem~\ref{thm:norms-equivalent} that all norms on $\mathbb{R}^n$ do. Homeomorphic spaces are the same from the point of view of topology: a homeomorphism matches up their open sets, convergent sequences, continuous functions, and so on.
-
-\begin{example}\label{ex:homeomorphisms}
-    \begin{enumerate}
-        \item The sigmoid function is a homeomorphism from $\mathbb{R}$ to $(0, 1)$, with the continuous inverse $p \mapsto \log\frac{p}{1 - p}$ (the logit). Similarly, $\tanh$ is a homeomorphism $\mathbb{R} \to (-1, 1)$. So bounded and unbounded sets can be homeomorphic: lengths and distances are not topological properties.
-        \item The open ball $B(\mathbf{0}, 1) \subseteq \mathbb{R}^n$ is homeomorphic to $\mathbb{R}^n$, via $\mathbf{x} \mapsto \frac{\mathbf{x}}{1 - \norm{\mathbf{x}}}$, with the inverse $\mathbf{y} \mapsto \frac{\mathbf{y}}{1 + \norm{\mathbf{y}}}$.
-        \item A square and a disk in $\mathbb{R}^2$ are homeomorphic (rescale each ray from the center), and so are a circle and the boundary of a square: corners are not a topological property. But a circle and an interval are not homeomorphic (Example~\ref{ex:connected}).
-    \end{enumerate}
-\end{example}
-
-\section{Compactness}\label{sec:compact}
-
-The real numbers have no gaps. This is the completeness axiom, which we take as one of the defining properties of $\mathbb{R}$: every nonempty set of real numbers that is bounded above has a least upper bound (supremum). It implies that every bounded monotone sequence of real numbers converges (to the supremum or the infimum of its values).
-
-\begin{theorem}[Bolzano--Weierstrass]\label{thm:bolzano}
-    Every bounded sequence in $\mathbb{R}^n$ has a convergent subsequence.
-\end{theorem}
-
-\begin{proof}
-    First let $n = 1$. Call an index $k$ a peak if $x_k \geq x_l$ for all $l > k$. If there are infinitely many peaks $k_1 < k_2 < \cdots$, then $x_{k_1} \geq x_{k_2} \geq \cdots$ is a monotone subsequence. Otherwise, there is an index $k_1$ after which there are no peaks; then $k_1$ is not a peak, so $x_{k_2} > x_{k_1}$ for some $k_2 > k_1$; $k_2$ is not a peak either, and so on. This gives an increasing subsequence. In both cases, the monotone subsequence is bounded, so it converges. For $n > 1$, choose a subsequence whose first coordinates converge, then a subsequence of it whose second coordinates converge, and so on; after $n$ steps all coordinates converge.
-\end{proof}
-
-\begin{corollary}\label{cor:complete}
-    $\mathbb{R}^n$ is complete: every Cauchy sequence in $\mathbb{R}^n$ converges.
-\end{corollary}
-
-\begin{proof}
-    A Cauchy sequence $(\mathbf{x}_k)$ is bounded (all terms after some $N$ lie within distance $1$ of $\mathbf{x}_N$), so by Theorem~\ref{thm:bolzano} a subsequence converges to some $\mathbf{x}$. For $\varepsilon > 0$, choose $N$ such that $\norm{\mathbf{x}_k - \mathbf{x}_l} < \varepsilon$ for $k, l \geq N$, and an element $\mathbf{x}_l$ of the subsequence with $l \geq N$ and $\norm{\mathbf{x}_l - \mathbf{x}} < \varepsilon$. Then $\norm{\mathbf{x}_k - \mathbf{x}} < 2\varepsilon$ for all $k \geq N$.
-\end{proof}
-
-\begin{definition}[Compact set]\label{def:compact}
-    A subset $K$ of a metric space is compact if every sequence in $K$ has a subsequence that converges to a point of $K$.
-\end{definition}
-
-(In general topological spaces, one defines compactness with open covers: $K$ is compact if every collection of open sets that covers $K$ contains finitely many sets that already cover $K$. For metric spaces, the two definitions agree; we do not prove this.)
-
-\begin{theorem}[Heine--Borel]\label{thm:heine-borel}
-    A subset of $\mathbb{R}^n$ is compact if and only if it is closed and bounded.
-\end{theorem}
-
-\begin{proof}
-    Let $K$ be closed and bounded, and let $(\mathbf{x}_k)$ be a sequence in $K$. By Theorem~\ref{thm:bolzano}, a subsequence converges, and by Proposition~\ref{prop:closed-limits}, its limit lies in $K$. Conversely, if $K$ is unbounded, there are $\mathbf{x}_k \in K$ with $\norm{\mathbf{x}_k} \geq k$, and no subsequence converges, since convergent sequences are bounded. If $K$ is not closed, there is a sequence in $K$ that converges to a point outside $K$ (Proposition~\ref{prop:closed-limits}), and all its subsequences converge to the same point, so none converges to a point of $K$.
-\end{proof}
-
-For example, spheres, closed balls (for any norm), and the set $\mathrm{O}(n)$ of orthogonal matrices are compact. $\mathrm{O}(n)$ is closed, as the preimage of $\{I\}$ under the continuous map $Q \mapsto Q^\top Q$, and bounded, since $\norm{Q}_F^2 = \tr(Q^\top Q) = n$. The hyperbola $\{xy = 1\}$ is closed but unbounded, and the open ball is bounded but not closed; neither is compact.
-
-\begin{theorem}[Extreme value theorem]\label{thm:extreme-value}
-    Let $K$ be a nonempty compact set, and let $f: K \to \mathbb{R}$ be continuous. Then $f$ attains a minimum and a maximum on $K$.
-\end{theorem}
-
-\begin{proof}
-    Let $m = \inf\{f(\mathbf{x}) : \mathbf{x} \in K\}$, where we allow $m = -\infty$. Choose $\mathbf{x}_k \in K$ with $f(\mathbf{x}_k) \to m$. A subsequence converges to some $\mathbf{x}^* \in K$, and by continuity, $f(\mathbf{x}^*) = m$. So $m$ is finite, and it is the minimum. For the maximum, apply this to $-f$.
-\end{proof}
-
-This justifies the claims in Lecture~3 that $f(x, y) = x + y$ and the Rayleigh quotient $\mathbf{x}^\top A\mathbf{x}$ attain their maxima on the unit sphere (Examples~\ref{L3-ex:lagrange-circle} and~\ref{L3-ex:lagrange-eigen} of Lecture~3). On $\mathbb{R}^n$, which is not compact, a minimum need not exist, but the following condition is often enough.
-
-\begin{proposition}[Coercive functions]\label{prop:coercive}
-    Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuous and coercive, i.e., $f(\mathbf{x}) \to \infty$ as $\norm{\mathbf{x}} \to \infty$. Then $f$ has a global minimum.
-\end{proposition}
-
-\begin{proof}
-    Fix any $\mathbf{x}_0$. The sublevel set $S = \{f \leq f(\mathbf{x}_0)\}$ is closed (Corollary~\ref{cor:level-sets-closed}) and bounded (by coercivity), so it is compact and nonempty, and $f$ has a minimum $\mathbf{x}^*$ on $S$. Points outside $S$ have values larger than $f(\mathbf{x}_0) \geq f(\mathbf{x}^*)$, so $\mathbf{x}^*$ is a global minimum.
-\end{proof}
-
-\begin{example}\label{ex:existence-ml}
-    A loss $L(\mathbf{w}) \geq 0$ plus a ridge penalty, $L(\mathbf{w}) + \lambda\norm{\mathbf{w}}^2$ with $\lambda > 0$, is coercive, so it has a global minimum whenever $L$ is continuous. Without regularization, a minimum need not exist: for logistic regression with the single training example $x = 1$, $y = 1$, the loss $\log(1 + e^{-w})$ decreases towards $0$ as $w \to \infty$, but never reaches it. The same happens for every linearly separable data set, where scaling up a separating weight vector always decreases the loss.
-\end{example}
-
-On a compact set, continuity is automatically uniform.
-
-\begin{proposition}[Uniform continuity]\label{prop:uniform-continuity}
-    Let $K \subseteq \mathbb{R}^n$ be compact, and let $f: K \to \mathbb{R}$ be continuous. Then $f$ is uniformly continuous: for every $\varepsilon > 0$, there is a $\delta > 0$ such that $|f(\mathbf{x}) - f(\mathbf{y})| < \varepsilon$ for all $\mathbf{x}, \mathbf{y} \in K$ with $\norm{\mathbf{x} - \mathbf{y}} < \delta$.
-\end{proposition}
-
-\begin{proof}
-    Otherwise, there are an $\varepsilon > 0$ and points $\mathbf{x}_k, \mathbf{y}_k \in K$ with $\norm{\mathbf{x}_k - \mathbf{y}_k} < \frac{1}{k}$ and $|f(\mathbf{x}_k) - f(\mathbf{y}_k)| \geq \varepsilon$ for every $k$. A subsequence $(\mathbf{x}_{k_l})$ converges to some $\mathbf{x} \in K$, and then $\mathbf{y}_{k_l} \to \mathbf{x}$ as well. By continuity, $f(\mathbf{x}_{k_l}) - f(\mathbf{y}_{k_l}) \to f(\mathbf{x}) - f(\mathbf{x}) = 0$, which contradicts $|f(\mathbf{x}_{k_l}) - f(\mathbf{y}_{k_l})| \geq \varepsilon$.
-\end{proof}
-
-The point is that $\delta$ depends only on $\varepsilon$, not on the points. On a set that is not compact, this can fail: $f(x) = x^2$ is continuous on $\mathbb{R}$, but $f(x + \delta) - f(x) = 2x\delta + \delta^2$ is large for large $x$, however small $\delta > 0$ is.
-
-\begin{corollary}[Integrals depending on a parameter]\label{cor:parameter-integrals}
-    Let $h(x, \theta)$ be continuous for $x \in [a, b]$ and $\theta$ in an open interval $I$. Then $H(\theta) = \int_a^b h(x, \theta)\, dx$ is continuous on $I$.
-\end{corollary}
-
-\begin{proof}
-    Fix $\theta_0 \in I$, and choose $r > 0$ with $[\theta_0 - r, \theta_0 + r] \subseteq I$. The set $K = [a, b] \times [\theta_0 - r, \theta_0 + r]$ is closed and bounded, hence compact, so $h$ is uniformly continuous on $K$. For $\varepsilon > 0$, choose $\delta \leq r$ as in Proposition~\ref{prop:uniform-continuity}. If $|\theta - \theta_0| < \delta$, then $(x, \theta)$ and $(x, \theta_0)$ have the distance $|\theta - \theta_0| < \delta$ for every $x$, so
-    \[|H(\theta) - H(\theta_0)| \leq \int_a^b |h(x, \theta) - h(x, \theta_0)|\, dx \leq (b - a)\varepsilon. \qedhere\]
-\end{proof}
-
-Applied to $h = \frac{\partial f}{\partial\theta}$, this fills the gap in the proof of the Leibniz rule (Proposition~\ref{L3-prop:leibniz} of Lecture~3).
-
-Compactness also explains why all norms on $\mathbb{R}^n$ lead to the same notions of convergence and continuity, as claimed in Lecture~3.
-
-\begin{theorem}[Equivalence of norms]\label{thm:norms-equivalent}
-    For every norm $N$ on $\mathbb{R}^n$, there are constants $0 < c \leq C$ with $c\norm{\mathbf{x}} \leq N(\mathbf{x}) \leq C\norm{\mathbf{x}}$ for all $\mathbf{x}$. Consequently, all norms on $\mathbb{R}^n$ define the same open sets.
-\end{theorem}
-
-\begin{proof}
-    Writing $\mathbf{x} = \sum_i x_i\mathbf{e}_i$, the triangle inequality and the Cauchy--Schwarz inequality give
-    \[N(\mathbf{x}) \leq \sum_i |x_i| N(\mathbf{e}_i) \leq \Big(\sum_i N(\mathbf{e}_i)^2\Big)^{1/2}\norm{\mathbf{x}} = C\norm{\mathbf{x}}.\]
-    In particular, $|N(\mathbf{x}) - N(\mathbf{y})| \leq N(\mathbf{x} - \mathbf{y}) \leq C\norm{\mathbf{x} - \mathbf{y}}$, so $N$ is continuous. By Theorem~\ref{thm:extreme-value}, $N$ attains a minimum $c$ on the compact unit sphere $S^{n-1}$, and $c > 0$ since $N$ is positive on $S^{n-1}$. For $\mathbf{x} \neq \mathbf{0}$, $N(\mathbf{x}) = \norm{\mathbf{x}}\, N\big(\frac{\mathbf{x}}{\norm{\mathbf{x}}}\big) \geq c\norm{\mathbf{x}}$. Finally, the inequalities show that every $N$-ball around a point contains a Euclidean ball around it and vice versa, so the open sets are the same.
-\end{proof}
-
-\begin{remark}[Infinite dimensions]\label{rem:infinite-dimensions}
-    In infinite-dimensional spaces, closed and bounded sets need not be compact, and different norms can give different topologies. For example, in the space $\ell^2$ of square-summable sequences (Section~\ref{sec:banach}), the unit sequences $e_1, e_2, \ldots$ lie in the closed unit ball, but $\norm{e_j - e_k} = \sqrt{2}$ for $j \neq k$, so no subsequence converges. This is one reason why analysis in function spaces, such as the spaces of functions in Lecture~2, is harder than in $\mathbb{R}^n$ (Sections~\ref{sec:banach}--\ref{sec:rkhs}).
-\end{remark}
 
 \section{Connectedness}\label{sec:connected}
 
@@ -331,173 +135,7 @@ Together, (1) and (2) give the intermediate value theorem: a continuous function
     \end{enumerate}
 \end{example}
 
-\section{The Inverse Function Theorem}\label{sec:inverse}
-
-From now on, we combine topology with derivatives. A map is smooth if all its partial derivatives of all orders exist and are continuous, and a diffeomorphism is a smooth bijection with a smooth inverse. We first fill a gap from Lecture~3, using a vector-valued version of the mean value theorem.
-
-\begin{lemma}[Mean value inequality]\label{lem:mean-value}
-    Let $\mathbf{g}: U \to \mathbb{R}^m$ be continuously differentiable on an open set $U \subseteq \mathbb{R}^n$ that contains the segment between $\mathbf{x}$ and $\mathbf{y}$. Then
-    \[\norm{\mathbf{g}(\mathbf{y}) - \mathbf{g}(\mathbf{x})} \leq \sup_{\mathbf{z} \in [\mathbf{x}, \mathbf{y}]} \norm{D\mathbf{g}(\mathbf{z})}_2 \, \norm{\mathbf{y} - \mathbf{x}},\]
-    where $\norm{\cdot}_2$ is the spectral norm of Lecture~2.
-\end{lemma}
-
-\begin{proof}
-    Let $\mathbf{u} = \mathbf{g}(\mathbf{y}) - \mathbf{g}(\mathbf{x})$, and assume $\mathbf{u} \neq \mathbf{0}$. The function $\psi(t) = \mathbf{u}^\top\mathbf{g}(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))$ has $\psi(1) - \psi(0) = \norm{\mathbf{u}}^2$. By the mean value theorem and the chain rule, $\psi(1) - \psi(0) = \psi'(\tau) = \mathbf{u}^\top D\mathbf{g}(\mathbf{z})(\mathbf{y} - \mathbf{x})$ with $\mathbf{z} = \mathbf{x} + \tau(\mathbf{y} - \mathbf{x})$. By the Cauchy--Schwarz inequality, $\norm{\mathbf{u}}^2 \leq \norm{\mathbf{u}}\,\norm{D\mathbf{g}(\mathbf{z})}_2\,\norm{\mathbf{y} - \mathbf{x}}$; divide by $\norm{\mathbf{u}}$.
-\end{proof}
-
-\begin{proposition}[Theorem~\ref{L3-thm:C1} of Lecture~3]\label{prop:C1}
-    If all partial derivatives of $f: U \to \mathbb{R}$ exist in a ball around $\mathbf{x}$ and are continuous at $\mathbf{x}$, then $f$ is differentiable at $\mathbf{x}$.
-\end{proposition}
-
-\begin{proof}
-    For small $\mathbf{h}$, let $\mathbf{z}_0 = \mathbf{x}$ and $\mathbf{z}_j = \mathbf{x} + h_1\mathbf{e}_1 + \cdots + h_j\mathbf{e}_j$, so that $\mathbf{z}_n = \mathbf{x} + \mathbf{h}$. The points $\mathbf{z}_{j-1}$ and $\mathbf{z}_j$ differ only in the $j$-th coordinate, so by the mean value theorem in one variable, $f(\mathbf{z}_j) - f(\mathbf{z}_{j-1}) = \frac{\partial f}{\partial x_j}(\boldsymbol{\xi}_j)h_j$ for a point $\boldsymbol{\xi}_j$ between them. Adding these equations,
-    \[\big|f(\mathbf{x} + \mathbf{h}) - f(\mathbf{x}) - \nabla f(\mathbf{x})^\top\mathbf{h}\big| = \Big|\sum_{j=1}^n \Big(\frac{\partial f}{\partial x_j}(\boldsymbol{\xi}_j) - \frac{\partial f}{\partial x_j}(\mathbf{x})\Big)h_j\Big| \leq \sum_{j=1}^n \Big|\frac{\partial f}{\partial x_j}(\boldsymbol{\xi}_j) - \frac{\partial f}{\partial x_j}(\mathbf{x})\Big| \, \norm{\mathbf{h}}.\]
-    As $\mathbf{h} \to \mathbf{0}$, all $\boldsymbol{\xi}_j \to \mathbf{x}$, so the sum tends to $0$ by the continuity of the partial derivatives at $\mathbf{x}$.
-\end{proof}
-
-The key tool of this section is a simple but powerful theorem about solving equations by iteration.
-
-\begin{theorem}[Banach fixed-point theorem]\label{thm:banach}
-    Let $C \subseteq \mathbb{R}^n$ be closed and nonempty, and let $T: C \to C$ be a contraction, i.e., $\norm{T(\mathbf{x}) - T(\mathbf{y})} \leq q\norm{\mathbf{x} - \mathbf{y}}$ for all $\mathbf{x}, \mathbf{y} \in C$, with a constant $q < 1$. Then $T$ has exactly one fixed point $\mathbf{x}^* = T(\mathbf{x}^*)$. For every $\mathbf{x}_0 \in C$, the iterates $\mathbf{x}_{k+1} = T(\mathbf{x}_k)$ converge to $\mathbf{x}^*$, and
-    \[\norm{\mathbf{x}_k - \mathbf{x}^*} \leq \frac{q^k}{1 - q}\norm{\mathbf{x}_1 - \mathbf{x}_0}.\]
-\end{theorem}
-
-\begin{proof}
-    By induction, $\norm{\mathbf{x}_{j+1} - \mathbf{x}_j} \leq q^j\norm{\mathbf{x}_1 - \mathbf{x}_0}$. For $l > k$, the triangle inequality and the geometric series give
-    \[\norm{\mathbf{x}_l - \mathbf{x}_k} \leq \sum_{j=k}^{l-1} q^j\norm{\mathbf{x}_1 - \mathbf{x}_0} \leq \frac{q^k}{1 - q}\norm{\mathbf{x}_1 - \mathbf{x}_0}.\]
-    So $(\mathbf{x}_k)$ is a Cauchy sequence, which converges to some $\mathbf{x}^*$ by Corollary~\ref{cor:complete}, and $\mathbf{x}^* \in C$ since $C$ is closed. Since $T$ is continuous, $T(\mathbf{x}^*) = \lim T(\mathbf{x}_k) = \lim \mathbf{x}_{k+1} = \mathbf{x}^*$. Letting $l \to \infty$ in the inequality gives the error bound. If $\mathbf{y}^*$ is another fixed point, then $\norm{\mathbf{x}^* - \mathbf{y}^*} = \norm{T(\mathbf{x}^*) - T(\mathbf{y}^*)} \leq q\norm{\mathbf{x}^* - \mathbf{y}^*}$, so $\mathbf{x}^* = \mathbf{y}^*$.
-\end{proof}
-
-\begin{example}\label{ex:dottie}
-    The function $T(x) = \cos x$ maps $[0, 1]$ into $[\cos 1, 1] \subseteq [0, 1]$, and $|T'(x)| = |\sin x| \leq \sin 1 \approx 0.841$ there, so it is a contraction with $q = \sin 1$ (by the mean value theorem). So the equation $\cos x = x$ has exactly one solution in $[0, 1]$, $x^* = 0.739085\ldots$, and pressing the cosine key of a calculator repeatedly finds it. Starting at $x_0 = 1$, the error bound guarantees an accuracy of $10^{-6}$ after $87$ steps; in fact, $32$ steps suffice. Gradient descent on a quadratic function with $\rho < 1$ (Theorem~\ref{L3-thm:gd-quadratic} of Lecture~3) is another example of a contraction.
-\end{example}
-
-\begin{corollary}[Invertible residual layers]\label{cor:residual}
-    Let $\mathbf{g}: \mathbb{R}^n \to \mathbb{R}^n$ satisfy $\norm{\mathbf{g}(\mathbf{x}) - \mathbf{g}(\mathbf{y})} \leq q\norm{\mathbf{x} - \mathbf{y}}$ with $q < 1$. Then the residual layer $\mathbf{f}(\mathbf{x}) = \mathbf{x} + \mathbf{g}(\mathbf{x})$ is a homeomorphism of $\mathbb{R}^n$, and $\mathbf{f}^{-1}(\mathbf{y})$ is the limit of the iteration $\mathbf{x}_{k+1} = \mathbf{y} - \mathbf{g}(\mathbf{x}_k)$.
-\end{corollary}
-
-\begin{proof}
-    For fixed $\mathbf{y}$, the map $T(\mathbf{x}) = \mathbf{y} - \mathbf{g}(\mathbf{x})$ is a contraction of $\mathbb{R}^n$, and $\mathbf{f}(\mathbf{x}) = \mathbf{y}$ if and only if $\mathbf{x} = T(\mathbf{x})$. By Theorem~\ref{thm:banach}, there is exactly one solution, so $\mathbf{f}$ is bijective. It is continuous, and so is its inverse: $\norm{\mathbf{x} - \mathbf{x}'} \leq \norm{\mathbf{f}(\mathbf{x}) - \mathbf{f}(\mathbf{x}')} + \norm{\mathbf{g}(\mathbf{x}) - \mathbf{g}(\mathbf{x}')} \leq \norm{\mathbf{f}(\mathbf{x}) - \mathbf{f}(\mathbf{x}')} + q\norm{\mathbf{x} - \mathbf{x}'}$, so $\norm{\mathbf{f}^{-1}(\mathbf{y}) - \mathbf{f}^{-1}(\mathbf{y}')} \leq \frac{1}{1 - q}\norm{\mathbf{y} - \mathbf{y}'}$.
-\end{proof}
-
-Invertible neural networks used in normalizing flows (Remark~\ref{L3-rem:change-of-variables} of Lecture~3) are built from such layers: constraining the Lipschitz constant of each residual branch (e.g., by normalizing the spectral norms of its weight matrices) makes the whole network invertible. A diffeomorphism must have invertible Jacobians everywhere, by the chain rule applied to $\mathbf{f}^{-1} \circ \mathbf{f} = \mathrm{id}$. The inverse function theorem is a local converse.
-
-\begin{theorem}[Inverse function theorem]\label{thm:inverse-function}
-    Let $\mathbf{f}: U \to \mathbb{R}^n$ be continuously differentiable on an open set $U \subseteq \mathbb{R}^n$, and let $D\mathbf{f}(\mathbf{a})$ be invertible. Then there are open sets $V \ni \mathbf{a}$ and $W \ni \mathbf{f}(\mathbf{a})$ such that $\mathbf{f}$ maps $V$ bijectively onto $W$, and the inverse $\mathbf{f}^{-1}: W \to V$ is continuously differentiable, with
-    \[D(\mathbf{f}^{-1})(\mathbf{f}(\mathbf{x})) = D\mathbf{f}(\mathbf{x})^{-1} \qquad \text{for } \mathbf{x} \in V.\]
-    If $\mathbf{f}$ is smooth, so is $\mathbf{f}^{-1}$.
-\end{theorem}
-
-\begin{proof}[Sketch of proof]
-    Replacing $\mathbf{f}(\mathbf{x})$ by $D\mathbf{f}(\mathbf{a})^{-1}\big(\mathbf{f}(\mathbf{a} + \mathbf{x}) - \mathbf{f}(\mathbf{a})\big)$, we may assume $\mathbf{a} = \mathbf{0}$, $\mathbf{f}(\mathbf{0}) = \mathbf{0}$ and $D\mathbf{f}(\mathbf{0}) = I$. Then $\mathbf{g}(\mathbf{x}) = \mathbf{x} - \mathbf{f}(\mathbf{x})$ has $D\mathbf{g}(\mathbf{0}) = 0$, so by continuity there is an $r > 0$ such that the closed ball $\overline{B}_r = \{\norm{\mathbf{x}} \leq r\}$ lies in $U$ and $\norm{D\mathbf{g}(\mathbf{x})}_2 \leq \frac{1}{2}$ on it. By Lemma~\ref{lem:mean-value}, $\mathbf{g}$ is a contraction on $\overline{B}_r$ with $q = \frac{1}{2}$, and $\norm{\mathbf{g}(\mathbf{x})} \leq \frac{1}{2}\norm{\mathbf{x}}$. For $\norm{\mathbf{y}} < \frac{r}{2}$, the map $T(\mathbf{x}) = \mathbf{y} + \mathbf{g}(\mathbf{x})$ maps $\overline{B}_r$ into itself, since $\norm{T(\mathbf{x})} \leq \frac{r}{2} + \frac{r}{2}$, and it is a contraction. Its unique fixed point is the unique $\mathbf{x} \in \overline{B}_r$ with $\mathbf{f}(\mathbf{x}) = \mathbf{y}$, and it satisfies $\norm{\mathbf{x}} \leq \norm{\mathbf{y}} + \frac{1}{2}\norm{\mathbf{x}}$, i.e., $\norm{\mathbf{x}} \leq 2\norm{\mathbf{y}} < r$. So with $W = B(\mathbf{0}, \frac{r}{2})$ and $V = B(\mathbf{0}, r) \cap \mathbf{f}^{-1}(W)$, $\mathbf{f}: V \to W$ is bijective, and as in Corollary~\ref{cor:residual}, the inverse is continuous. One can show that it is also differentiable; then the chain rule applied to $\mathbf{f}^{-1}(\mathbf{f}(\mathbf{x})) = \mathbf{x}$ gives $D(\mathbf{f}^{-1})(\mathbf{f}(\mathbf{x}))\,D\mathbf{f}(\mathbf{x}) = I$.
-\end{proof}
-
-\begin{example}\label{ex:local-inverse}
-    \begin{enumerate}
-        \item Polar coordinates $\mathbf{f}(r, \varphi) = (r\cos\varphi, r\sin\varphi)$ have $\det D\mathbf{f} = r$ (Example~\ref{L3-ex:polar} of Lecture~3). So near every point with $r > 0$, they have a smooth local inverse. But $\mathbf{f}$ is not injective, since $\mathbf{f}(r, \varphi + 2\pi) = \mathbf{f}(r, \varphi)$: the theorem is only local.
-        \item The map $F(x, y) = (x^2 - y^2, 2xy)$, i.e., $z \mapsto z^2$ for $z = x + iy$, has $\det DF = 4(x^2 + y^2)$. Near every point $z \neq 0$, it has a local inverse, a ``branch of the square root''. Globally, it is two-to-one, since $F(-z) = F(z)$, and at $z = 0$, it is not even locally injective.
-    \end{enumerate}
-\end{example}
-
-\section{The Implicit Function Theorem}\label{sec:implicit}
-
-When can an equation $F(\mathbf{x}, \mathbf{y}) = \mathbf{0}$ be solved for some of the variables? We write points of $\mathbb{R}^{k + m}$ as $(\mathbf{x}, \mathbf{y})$ with $\mathbf{x} \in \mathbb{R}^k$ and $\mathbf{y} \in \mathbb{R}^m$, and split the Jacobian of $F: \mathbb{R}^{k+m} \to \mathbb{R}^m$ into the $m \times k$ matrix $D_{\mathbf{x}}F$ and the square $m \times m$ matrix $D_{\mathbf{y}}F$ of partial derivatives with respect to $\mathbf{x}$ and $\mathbf{y}$.
-
-\begin{theorem}[Implicit function theorem]\label{thm:implicit-function}
-    Let $F: U \to \mathbb{R}^m$ be continuously differentiable on an open set $U \subseteq \mathbb{R}^{k+m}$, let $F(\mathbf{a}, \mathbf{b}) = \mathbf{0}$, and let $D_{\mathbf{y}}F(\mathbf{a}, \mathbf{b})$ be invertible. Then there are open sets $V \ni \mathbf{a}$ and $W \ni (\mathbf{a}, \mathbf{b})$ and a continuously differentiable function $\mathbf{g}: V \to \mathbb{R}^m$ with $\mathbf{g}(\mathbf{a}) = \mathbf{b}$, such that for $(\mathbf{x}, \mathbf{y}) \in W$,
-    \[F(\mathbf{x}, \mathbf{y}) = \mathbf{0} \quad \Longleftrightarrow \quad \mathbf{x} \in V \text{ and } \mathbf{y} = \mathbf{g}(\mathbf{x}).\]
-    Moreover, $D\mathbf{g}(\mathbf{x}) = -D_{\mathbf{y}}F(\mathbf{x}, \mathbf{g}(\mathbf{x}))^{-1}\,D_{\mathbf{x}}F(\mathbf{x}, \mathbf{g}(\mathbf{x}))$.
-\end{theorem}
-
-\begin{proof}[Sketch of proof]
-    Let $\Phi(\mathbf{x}, \mathbf{y}) = (\mathbf{x}, F(\mathbf{x}, \mathbf{y}))$. Its Jacobian $\begin{pmatrix} I & 0 \\ D_{\mathbf{x}}F & D_{\mathbf{y}}F \end{pmatrix}$ is invertible at $(\mathbf{a}, \mathbf{b})$: the equations $\mathbf{h} = \mathbf{u}$, $D_{\mathbf{x}}F\,\mathbf{h} + D_{\mathbf{y}}F\,\mathbf{k} = \mathbf{v}$ have the unique solution $\mathbf{h} = \mathbf{u}$, $\mathbf{k} = D_{\mathbf{y}}F^{-1}(\mathbf{v} - D_{\mathbf{x}}F\,\mathbf{u})$. By Theorem~\ref{thm:inverse-function}, $\Phi$ has a local inverse near $\Phi(\mathbf{a}, \mathbf{b}) = (\mathbf{a}, \mathbf{0})$. Since $\Phi$ does not change $\mathbf{x}$, neither does its inverse, which therefore has the form $(\mathbf{x}, \mathbf{z}) \mapsto (\mathbf{x}, G(\mathbf{x}, \mathbf{z}))$. Near $(\mathbf{a}, \mathbf{b})$, $F(\mathbf{x}, \mathbf{y}) = \mathbf{0}$ means $\Phi(\mathbf{x}, \mathbf{y}) = (\mathbf{x}, \mathbf{0})$, i.e., $\mathbf{y} = G(\mathbf{x}, \mathbf{0}) =: \mathbf{g}(\mathbf{x})$. Differentiating $F(\mathbf{x}, \mathbf{g}(\mathbf{x})) = \mathbf{0}$ with the chain rule gives $D_{\mathbf{x}}F + D_{\mathbf{y}}F\,D\mathbf{g} = 0$.
-\end{proof}
-
-\begin{example}\label{ex:implicit}
-    \begin{enumerate}
-        \item The unit circle $F(x, y) = x^2 + y^2 - 1 = 0$ has $\frac{\partial F}{\partial y} = 2y$. Near every point with $y \neq 0$, the circle is the graph of a function of $x$ ($y = \pm\sqrt{1 - x^2}$), with $\frac{dy}{dx} = -\frac{2x}{2y}$. Near $(\pm 1, 0)$, it is not, but it is the graph of a function of $y$, since $\frac{\partial F}{\partial x} = 2x \neq 0$ there.
-        \item For the folium of Descartes $x^3 + y^3 = 3xy$ (Example~\ref{L3-ex:critical-points} of Lecture~3), $\frac{\partial F}{\partial y} = 3y^2 - 3x$ vanishes on the curve only at $(0, 0)$, where the curve crosses itself, and at $(2^{2/3}, 2^{1/3})$, where its tangent is vertical. Near every other point of the curve, $y$ is a smooth function of $x$.
-    \end{enumerate}
-\end{example}
-
-\begin{remark}[Implicit differentiation in machine learning]\label{rem:implicit-ml}
-    Sometimes a quantity is defined as the solution of an equation, $G(\mathbf{z}, \boldsymbol{\theta}) = \mathbf{0}$, and we need its derivative with respect to $\boldsymbol{\theta}$. Examples are the minimizer $\mathbf{z}^*(\boldsymbol{\theta})$ of an inner optimization problem with hyperparameters $\boldsymbol{\theta}$ (here $G = \nabla_{\mathbf{z}}$ of the inner objective), and the fixed point $\mathbf{z} = \mathbf{h}(\mathbf{z}, \boldsymbol{\theta})$ of an ``implicit layer'' in deep equilibrium models. By Theorem~\ref{thm:implicit-function}, $D\mathbf{z}^*(\boldsymbol{\theta}) = -D_{\mathbf{z}}G^{-1}D_{\boldsymbol{\theta}}G$, so we do not need to backpropagate through all the iterations of the solver that computed $\mathbf{z}^*$. For example, the ridge regression solution $\mathbf{w}^*(\lambda)$ solves $G(\mathbf{w}, \lambda) = X^\top(X\mathbf{w} - \mathbf{y}) + \lambda\mathbf{w} = \mathbf{0}$, so
-    \[\frac{d\mathbf{w}^*}{d\lambda} = -(X^\top X + \lambda I)^{-1}\mathbf{w}^*(\lambda),\]
-    which can be used to tune $\lambda$ by gradient descent on a validation loss.
-\end{remark}
-
-\section{Submanifolds and Tangent Spaces}\label{sec:manifolds}
-
-A $k$-dimensional manifold is a set that looks like $\mathbb{R}^k$ near each of its points: a curve looks like a line, and a surface like a plane. We consider manifolds that lie in $\mathbb{R}^n$ and are described by equations.
-
-\begin{definition}[Submanifold]\label{def:submanifold}
-    A set $M \subseteq \mathbb{R}^n$ is a $k$-dimensional submanifold of $\mathbb{R}^n$ if for every $\mathbf{p} \in M$, there are an open set $U \ni \mathbf{p}$ and a smooth map $F: U \to \mathbb{R}^{n-k}$ such that
-    \[M \cap U = \{\mathbf{x} \in U : F(\mathbf{x}) = \mathbf{0}\} \qquad \text{and} \qquad \rank DF(\mathbf{p}) = n - k.\]
-    (For $k = n$, there is no equation: $M$ is an open subset of $\mathbb{R}^n$.)
-\end{definition}
-
-So locally, $M$ is cut out by $n - k$ independent equations. In particular, if $F: U \to \mathbb{R}^m$ is smooth and $\mathbf{c} \in \mathbb{R}^m$ is a regular value of $F$, i.e., $\rank DF(\mathbf{x}) = m$ for every $\mathbf{x}$ with $F(\mathbf{x}) = \mathbf{c}$, then the level set $F^{-1}(\mathbf{c})$ is an $(n - m)$-dimensional submanifold (use $F - \mathbf{c}$ in the definition). The implicit function theorem shows that submanifolds really look like $\mathbb{R}^k$.
-
-\begin{proposition}[Submanifolds are local graphs]\label{prop:local-graph}
-    Let $M$ be a $k$-dimensional submanifold and $\mathbf{p} \in M$. After renumbering the coordinates of $\mathbb{R}^n = \mathbb{R}^k \times \mathbb{R}^{n-k}$, there are open sets $V \subseteq \mathbb{R}^k$ and $W \ni \mathbf{p}$ and a smooth map $\mathbf{g}: V \to \mathbb{R}^{n-k}$ such that $M \cap W = \{(\mathbf{x}, \mathbf{g}(\mathbf{x})) : \mathbf{x} \in V\}$. In particular, $\mathbf{x} \mapsto (\mathbf{x}, \mathbf{g}(\mathbf{x}))$ is a homeomorphism from the open set $V \subseteq \mathbb{R}^k$ onto $M \cap W$.
-\end{proposition}
-
-\begin{proof}
-    The $(n - k) \times n$ matrix $DF(\mathbf{p})$ has rank $n - k$, so it has $n - k$ linearly independent columns (Lecture~1). Renumber the coordinates so that these are the last $n - k$ columns, and write $\mathbf{x} \in \mathbb{R}^n$ as $(\mathbf{x}', \mathbf{y})$. Then $D_{\mathbf{y}}F(\mathbf{p})$ is invertible, and Theorem~\ref{thm:implicit-function} gives $\mathbf{g}$. The inverse of $\mathbf{x}' \mapsto (\mathbf{x}', \mathbf{g}(\mathbf{x}'))$ is the projection to the first $k$ coordinates, which is continuous.
-\end{proof}
-
-\begin{example}\label{ex:submanifolds}
-    \begin{enumerate}
-        \item The sphere $S^{n-1} = \{\mathbf{x} : \norm{\mathbf{x}}^2 = 1\}$ is an $(n - 1)$-dimensional submanifold, since $F(\mathbf{x}) = \norm{\mathbf{x}}^2 - 1$ has $DF(\mathbf{x}) = 2\mathbf{x}^\top \neq \mathbf{0}$ on the sphere.
-        \item The graph $\{(\mathbf{x}, \mathbf{g}(\mathbf{x}))\}$ of a smooth $\mathbf{g}: \mathbb{R}^k \to \mathbb{R}^{n-k}$ is a $k$-dimensional submanifold: $F(\mathbf{x}, \mathbf{y}) = \mathbf{y} - \mathbf{g}(\mathbf{x})$ has $DF = (-D\mathbf{g}, \, I)$, of rank $n - k$.
-        \item $\mathrm{GL}(n, \mathbb{R})$ is open in $\mathbb{R}^{n \times n}$, hence an $n^2$-dimensional submanifold.
-        \item The special linear group $\mathrm{SL}(n, \mathbb{R}) = \{X : \det X = 1\}$ is a submanifold of dimension $n^2 - 1$. By Jacobi's formula (Proposition~\ref{L3-prop:det-gradient} of Lecture~3), $D\det(X)H = \det(X)\tr(X^{-1}H)$, which for $\det X = 1$ and $H = X$ equals $n \neq 0$. So $D\det(X) \neq 0$, and $1$ is a regular value of $\det$.
-        \item The orthogonal group $\mathrm{O}(n) = \{Q : Q^\top Q = I\}$ is a submanifold of dimension $\frac{n(n-1)}{2}$. Let $F(Q) = Q^\top Q$, a map from $\mathbb{R}^{n \times n}$ to the space $\mathrm{Sym}_n$ of symmetric matrices, which has dimension $\frac{n(n+1)}{2}$. Its derivative is $DF(Q)H = H^\top Q + Q^\top H$. For $Q \in \mathrm{O}(n)$ and any symmetric $S$, the matrix $H = \frac{1}{2}QS$ satisfies $DF(Q)H = \frac{1}{2}SQ^\top Q + \frac{1}{2}Q^\top QS = S$, so $DF(Q)$ is surjective, i.e., has full rank $\frac{n(n+1)}{2}$, and $\mathrm{O}(n)$ has dimension $n^2 - \frac{n(n+1)}{2} = \frac{n(n-1)}{2}$. For $n = 2$, this is $1$ (one rotation angle), and for $n = 3$, it is $3$ (three angles, as for the rotations $R_1$, $R_2$, $R_3$ of Lecture~2).
-    \end{enumerate}
-\end{example}
-
-Not every level set is a submanifold. The level set $\{x^2 - y^2 = 0\}$ of Figure~\ref{L3-fig:level-sets} in Lecture~3 consists of two lines that cross at the origin, where the gradient $(2x, -2y)$ vanishes. It is not a $1$-dimensional submanifold near the origin: removing the origin from a small piece of it leaves four connected pieces, while removing a point from a small piece of a curve that looks like a line leaves two. Similarly, the double cone $\{x^2 + y^2 = z^2\}$ is not a submanifold at its tip. On the other hand, the rank condition is sufficient, but not necessary: $\{x^2 = 0\}$ is the $y$-axis, a perfectly good submanifold, although $D(x^2) = (2x, 0)$ vanishes on it.
-
-\begin{definition}[Tangent space]\label{def:tangent}
-    Let $M$ be a submanifold and $\mathbf{p} \in M$. The tangent space $T_{\mathbf{p}}M$ is the set of velocities $\boldsymbol{\gamma}'(0)$ of all smooth curves $\boldsymbol{\gamma}: (-\varepsilon, \varepsilon) \to \mathbb{R}^n$ with $\boldsymbol{\gamma}(t) \in M$ for all $t$ and $\boldsymbol{\gamma}(0) = \mathbf{p}$. Its orthogonal complement $N_{\mathbf{p}}M = (T_{\mathbf{p}}M)^\perp$ is the normal space.
-\end{definition}
-
-\begin{theorem}\label{thm:tangent-space}
-    Let $M$ be a $k$-dimensional submanifold, and let $M \cap U = F^{-1}(\mathbf{0})$ near $\mathbf{p}$ as in Definition~\ref{def:submanifold}. Then
-    \[T_{\mathbf{p}}M = \Null DF(\mathbf{p}) \qquad \text{and} \qquad N_{\mathbf{p}}M = \row DF(\mathbf{p}) = \Span\{\nabla F_1(\mathbf{p}), \ldots, \nabla F_{n-k}(\mathbf{p})\}.\]
-    In particular, $T_{\mathbf{p}}M$ is a $k$-dimensional subspace.
-\end{theorem}
-
-\begin{proof}
-    If $\boldsymbol{\gamma}$ is a curve in $M$ through $\mathbf{p}$, then $F(\boldsymbol{\gamma}(t)) = \mathbf{0}$ for small $t$, and the chain rule gives $DF(\mathbf{p})\boldsymbol{\gamma}'(0) = \mathbf{0}$. So $T_{\mathbf{p}}M \subseteq \Null DF(\mathbf{p})$, which has dimension $n - (n - k) = k$ by the rank--nullity theorem (Lecture~1). Conversely, write $M$ near $\mathbf{p} = (\mathbf{a}, \mathbf{g}(\mathbf{a}))$ as a graph as in Proposition~\ref{prop:local-graph}. For every $\mathbf{v} \in \mathbb{R}^k$, the curve $t \mapsto (\mathbf{a} + t\mathbf{v}, \mathbf{g}(\mathbf{a} + t\mathbf{v}))$ lies in $M$ and has velocity $(\mathbf{v}, D\mathbf{g}(\mathbf{a})\mathbf{v})$ at $t = 0$. These velocities form a $k$-dimensional subspace (the image of an injective linear map), so $T_{\mathbf{p}}M$ contains a $k$-dimensional subspace of the $k$-dimensional space $\Null DF(\mathbf{p})$, and the two are equal. Finally, $\Null(A)^\perp = \row(A)$ for every matrix $A$ (Lecture~2), and the rows of $DF(\mathbf{p})$ are the transposed gradients $\nabla F_i(\mathbf{p})^\top$.
-\end{proof}
-
-\begin{figure}[ht]
-    \centering
-    \begin{tikzpicture}[scale=1.5, >=Stealth]
-        \draw[->, gray] (-1.5,0) -- (1.7,0) node[right] {$x$};
-        \draw[->, gray] (0,-1.3) -- (0,1.5) node[above] {$y$};
-        \draw[blue!70!black, thick] (0,0) circle (1);
-        \coordinate (P) at (30:1);
-        \draw[orange!85!black, thick] ($(P) + (120:1.1)$) -- ($(P) + (-60:1.1)$);
-        \draw[->, very thick, red!75!black] (P) -- ($(P) + (30:0.7)$) node[right] {$\nabla F(\mathbf{p}) = 2\mathbf{p}$};
-        \draw[->, very thick, orange!85!black] (P) -- ($(P) + (120:0.6)$) node[above, fill=white, inner sep=1pt] {$\mathbf{v} \in T_{\mathbf{p}}M$};
-        \fill (P) circle (1.2pt) node[below left] {$\mathbf{p}$};
-        \node[blue!70!black] at (-0.95,-0.95) {$M$};
-    \end{tikzpicture}
-    \caption{The circle $M = \{F = 0\}$ with $F(x, y) = x^2 + y^2 - 1$. The tangent space $T_{\mathbf{p}}M = \Null DF(\mathbf{p}) = \mathbf{p}^\perp$ is the tangent line (shifted to $\mathbf{p}$), and the normal space is spanned by the gradient $\nabla F(\mathbf{p})$.}
-    \label{fig:tangent}
-\end{figure}
-
-\begin{example}\label{ex:tangent-spaces}
-    \begin{enumerate}
-        \item $T_{\mathbf{p}}S^{n-1} = \Null(2\mathbf{p}^\top) = \{\mathbf{v} : \mathbf{p}^\top\mathbf{v} = 0\} = \mathbf{p}^\perp$: the tangent vectors of a sphere are orthogonal to the radius (Figure~\ref{fig:tangent}).
-        \item $T_I \mathrm{SL}(n, \mathbb{R}) = \{H : D\det(I)H = 0\} = \{H : \tr H = 0\}$, the traceless matrices: to first order, $\det(I + tH) = 1 + t\tr H$ (Lemma~\ref{L3-lem:det-identity} of Lecture~3), so a matrix curve through $I$ keeps determinant $1$ only if its velocity has trace $0$.
-        \item $T_Q \mathrm{O}(n) = \{H : H^\top Q + Q^\top H = 0\}$. With $K = Q^\top H$, the condition says $K^\top + K = 0$, so $T_Q \mathrm{O}(n) = \{QK : K^\top = -K\}$, and $T_I \mathrm{O}(n)$ is the space of skew-symmetric matrices, of dimension $\frac{n(n-1)}{2}$. For example, the rotations $R(t)$ by the angle $t$ in the plane have $R'(0) = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$.
-    \end{enumerate}
-\end{example}
-
-\subsection{Lie groups}\label{sec:lie-groups}
+\section{Lie Groups}\label{sec:lie-groups}
 
 The examples $\mathrm{GL}(n, \mathbb{R})$, $\mathrm{SL}(n, \mathbb{R})$ and $\mathrm{O}(n)$ are both groups (Definition~\ref{L1-def:group} of Lecture~1) and submanifolds. Such objects describe continuous symmetries, and they have a name.
 
@@ -517,7 +155,7 @@ A matrix Lie group is a Lie group in the sense of the first sentence: its multip
 \end{proposition}
 
 \begin{proof}
-    (1) These sets are groups by Lecture~1 (for $\mathrm{SO}(n)$, see Lecture~2), and $\mathrm{GL}(n, \mathbb{R})$, $\mathrm{SL}(n, \mathbb{R})$ and $\mathrm{O}(n)$ are submanifolds of the stated dimensions by Example~\ref{ex:submanifolds}. Since $\det Q = \pm 1$ on $\mathrm{O}(n)$, $\mathrm{SO}(n)$ is the intersection of $\mathrm{O}(n)$ with the open set $\{\det > 0\}$, so it is a submanifold of the same dimension (in Definition~\ref{def:submanifold}, replace $U$ by $U \cap \{\det > 0\}$), and it has the same tangent space at $I$. The Lie algebras are the tangent spaces of Example~\ref{ex:tangent-spaces}; for the open set $\mathrm{GL}(n, \mathbb{R})$, every direction is tangent.
+    (1) These sets are groups by Lecture~1 (for $\mathrm{SO}(n)$, see Lecture~2), and $\mathrm{GL}(n, \mathbb{R})$, $\mathrm{SL}(n, \mathbb{R})$ and $\mathrm{O}(n)$ are submanifolds of the stated dimensions by Example~\ref{L3-ex:submanifolds}. Since $\det Q = \pm 1$ on $\mathrm{O}(n)$, $\mathrm{SO}(n)$ is the intersection of $\mathrm{O}(n)$ with the open set $\{\det > 0\}$, so it is a submanifold of the same dimension (in Definition~\ref{L3-def:submanifold}, replace $U$ by $U \cap \{\det > 0\}$), and it has the same tangent space at $I$. The Lie algebras are the tangent spaces of Example~\ref{L3-ex:tangent-spaces}; for the open set $\mathrm{GL}(n, \mathbb{R})$, every direction is tangent.
 
     (2) The power series $e^{sH}$ and $e^{tH}$ are limits of polynomials in $H$, so they commute. As functions of $t$, both $e^{(s+t)H}$ and $e^{tH}e^{sH}$ solve the linear ODE $X' = HX$ (Lecture~3: $\frac{d}{dt}e^{tH} = He^{tH}$), column by column, with the same initial value $e^{sH}$ at $t = 0$, so they agree by the uniqueness of solutions (Theorem~\ref{thm:picard-lindelof}). With $s = -t$, $e^{-tH}e^{tH} = e^0 = I$. For $\phi(t) = \det e^{tH}$, Jacobi's formula (Proposition~\ref{L3-prop:det-gradient} of Lecture~3) and the chain rule give
     \[\phi'(t) = \det(e^{tH})\tr\big(e^{-tH}He^{tH}\big) = \phi(t)\tr H,\]
@@ -534,41 +172,16 @@ By (2), $t \mapsto e^{tH}$ is a curve in the group with $e^{(s+t)H} = e^{sH}e^{t
     Lie groups describe the symmetries of data: rotations and translations of 3D molecules and point clouds (the rotations $\mathrm{SO}(3)$ and the rigid motions, which combine them with translations), and rotations and shifts of images. Equivariant neural networks build these symmetries into their layers, generalizing the translation equivariance of convolutions (Lecture~1). Lie groups also appear in optimization: a weight matrix that must stay orthogonal can be parametrized as $e^K$ with a skew-symmetric $K$, which is unconstrained, or updated as $Q \mapsto Qe^{tK}$, which stays in $\mathrm{O}(n)$; this is an alternative to the retractions of Section~\ref{sec:lagrange}.
 \end{remark}
 
-\section{Lagrange Multipliers and Optimization on Manifolds}\label{sec:lagrange}
+\section{Optimization on Manifolds}\label{sec:lagrange}
 
-We can now complete the proof of the Lagrange multiplier theorem (Theorem~\ref{L3-thm:lagrange} of Lecture~3).
-
-\begin{theorem}[Lagrange multipliers]\label{thm:lagrange-proof}
-    Let $f$ and $g_1, \ldots, g_m$ be smooth on an open set $U \subseteq \mathbb{R}^n$, let $\mathbf{x}^*$ be a local minimum of $f$ on $M = \{\mathbf{x} \in U : g_1(\mathbf{x}) = \cdots = g_m(\mathbf{x}) = 0\}$, and let $\nabla g_1(\mathbf{x}^*), \ldots, \nabla g_m(\mathbf{x}^*)$ be linearly independent. Then $\nabla f(\mathbf{x}^*) \in \Span\{\nabla g_1(\mathbf{x}^*), \ldots, \nabla g_m(\mathbf{x}^*)\}$, i.e., there are $\lambda_i$ with $\nabla f(\mathbf{x}^*) + \sum_i \lambda_i\nabla g_i(\mathbf{x}^*) = \mathbf{0}$.
-\end{theorem}
-
-\begin{proof}
-    The linear independence says that $DG(\mathbf{x}^*)$ has rank $m$ for $G = (g_1, \ldots, g_m)$, so near $\mathbf{x}^*$, $M$ is an $(n - m)$-dimensional submanifold (the rank stays $m$ near $\mathbf{x}^*$, since a nonzero $m \times m$ minor stays nonzero by continuity). For every $\mathbf{v} \in T_{\mathbf{x}^*}M$, choose a curve $\boldsymbol{\gamma}$ in $M$ with $\boldsymbol{\gamma}(0) = \mathbf{x}^*$ and $\boldsymbol{\gamma}'(0) = \mathbf{v}$. The function $t \mapsto f(\boldsymbol{\gamma}(t))$ has a local minimum at $t = 0$, so its derivative $\nabla f(\mathbf{x}^*)^\top\mathbf{v}$ is $0$. Hence $\nabla f(\mathbf{x}^*) \in (T_{\mathbf{x}^*}M)^\perp = N_{\mathbf{x}^*}M = \Span\{\nabla g_i(\mathbf{x}^*)\}$ by Theorem~\ref{thm:tangent-space}.
-\end{proof}
-
-The same method proves the necessity of the KKT conditions for inequality constraints (Theorem~\ref{L3-thm:kkt} of Lecture~3). The new point is the sign of the multipliers: we move from $\mathbf{x}^*$ into the feasible region along a curve on which one active constraint becomes negative and the other active constraints stay $0$.
-
-\begin{theorem}[KKT conditions]\label{thm:kkt-proof}
-    Let $f, g_1, \ldots, g_m$ be smooth on an open set $U \subseteq \mathbb{R}^n$, and let $\mathbf{x}^*$ be a local minimum of $f$ on the feasible set $\{\mathbf{x} \in U : g_1(\mathbf{x}) \leq 0, \ldots, g_m(\mathbf{x}) \leq 0\}$, such that the gradients $\nabla g_i(\mathbf{x}^*)$ of the active constraints, i.e., of those with $g_i(\mathbf{x}^*) = 0$, are linearly independent. Then there are numbers $\mu_1, \ldots, \mu_m \geq 0$ such that $\nabla f(\mathbf{x}^*) + \sum_i \mu_i\nabla g_i(\mathbf{x}^*) = \mathbf{0}$, and $\mu_i = 0$ for every inactive constraint.
-\end{theorem}
-
-\begin{proof}
-    Let $A$ be the set of the indices of the active constraints. The inactive constraints satisfy $g_i(\mathbf{x}^*) < 0$, so by continuity, there is a ball $W \subseteq U$ around $\mathbf{x}^*$ on which $g_i < 0$ for all $i \notin A$, and we may choose it so small that $f(\mathbf{x}) \geq f(\mathbf{x}^*)$ for all feasible $\mathbf{x} \in W$. We set $\mu_i = 0$ for $i \notin A$. If $A$ is empty, then all points of $W$ are feasible, so $\mathbf{x}^*$ is a local minimum of $f$ on an open set, and $\nabla f(\mathbf{x}^*) = \mathbf{0}$. Otherwise, all points of $M = \{\mathbf{x} \in W : g_i(\mathbf{x}) = 0 \text{ for all } i \in A\}$ are feasible, so $\mathbf{x}^*$ is a local minimum of $f$ on $M$, and Theorem~\ref{thm:lagrange-proof} gives numbers $\mu_i$, $i \in A$, with $\nabla f(\mathbf{x}^*) + \sum_{i \in A} \mu_i\nabla g_i(\mathbf{x}^*) = \mathbf{0}$.
-
-    It remains to show that $\mu_j \geq 0$ for every $j \in A$. The matrix with the rows $\nabla g_i(\mathbf{x}^*)^\top$, $i \in A$, has linearly independent rows, so its column space is all of $\mathbb{R}^{|A|}$ (Lecture~1), and there is a vector $\mathbf{v}$ with
-    \[\nabla g_j(\mathbf{x}^*)^\top\mathbf{v} = -1 \qquad \text{and} \qquad \nabla g_i(\mathbf{x}^*)^\top\mathbf{v} = 0 \quad \text{for } i \in A, \ i \neq j.\]
-    If $A = \{j\}$, let $\boldsymbol{\gamma}(t) = \mathbf{x}^* + t\mathbf{v}$. Otherwise, the gradients of the constraints $g_i$, $i \in A \setminus \{j\}$, are linearly independent, so after shrinking $W$, $M_j = \{\mathbf{x} \in W : g_i(\mathbf{x}) = 0 \text{ for } i \in A \setminus \{j\}\}$ is a submanifold, as in the proof of Theorem~\ref{thm:lagrange-proof}. By Theorem~\ref{thm:tangent-space}, $\mathbf{v} \in T_{\mathbf{x}^*}M_j$, so there is a smooth curve $\boldsymbol{\gamma}$ in $M_j$ with $\boldsymbol{\gamma}(0) = \mathbf{x}^*$ and $\boldsymbol{\gamma}'(0) = \mathbf{v}$. In both cases, the constraints $g_i$ with $i \in A \setminus \{j\}$ are $0$ along $\boldsymbol{\gamma}$, and the derivative of $g_j(\boldsymbol{\gamma}(t))$ at $t = 0$ is $\nabla g_j(\mathbf{x}^*)^\top\mathbf{v} = -1 < 0$, so $g_j(\boldsymbol{\gamma}(t)) < g_j(\mathbf{x}^*) = 0$ for small $t > 0$. Hence $\boldsymbol{\gamma}(t)$ is feasible for small $t > 0$, and $f(\boldsymbol{\gamma}(t)) \geq f(\mathbf{x}^*)$. So the difference quotients of $f(\boldsymbol{\gamma}(t))$ at $t = 0$ are nonnegative for $t > 0$, and so is its derivative:
-    \[0 \leq \nabla f(\mathbf{x}^*)^\top\mathbf{v} = -\sum_{i \in A} \mu_i\nabla g_i(\mathbf{x}^*)^\top\mathbf{v} = \mu_j. \qedhere\]
-\end{proof}
-
-The proof suggests how to do calculus on a manifold: only the component of $\nabla f$ in the tangent space matters.
+The proof of the Lagrange multiplier theorem (Theorem~\ref{L3-thm:lagrange} of Lecture~3) suggests how to do calculus on a manifold: only the component of $\nabla f$ in the tangent space matters.
 
 \begin{definition}[Riemannian gradient]\label{def:riemannian-gradient}
     Let $M$ be a submanifold of $\mathbb{R}^n$, $\mathbf{p} \in M$, and $f$ smooth near $M$. The Riemannian gradient of $f$ on $M$ at $\mathbf{p}$ is the orthogonal projection (Lecture~2) of $\nabla f(\mathbf{p})$ onto $T_{\mathbf{p}}M$:
     \[\grad_M f(\mathbf{p}) = P_{\mathbf{p}}\nabla f(\mathbf{p}).\]
 \end{definition}
 
-Since $\nabla f(\mathbf{p}) - \grad_M f(\mathbf{p})$ is orthogonal to $T_{\mathbf{p}}M$, we have $\nabla f(\mathbf{p})^\top\mathbf{v} = \grad_M f(\mathbf{p})^\top\mathbf{v}$ for all tangent vectors $\mathbf{v}$: the Riemannian gradient gives the rates of change of $f$ along $M$. As in Theorem~\ref{L3-thm:steepest} of Lecture~3, it points in the direction of steepest ascent among the tangent directions, and by Theorem~\ref{thm:lagrange-proof}, $\grad_M f(\mathbf{p}) = \mathbf{0}$ exactly at the points that satisfy the Lagrange condition. These points are the critical points of $f$ on $M$.
+Since $\nabla f(\mathbf{p}) - \grad_M f(\mathbf{p})$ is orthogonal to $T_{\mathbf{p}}M$, we have $\nabla f(\mathbf{p})^\top\mathbf{v} = \grad_M f(\mathbf{p})^\top\mathbf{v}$ for all tangent vectors $\mathbf{v}$: the Riemannian gradient gives the rates of change of $f$ along $M$. As in Theorem~\ref{L3-thm:steepest} of Lecture~3, it points in the direction of steepest ascent among the tangent directions, and by Theorem~\ref{L3-thm:lagrange-proof}, $\grad_M f(\mathbf{p}) = \mathbf{0}$ exactly at the points that satisfy the Lagrange condition. These points are the critical points of $f$ on $M$.
 
 Riemannian gradient descent minimizes $f$ on $M$ by taking a step in the direction $-\grad_M f(\mathbf{p}_k)$, which leaves $M$ slightly, and mapping the result back to $M$ with a retraction $R$:
 \[\mathbf{p}_{k+1} = R\big(\mathbf{p}_k - \eta\grad_M f(\mathbf{p}_k)\big).\]
@@ -588,7 +201,7 @@ On the sphere, $P_{\mathbf{p}} = I - \mathbf{p}\mathbf{p}^\top$, so $\grad_M f(\
     Let $F: U \to \mathbb{R}^m$ be smooth on an open set $U \subseteq \mathbb{R}^n$. A point $\mathbf{x}$ is a critical point of $F$ if $\rank DF(\mathbf{x}) < m$, and a value $\mathbf{c}$ is a critical value if $\mathbf{c} = F(\mathbf{x})$ for a critical point $\mathbf{x}$. All other values in $\mathbb{R}^m$ are regular values.
 \end{definition}
 
-For $m = 1$, the critical points are the points with $\nabla F(\mathbf{x}) = \mathbf{0}$, as in Lecture~3. By Section~\ref{sec:manifolds}, the level set of a regular value is a submanifold (or empty). How many critical values can there be? A set $Z \subseteq \mathbb{R}^m$ has measure zero if for every $\varepsilon > 0$ it can be covered by countably many boxes whose volumes add up to less than $\varepsilon$. For example, finite and countable sets, and lines in $\mathbb{R}^2$, have measure zero.
+For $m = 1$, the critical points are the points with $\nabla F(\mathbf{x}) = \mathbf{0}$, as in Lecture~3. By Section~\ref{L3-sec:manifolds}, the level set of a regular value is a submanifold (or empty). How many critical values can there be? A set $Z \subseteq \mathbb{R}^m$ has measure zero if for every $\varepsilon > 0$ it can be covered by countably many boxes whose volumes add up to less than $\varepsilon$. For example, finite and countable sets, and lines in $\mathbb{R}^2$, have measure zero.
 
 \begin{theorem}[Sard]\label{thm:sard}
     The set of critical values of a smooth map $F: U \to \mathbb{R}^m$ has measure zero.
@@ -684,7 +297,7 @@ We do not prove this theorem; it follows from the fact that attaching a $k$-cell
 \begin{example}\label{ex:morse-relation}
     \begin{enumerate}
         \item The height function on the sphere $S^2$ has a minimum and a maximum: $\chi(S^2) = 1 - 0 + 1 = 2$.
-        \item The height function on an upright torus has a minimum, two saddle points and a maximum (Figure~\ref{fig:torus}): $\chi = 1 - 2 + 1 = 0$. In fact, every Morse function on the torus has at least four critical points, at least two of which are saddle points (this follows from the Morse inequalities of Section~\ref{sec:forms}).
+        \item The height function on an upright torus has a minimum, two saddle points and a maximum (Figure~\ref{fig:torus}): $\chi = 1 - 2 + 1 = 0$. In fact, every Morse function on the torus has at least four critical points, at least two of which are saddle points (this follows from the Morse inequalities of Section~\ref{L3-sec:forms}).
         \item For the Rayleigh quotient on $S^{n-1}$ (Example~\ref{ex:rayleigh-sphere}), the two critical points $\pm\mathbf{q}_i$ have index $n - i$, so $\sum_k (-1)^k c_k = 2\sum_{i=1}^n (-1)^{n-i}$, which is $2$ for odd $n$ and $0$ for even $n$. This agrees with the Euler characteristic of the sphere $S^{n-1}$, which is $2$ if $n - 1$ is even and $0$ if $n - 1$ is odd. For $n = 3$ and $A = \diag(3, 2, 1)$: two maxima $\pm\mathbf{e}_1$, two saddle points $\pm\mathbf{e}_2$, two minima $\pm\mathbf{e}_3$, and $2 - 2 + 2 = 2$.
     \end{enumerate}
 \end{example}
@@ -711,271 +324,10 @@ We do not prove this theorem; it follows from the fact that attaching a $k$-cell
     \label{fig:torus}
 \end{figure}
 
-\section{Differential Forms and Stokes' Theorem}\label{sec:forms}
+\section{Closed and Exact Forms}\label{sec:de-rham}
 
-Lecture~3 contains several theorems of the same shape: the fundamental theorem for line integrals, Green's theorem and the divergence theorem (Theorems~\ref{L3-thm:gradient-theorem}, \ref{L3-thm:green} and~\ref{L3-thm:divergence} of Lecture~3) all say that the integral of a derivative over a region equals an integral over its boundary. The derivatives involved, the gradient, the curl and the divergence, look different, and the curl was only defined in two and three dimensions. Differential forms unify all of this: they are the natural integrands of $k$-dimensional integrals in $\mathbb{R}^n$, they have one derivative $d$, and they satisfy one theorem of Stokes. They are built from alternating tensors, the linear algebra of oriented areas and volumes. We use the tensors of Lecture~1 (Section~\ref{L1-sec:tensors} of Lecture~1), and we write $\mathbf{e}_1, \ldots, \mathbf{e}_n$ for the standard basis of $\mathbb{R}^n$. As in Lecture~1, elements of a general vector space $V$ are written in normal font.
+Stokes' theorem (Theorem~\ref{L3-thm:stokes} of Lecture~3) relates the integral of $d\omega$ over a region to the integral of $\omega$ over its boundary. Which forms are derivatives of other forms, and what does the answer say about the shape of a space?
 
-\subsection{Alternating forms}
-
-\begin{definition}[Alternating form]\label{def:alternating}
-    Let $V$ be a finite-dimensional vector space and $k \geq 1$. A $k$-linear form $\omega$ on $V \times \cdots \times V$ ($k$ factors) is alternating if $\omega(v_1, \ldots, v_k) = 0$ whenever $v_i = v_j$ for some $i \neq j$. The alternating $k$-forms form a subspace $\Lambda^k V^*$ of the space of all $k$-linear forms on $V$, which is $V^* \otimes \cdots \otimes V^*$ by Theorem~\ref{L1-thm:multilinear-tensor} of Lecture~1. We also set $\Lambda^0 V^* = \mathbb{R}$. Note that $\Lambda^1 V^* = V^*$.
-\end{definition}
-
-\begin{lemma}\label{lem:alternating}
-    Let $\omega$ be an alternating $k$-form on $V$.
-    \begin{enumerate}
-        \item Swapping two arguments changes the sign of $\omega(v_1, \ldots, v_k)$.
-        \item If $v_1, \ldots, v_k$ are linearly dependent, then $\omega(v_1, \ldots, v_k) = 0$. In particular, $\Lambda^k V^* = \{0\}$ for $k > \dim V$.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}
-    (1) Put $v + w$ into both positions $i$ and $j$, and expand by multilinearity:
-    \[0 = \omega(\ldots, v + w, \ldots, v + w, \ldots) = \omega(\ldots, v, \ldots, w, \ldots) + \omega(\ldots, w, \ldots, v, \ldots),\]
-    since the terms with $v$ in both positions and with $w$ in both positions vanish. (2) Some $v_j$ is a linear combination of the others; by (1), we may assume that $j = k$, so $v_k = \sum_{i < k} a_iv_i$. Then $\omega(v_1, \ldots, v_k) = \sum_{i < k} a_i\,\omega(v_1, \ldots, v_{k-1}, v_i) = 0$, since each term contains the vector $v_i$ twice. More than $\dim V$ vectors are always linearly dependent.
-\end{proof}
-
-The determinant of an $n \times n$ matrix, as a function of its columns, is an alternating $n$-form on $\mathbb{R}^n$: it is multilinear (Example~\ref{L1-ex:multilinear} of Lecture~1), and it vanishes when two columns are equal, since swapping them changes its sign (Theorem~\ref{L1-thm:det-props} of Lecture~1). More generally, determinants produce alternating forms from covectors.
-
-\begin{definition}[Wedge product of covectors]\label{def:wedge}
-    For $\varphi_1, \ldots, \varphi_k \in V^*$, the wedge product $\varphi_1 \wedge \cdots \wedge \varphi_k \in \Lambda^k V^*$ is
-    \[(\varphi_1 \wedge \cdots \wedge \varphi_k)(v_1, \ldots, v_k) = \det\big(\varphi_i(v_j)\big)_{i,j = 1, \ldots, k}.\]
-\end{definition}
-
-This form is multilinear, since the $j$-th column of the matrix depends linearly on $v_j$ and the determinant is linear in each column, and it is alternating, since two equal arguments give two equal columns. Swapping two covectors swaps two rows, so $\varphi \wedge \psi = -\psi \wedge \varphi$, and in particular $\varphi \wedge \varphi = 0$. For $k = 2$,
-\[(\varphi \wedge \psi)(v, w) = \varphi(v)\psi(w) - \varphi(w)\psi(v), \qquad \text{i.e.,} \qquad \varphi \wedge \psi = \varphi \otimes \psi - \psi \otimes \varphi.\]
-
-On $\mathbb{R}^n$, we write $dx_i$ for the coordinate functional $\mathbf{x} \mapsto x_i$, i.e., for the dual basis vector $e^i$; the reason for this notation will appear soon. For an increasing sequence of indices $I = (i_1 < i_2 < \cdots < i_k)$, we write $dx_I = dx_{i_1} \wedge \cdots \wedge dx_{i_k}$. For example, $(dx_1 \wedge dx_2)(\mathbf{v}, \mathbf{w}) = v_1w_2 - v_2w_1$ is the signed area of the parallelogram spanned by the projections of $\mathbf{v}$ and $\mathbf{w}$ to the $x_1x_2$-plane, and $(dx_1 \wedge \cdots \wedge dx_n)(\mathbf{v}_1, \ldots, \mathbf{v}_n) = \det(\mathbf{v}_1, \ldots, \mathbf{v}_n)$ is the signed volume of the parallelepiped spanned by $\mathbf{v}_1, \ldots, \mathbf{v}_n$.
-
-\begin{theorem}\label{thm:wedge-basis}
-    The forms $dx_I$, for all increasing sequences $I = (i_1 < \cdots < i_k)$ in $\{1, \ldots, n\}$, form a basis of $\Lambda^k(\mathbb{R}^n)^*$. In particular, $\dim \Lambda^k(\mathbb{R}^n)^* = \binom{n}{k}$, and every alternating $k$-form on $\mathbb{R}^n$ is
-    \[\omega = \sum_I \omega(\mathbf{e}_{i_1}, \ldots, \mathbf{e}_{i_k})\, dx_I.\]
-\end{theorem}
-
-\begin{proof}
-    For increasing sequences $I$ and $J$, $dx_I(\mathbf{e}_{j_1}, \ldots, \mathbf{e}_{j_k}) = \det(\delta_{i_aj_b})_{a,b}$, which is $1$ if $I = J$, and $0$ otherwise: if $I \neq J$, some $i_a$ is not among the $j_b$, and the $a$-th row of the matrix is zero. So applying a relation $\sum_I c_I\, dx_I = 0$ to $(\mathbf{e}_{j_1}, \ldots, \mathbf{e}_{j_k})$ gives $c_J = 0$, and the forms $dx_I$ are linearly independent. Now let $\omega$ be alternating, and let $\eta = \sum_I \omega(\mathbf{e}_{i_1}, \ldots, \mathbf{e}_{i_k})\, dx_I$. The alternating forms $\omega$ and $\eta$ agree on $(\mathbf{e}_{j_1}, \ldots, \mathbf{e}_{j_k})$ for every increasing $J$. By Lemma~\ref{lem:alternating}, they also agree on all sequences of standard basis vectors with distinct indices, which are obtained from the increasing ones by swaps that change both values by the same sign, and both vanish on sequences with a repeated vector. A multilinear form is determined by its values on all sequences of basis vectors (Theorem~\ref{L1-thm:multilinear-tensor} of Lecture~1), so $\omega = \eta$.
-\end{proof}
-
-For $k = n$, the theorem says that every alternating $n$-form on $\mathbb{R}^n$ is a multiple of the determinant $dx_1 \wedge \cdots \wedge dx_n$. The wedge product extends to forms of all degrees: for $\omega = \sum_I a_I\, dx_I \in \Lambda^k(\mathbb{R}^n)^*$ and $\eta = \sum_J b_J\, dx_J \in \Lambda^l(\mathbb{R}^n)^*$, let
-\[\omega \wedge \eta = \sum_{I, J} a_I b_J\, dx_{i_1} \wedge \cdots \wedge dx_{i_k} \wedge dx_{j_1} \wedge \cdots \wedge dx_{j_l},\]
-where each term is a wedge product of $k + l$ covectors, which is $0$ if $I$ and $J$ have a common index, and $\pm dx_{I \cup J}$ otherwise. The wedge product is bilinear and associative, and since swapping two covectors changes the sign, moving each of the $l$ covectors of $dx_J$ past the $k$ covectors of $dx_I$ gives
-\[\omega \wedge \eta = (-1)^{kl}\, \eta \wedge \omega.\]
-For a number $a \in \Lambda^0$, we set $a \wedge \omega = a\omega$. So $dx_1 \wedge dx_2 = -dx_2 \wedge dx_1$ and $dx_1 \wedge dx_1 = 0$, but a $2$-form can have a nonzero wedge product with itself (Exercise~\ref{exer:wedge}).
-
-\subsection{Differential forms and the exterior derivative}
-
-\begin{definition}[Differential form]\label{def:differential-form}
-    Let $U \subseteq \mathbb{R}^n$ be open. A differential $k$-form on $U$ is a map $\omega$ that assigns to every point $\mathbf{x} \in U$ an alternating $k$-form $\omega_{\mathbf{x}} \in \Lambda^k(\mathbb{R}^n)^*$, such that the coefficients in
-    \[\omega = \sum_I f_I\, dx_I, \qquad \text{i.e.,} \qquad \omega_{\mathbf{x}} = \sum_I f_I(\mathbf{x})\, dx_I,\]
-    are smooth functions $f_I: U \to \mathbb{R}$. A $0$-form is a smooth function. Forms are added, multiplied by functions and wedged pointwise.
-\end{definition}
-
-\begin{example}\label{ex:forms}
-    \begin{enumerate}
-        \item A $1$-form $\omega = F_1\, dx_1 + \cdots + F_n\, dx_n$ satisfies $\omega_{\mathbf{x}}(\mathbf{v}) = F(\mathbf{x})^\top\mathbf{v}$, the work done by the vector field $F$ along a small displacement $\mathbf{v}$ at $\mathbf{x}$. So $1$-forms correspond to vector fields (Definition~\ref{L3-def:vector-field} of Lecture~3).
-        \item In $\mathbb{R}^3$, the $2$-form $\omega = G_1\, dx_2 \wedge dx_3 + G_2\, dx_3 \wedge dx_1 + G_3\, dx_1 \wedge dx_2$ satisfies $\omega_{\mathbf{x}}(\mathbf{v}, \mathbf{w}) = G(\mathbf{x})^\top(\mathbf{v} \times \mathbf{w})$, since $(dx_2 \wedge dx_3)(\mathbf{v}, \mathbf{w}) = v_2w_3 - v_3w_2$ is the first entry of $\mathbf{v} \times \mathbf{w}$, and similarly for the others. This is the flux of $G$ through the small parallelogram spanned by $\mathbf{v}$ and $\mathbf{w}$, so in $\mathbb{R}^3$, $2$-forms also correspond to vector fields.
-        \item An $n$-form $f\, dx_1 \wedge \cdots \wedge dx_n$ is a function times the volume form $dx_1 \wedge \cdots \wedge dx_n$, like a density.
-    \end{enumerate}
-\end{example}
-
-\begin{definition}[Exterior derivative]\label{def:exterior-derivative}
-    The exterior derivative of a $0$-form $f$ is the $1$-form
-    \[df = \frac{\partial f}{\partial x_1}\, dx_1 + \cdots + \frac{\partial f}{\partial x_n}\, dx_n,\]
-    so that $df_{\mathbf{x}}(\mathbf{v}) = Df(\mathbf{x})\mathbf{v}$ is the derivative of $f$ in the direction $\mathbf{v}$. The exterior derivative of a $k$-form $\omega = \sum_I f_I\, dx_I$ is the $(k + 1)$-form $d\omega = \sum_I df_I \wedge dx_I$.
-\end{definition}
-
-For the coordinate function $f(\mathbf{x}) = x_i$, we get $df = dx_i$, which explains the notation. Since $dx_{i_1} \wedge \cdots \wedge dx_{i_k}$ is $\pm dx_I$ or $0$ for any (not necessarily increasing) indices, the formula $d(f\, dx_{i_1} \wedge \cdots \wedge dx_{i_k}) = df \wedge dx_{i_1} \wedge \cdots \wedge dx_{i_k}$ holds for all indices, by linearity.
-
-\begin{proposition}\label{prop:d-properties}
-    \begin{enumerate}
-        \item $d$ is linear.
-        \item (Product rule.) $d(\omega \wedge \eta) = d\omega \wedge \eta + (-1)^k\, \omega \wedge d\eta$ for a $k$-form $\omega$ and any form $\eta$.
-        \item $d(d\omega) = 0$ for every form $\omega$.
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    (1) is clear from the definition. (2) By linearity, it suffices to consider $\omega = f\, dx_I$ and $\eta = g\, dx_J$. Then $\omega \wedge \eta = fg\, dx_I \wedge dx_J$, and the product rule $d(fg) = g\, df + f\, dg$ gives
-    \[d(\omega \wedge \eta) = g\, df \wedge dx_I \wedge dx_J + f\, dg \wedge dx_I \wedge dx_J = d\omega \wedge \eta + (-1)^k\, \omega \wedge d\eta,\]
-    since moving the $1$-form $dg$ past the $k$ covectors of $dx_I$ gives the sign $(-1)^k$. (3) For $\omega = f\, dx_I$,
-    \[d(d\omega) = d\Big(\sum_j \frac{\partial f}{\partial x_j}\, dx_j \wedge dx_I\Big) = \sum_{i,j} \frac{\partial^2 f}{\partial x_i \partial x_j}\, dx_i \wedge dx_j \wedge dx_I = 0,\]
-    since the second derivatives are symmetric in $i$ and $j$ (Theorem~\ref{L3-thm:schwarz} of Lecture~3), while $dx_i \wedge dx_j = -dx_j \wedge dx_i$: the terms for $(i, j)$ and $(j, i)$ cancel, and the terms with $i = j$ vanish.
-\end{proof}
-
-\begin{example}[Vector calculus]\label{ex:vector-calculus-forms}
-    In $\mathbb{R}^3$, let $\omega_F = F_1\, dx_1 + F_2\, dx_2 + F_3\, dx_3$ and $\eta_G = G_1\, dx_2 \wedge dx_3 + G_2\, dx_3 \wedge dx_1 + G_3\, dx_1 \wedge dx_2$ be the $1$-form and the $2$-form of vector fields $F$ and $G$, as in Example~\ref{ex:forms}. A short computation gives
-    \begin{align*}
-        df &= \tfrac{\partial f}{\partial x_1}\, dx_1 + \tfrac{\partial f}{\partial x_2}\, dx_2 + \tfrac{\partial f}{\partial x_3}\, dx_3, \\
-        d\omega_F &= \Big(\tfrac{\partial F_3}{\partial x_2} - \tfrac{\partial F_2}{\partial x_3}\Big) dx_2 \wedge dx_3 + \Big(\tfrac{\partial F_1}{\partial x_3} - \tfrac{\partial F_3}{\partial x_1}\Big) dx_3 \wedge dx_1 \\
-        &\qquad + \Big(\tfrac{\partial F_2}{\partial x_1} - \tfrac{\partial F_1}{\partial x_2}\Big) dx_1 \wedge dx_2, \\
-        d\eta_G &= \Big(\tfrac{\partial G_1}{\partial x_1} + \tfrac{\partial G_2}{\partial x_2} + \tfrac{\partial G_3}{\partial x_3}\Big)\, dx_1 \wedge dx_2 \wedge dx_3.
-    \end{align*}
-    With the correspondences of Example~\ref{ex:forms}, $d$ is the gradient on $0$-forms, the curl on $1$-forms, and the divergence on $2$-forms, and $d \circ d = 0$ contains the identities $\curl \nabla f = 0$ and $\Div \curl F = 0$ (Proposition~\ref{L3-prop:curl-grad} of Lecture~3). In the plane, $d(F_1\, dx_1 + F_2\, dx_2) = \curl F\, dx_1 \wedge dx_2$, and in $\mathbb{R}^n$, $d(\sum_j F_j\, dx_j) = \sum_{i < j} \big(\frac{\partial F_j}{\partial x_i} - \frac{\partial F_i}{\partial x_j}\big)\, dx_i \wedge dx_j$, whose coefficients are those of the skew-symmetric part of the Jacobian of $F$: this is the curl in every dimension.
-\end{example}
-
-\subsection{Pullback and integration}
-
-\begin{definition}[Pullback]\label{def:pullback}
-    Let $U \subseteq \mathbb{R}^m$ and $U' \subseteq \mathbb{R}^n$ be open, let $\boldsymbol{\phi}: U \to U'$ be smooth, and let $\omega$ be a $k$-form on $U'$. The pullback of $\omega$ is the $k$-form $\boldsymbol{\phi}^*\omega$ on $U$ with
-    \[(\boldsymbol{\phi}^*\omega)_{\mathbf{x}}(\mathbf{v}_1, \ldots, \mathbf{v}_k) = \omega_{\boldsymbol{\phi}(\mathbf{x})}\big(D\boldsymbol{\phi}(\mathbf{x})\mathbf{v}_1, \ldots, D\boldsymbol{\phi}(\mathbf{x})\mathbf{v}_k\big),\]
-    and $\boldsymbol{\phi}^*f = f \circ \boldsymbol{\phi}$ for a $0$-form $f$.
-\end{definition}
-
-In words: to evaluate $\boldsymbol{\phi}^*\omega$ on vectors at $\mathbf{x}$, push the vectors forward with the derivative of $\boldsymbol{\phi}$, and evaluate $\omega$ on them at $\boldsymbol{\phi}(\mathbf{x})$. Writing $y_1, \ldots, y_n$ for the coordinates on $U'$, we get
-\[\boldsymbol{\phi}^*(dy_i) = d\phi_i = \sum_{j=1}^m \frac{\partial \phi_i}{\partial x_j}\, dx_j,\]
-since $dy_i\big(D\boldsymbol{\phi}(\mathbf{x})\mathbf{v}\big) = D\phi_i(\mathbf{x})\mathbf{v}$. One checks that the pullback respects the wedge product, $\boldsymbol{\phi}^*(\omega \wedge \eta) = \boldsymbol{\phi}^*\omega \wedge \boldsymbol{\phi}^*\eta$, that $(\boldsymbol{\psi} \circ \boldsymbol{\phi})^* = \boldsymbol{\phi}^* \circ \boldsymbol{\psi}^*$ by the chain rule, and that the pullback commutes with the exterior derivative,
-\[\boldsymbol{\phi}^*(d\omega) = d(\boldsymbol{\phi}^*\omega).\]
-For $0$-forms, this is the chain rule, $d(f \circ \boldsymbol{\phi}) = \boldsymbol{\phi}^*(df)$; for $\omega = f\, dy_I$, it follows with Proposition~\ref{prop:d-properties}, since $\boldsymbol{\phi}^*\omega = (f \circ \boldsymbol{\phi})\, d\phi_{i_1} \wedge \cdots \wedge d\phi_{i_k}$ and $d(d\phi_i) = 0$. So pullbacks are computed by substituting $y_i = \phi_i(\mathbf{x})$ and $dy_i = d\phi_i$. For forms of top degree, the Jacobian determinant appears.
-
-\begin{proposition}\label{prop:pullback-top}
-    If $m = n$, then $\boldsymbol{\phi}^*(f\, dy_1 \wedge \cdots \wedge dy_n) = (f \circ \boldsymbol{\phi})\, \det D\boldsymbol{\phi}\; dx_1 \wedge \cdots \wedge dx_n$.
-\end{proposition}
-
-\begin{proof}
-    At each point, $\boldsymbol{\phi}^*(dy_1 \wedge \cdots \wedge dy_n)$ is an alternating $n$-form, so it is a multiple of $dx_1 \wedge \cdots \wedge dx_n$ (Theorem~\ref{thm:wedge-basis}), and the factor is its value on $(\mathbf{e}_1, \ldots, \mathbf{e}_n)$:
-    \[(dy_1 \wedge \cdots \wedge dy_n)\big(D\boldsymbol{\phi}(\mathbf{x})\mathbf{e}_1, \ldots, D\boldsymbol{\phi}(\mathbf{x})\mathbf{e}_n\big) = \det\Big(\frac{\partial \phi_i}{\partial x_j}(\mathbf{x})\Big)_{i,j} = \det D\boldsymbol{\phi}(\mathbf{x}),\]
-    since $dy_i\big(D\boldsymbol{\phi}(\mathbf{x})\mathbf{e}_j\big)$ is the $(i, j)$ entry of $D\boldsymbol{\phi}(\mathbf{x})$.
-\end{proof}
-
-For example, for polar coordinates $\boldsymbol{\phi}(r, \theta) = (r\cos\theta, r\sin\theta)$, we get $\boldsymbol{\phi}^*(dx_1 \wedge dx_2) = r\, dr \wedge d\theta$, the factor $r$ of Example~\ref{L3-ex:polar} of Lecture~3.
-
-\begin{definition}[Integral of a differential form]\label{def:form-integral}
-    \begin{enumerate}
-        \item Let $\omega = f\, dx_1 \wedge \cdots \wedge dx_k$ be a $k$-form on an open set that contains a box $Q \subseteq \mathbb{R}^k$. Then $\int_Q \omega = \int_Q f(\mathbf{x})\, d\mathbf{x}$, the multiple integral of Lecture~3.
-        \item A $k$-cube in an open set $U \subseteq \mathbb{R}^n$ is a smooth map $\mathbf{c}: [0, 1]^k \to U$ (more precisely, the restriction of a smooth map on an open set that contains $[0, 1]^k$). For a $k$-form $\omega$ on $U$, we define $\int_{\mathbf{c}} \omega = \int_{[0,1]^k} \mathbf{c}^*\omega$. A $0$-cube is a point $\mathbf{c} \in U$, and $\int_{\mathbf{c}} f = f(\mathbf{c})$.
-    \end{enumerate}
-\end{definition}
-
-A $k$-cube is a parametrized $k$-dimensional piece of $U$: a curve for $k = 1$, a surface patch for $k = 2$. Integrals of $k$-forms do not depend on the parametrization, except for the orientation.
-
-\begin{proposition}\label{prop:reparametrization}
-    Let $\boldsymbol{\psi}$ be a smooth bijection of $[0, 1]^k$ onto itself with a smooth inverse. If $\det D\boldsymbol{\psi} > 0$ everywhere, then $\int_{\mathbf{c} \circ \boldsymbol{\psi}} \omega = \int_{\mathbf{c}} \omega$. If $\det D\boldsymbol{\psi} < 0$ everywhere, then $\int_{\mathbf{c} \circ \boldsymbol{\psi}} \omega = -\int_{\mathbf{c}} \omega$.
-\end{proposition}
-
-\begin{proof}
-    Write $\mathbf{c}^*\omega = g\, dx_1 \wedge \cdots \wedge dx_k$. By Proposition~\ref{prop:pullback-top}, $(\mathbf{c} \circ \boldsymbol{\psi})^*\omega = \boldsymbol{\psi}^*(\mathbf{c}^*\omega) = (g \circ \boldsymbol{\psi})\det D\boldsymbol{\psi}\; dx_1 \wedge \cdots \wedge dx_k$. Now the claim is the change of variables formula (Theorem~\ref{L3-thm:change-of-variables} of Lecture~3), applied to the interior of the cube, in which $|\det D\boldsymbol{\psi}| = \pm\det D\boldsymbol{\psi}$.
-\end{proof}
-
-\begin{example}\label{ex:form-integrals}
-    \begin{enumerate}
-        \item (Line integrals.) For a curve $\mathbf{c}: [0, 1] \to U$ and the $1$-form $\omega = \sum_i F_i\, dx_i$, we get $\mathbf{c}^*\omega = \sum_i F_i(\mathbf{c}(t))\, c_i'(t)\, dt$, so
-        \[\int_{\mathbf{c}} \omega = \int_0^1 F(\mathbf{c}(t))^\top\mathbf{c}'(t)\, dt,\]
-        the line integral of the vector field $F$ along $\mathbf{c}$ (Definition~\ref{L3-def:line-integral} of Lecture~3).
-        \item (Flux integrals.) For a surface patch $\mathbf{c}: [0, 1]^2 \to \mathbb{R}^3$ and the $2$-form $\omega$ of a vector field $G$ as in Example~\ref{ex:forms}, the pullback is $\mathbf{c}^*\omega = G(\mathbf{c})^\top(\partial_1\mathbf{c} \times \partial_2\mathbf{c})\, du_1 \wedge du_2$, so $\int_{\mathbf{c}} \omega$ is the flux of $G$ through the surface.
-    \end{enumerate}
-\end{example}
-
-\subsection{Manifolds with boundary and orientations}
-
-Stokes' theorem relates an integral over a $k$-dimensional region to an integral over its boundary, as for a ball and its boundary sphere, or for a surface and the curve around it. Such regions are manifolds with boundary: near their boundary points, they look like a half-space. Let
-\[\mathbb{H}^k = \{\mathbf{u} \in \mathbb{R}^k : u_k \geq 0\}, \qquad \partial\mathbb{H}^k = \{\mathbf{u} \in \mathbb{R}^k : u_k = 0\}.\]
-A set $V \subseteq \mathbb{H}^k$ is open in $\mathbb{H}^k$ if $V = V' \cap \mathbb{H}^k$ for an open set $V' \subseteq \mathbb{R}^k$, and a map on $V$ is smooth if it is the restriction of a smooth map on such a set $V'$.
-
-\begin{definition}[Submanifold with boundary]\label{def:manifold-boundary}
-    Let $1 \leq k \leq n$. A set $M \subseteq \mathbb{R}^n$ is a $k$-dimensional submanifold with boundary if every $\mathbf{p} \in M$ has a local parametrization: a set $V$ that is open in $\mathbb{R}^k$ or in $\mathbb{H}^k$, an open set $W \ni \mathbf{p}$, and a smooth map $\boldsymbol{\phi}: V \to \mathbb{R}^n$ that maps $V$ homeomorphically onto $M \cap W$, with $\rank D\boldsymbol{\phi}(\mathbf{u}) = k$ for all $\mathbf{u} \in V$. The boundary $\partial M$ is the set of the points $\boldsymbol{\phi}(\mathbf{u})$ with $\mathbf{u} \in \partial\mathbb{H}^k$, for the local parametrizations $\boldsymbol{\phi}$ on open subsets of $\mathbb{H}^k$.
-\end{definition}
-
-With the inverse function theorem (Theorem~\ref{thm:inverse-function}), one shows that the transition map $\boldsymbol{\phi}_2^{-1} \circ \boldsymbol{\phi}_1$ between two local parametrizations is smooth, with invertible derivatives, and that whether a point lies in $\partial M$ does not depend on the parametrization. The maps $\mathbf{u}' \mapsto \boldsymbol{\phi}(\mathbf{u}', 0)$ are local parametrizations of $\partial M$ by open subsets of $\mathbb{R}^{k-1}$, so $\partial M$ is a $(k - 1)$-dimensional submanifold with empty boundary. By Proposition~\ref{prop:local-graph}, the submanifolds of Definition~\ref{def:submanifold} are submanifolds with empty boundary.
-
-\begin{example}\label{ex:manifolds-boundary}
-    \begin{enumerate}
-        \item Let $g: \mathbb{R}^n \to \mathbb{R}$ be smooth, with $\nabla g(\mathbf{x}) \neq \mathbf{0}$ whenever $g(\mathbf{x}) = 0$. Then $M = \{\mathbf{x} : g(\mathbf{x}) \leq 0\}$ is an $n$-dimensional submanifold with boundary $\partial M = \{\mathbf{x} : g(\mathbf{x}) = 0\}$. Near a point $\mathbf{p}$ with $g(\mathbf{p}) < 0$, $M$ contains an open set, on which the identity is a local parametrization. Near a point with $g(\mathbf{p}) = 0$, renumber the coordinates so that $\frac{\partial g}{\partial x_n}(\mathbf{p}) \neq 0$. Then $\boldsymbol{\Phi}(\mathbf{x}) = (x_1, \ldots, x_{n-1}, -g(\mathbf{x}))$ has an invertible derivative at $\mathbf{p}$, so it maps an open set $W \ni \mathbf{p}$ bijectively onto an open set $V'$, with a smooth inverse. It maps $M \cap W$ onto $V' \cap \mathbb{H}^n$ and $\partial M \cap W$ onto $V' \cap \partial\mathbb{H}^n$, so the restriction of $\boldsymbol{\Phi}^{-1}$ to $V' \cap \mathbb{H}^n$ is a local parametrization. For $g(\mathbf{x}) = \norm{\mathbf{x}}^2 - 1$, $M$ is the closed unit ball $B$, with $\partial B = S^{n-1}$.
-        \item The closed upper hemisphere $S^2_+ = \{\mathbf{x} \in S^2 : x_3 \geq 0\}$ is a $2$-dimensional submanifold with boundary, whose boundary is the equator $\{\mathbf{x} \in S^2 : x_3 = 0\}$. Near the equator, the longitude $\theta$ (in an open interval of length less than $2\pi$) and the latitude $s \in [0, \frac{\pi}{2})$ give the local parametrization $\boldsymbol{\phi}(\theta, s) = (\cos s\cos\theta, \, \cos s\sin\theta, \, \sin s)$.
-        \item A compact interval $[a, b]$ is a $1$-dimensional submanifold of $\mathbb{R}$ with boundary $\{a, b\}$, and the sphere $S^{n-1}$ and the orthogonal group $\mathrm{O}(n)$ have empty boundary. The square $[0, 1]^2$ is not a submanifold with boundary, because of its corners; Stokes' theorem for cubes below covers it.
-    \end{enumerate}
-\end{example}
-
-By Proposition~\ref{prop:reparametrization}, integrals of $k$-forms change their sign under reparametrizations with negative Jacobian determinants. So to integrate over $M$, we must choose its parametrizations consistently.
-
-\begin{definition}[Orientation]\label{def:orientation}
-    An orientation of a $k$-dimensional submanifold $M$ with boundary is a collection of local parametrizations whose images cover $M$, such that the transition map between any two of them has a positive Jacobian determinant everywhere. These parametrizations, and all others whose transition maps with them have positive Jacobian determinants, are called positively oriented; those whose transition maps with them have negative Jacobian determinants are negatively oriented. $M$ is orientable if it has an orientation, and oriented if one has been chosen.
-\end{definition}
-
-\begin{example}\label{ex:orientations}
-    \begin{enumerate}
-        \item An $n$-dimensional submanifold $M \subseteq \mathbb{R}^n$ with boundary has the standard orientation, for which the positively oriented parametrizations are those with $\det D\boldsymbol{\phi} > 0$.
-        \item A $2$-dimensional submanifold $S \subseteq \mathbb{R}^3$ with boundary (a surface) is oriented by a continuous unit normal field $\mathbf{n}$: the positively oriented parametrizations are those for which $\partial_1\boldsymbol{\phi} \times \partial_2\boldsymbol{\phi}$ is a positive multiple of $\mathbf{n}$. Conversely, every orientation of $S$ comes from such a normal field. For example, $S^2$ and $S^2_+$ are oriented by the outward normal $\mathbf{n}(\mathbf{x}) = \mathbf{x}$, and the parametrization $\boldsymbol{\phi}(\theta, s)$ of Example~\ref{ex:manifolds-boundary} is positively oriented, since $\partial_\theta\boldsymbol{\phi} \times \partial_s\boldsymbol{\phi} = \cos s\; \boldsymbol{\phi}(\theta, s)$. The M\"obius strip is not orientable: a normal vector that is moved continuously once around the strip comes back as its negative.
-    \end{enumerate}
-\end{example}
-
-\begin{definition}[Induced orientation]\label{def:boundary-orientation}
-    Let $M$ be an oriented $k$-dimensional submanifold with boundary, where $k \geq 2$. The induced orientation of $\partial M$ is the one for which, for every positively oriented local parametrization $\boldsymbol{\phi}$ of $M$ on an open subset of $\mathbb{H}^k$, the parametrization $\boldsymbol{\phi}_\partial(\mathbf{u}') = \boldsymbol{\phi}(\mathbf{u}', 0)$ of $\partial M$ is positively oriented if $k$ is even, and negatively oriented if $k$ is odd. For $k = 1$ and a compact $M$, $\partial M$ is a finite set of points, and the induced orientation gives a point $\boldsymbol{\phi}(0)$ the sign $-1$ if $\boldsymbol{\phi}$ is positively oriented, and $+1$ if it is negatively oriented; the integral of a function $f$ over $\partial M$ is the sum of the values $\pm f(\mathbf{p})$ over $\mathbf{p} \in \partial M$, with these signs.
-\end{definition}
-
-(This is consistent: a transition map $\boldsymbol{\psi}$ between two parametrizations on open subsets of $\mathbb{H}^k$ maps points of $\mathbb{H}^k$ to $\mathbb{H}^k$ and points of $\partial\mathbb{H}^k$ to $\partial\mathbb{H}^k$, so at a point of $\partial\mathbb{H}^k$, the last row of $D\boldsymbol{\psi}$ is $(0, \ldots, 0, \frac{\partial\psi_k}{\partial u_k})$ with $\frac{\partial\psi_k}{\partial u_k} > 0$, and the restriction of $\boldsymbol{\psi}$ to $\partial\mathbb{H}^k$ also has a positive Jacobian determinant.) In words, a basis $\mathbf{v}_1, \ldots, \mathbf{v}_{k-1}$ of the boundary is positively oriented if $\mathbf{n}, \mathbf{v}_1, \ldots, \mathbf{v}_{k-1}$ is positively oriented for an outward vector $\mathbf{n}$: ``outward normal first''. For $\mathbb{H}^k$, the vector $-\mathbf{e}_k$ points outward, and $\det(-\mathbf{e}_k, \mathbf{e}_1, \ldots, \mathbf{e}_{k-1}) = (-1)^k$. For a region $M \subseteq \mathbb{R}^2$ with the standard orientation, $\partial M$ is traversed with $M$ on its left, i.e., counterclockwise for a disk, as in Green's theorem. For a region $M \subseteq \mathbb{R}^3$, the positively oriented parametrizations $\boldsymbol{\psi}$ of $\partial M$ are those for which $\partial_1\boldsymbol{\psi} \times \partial_2\boldsymbol{\psi}$ points outward, as in the divergence theorem. For a surface $S$ oriented by a normal field $\mathbf{n}$, $\partial S$ is traversed with $S$ on the left of a walker whose head points in the direction of $\mathbf{n}$. For example, the equator of $S^2_+$ with the outward normal is traversed counterclockwise, as seen from above: $\boldsymbol{\phi}_\partial(\theta) = (\cos\theta, \sin\theta, 0)$.
-
-\begin{definition}[Integrals over manifolds]\label{def:manifold-integral}
-    Let $M$ be a compact oriented $k$-dimensional submanifold with boundary, and let $\omega$ be a $k$-form on an open set that contains $M$.
-    \begin{enumerate}
-        \item Suppose that $\omega$ vanishes at all points of $M$ outside $\boldsymbol{\phi}(K)$, for a positively oriented local parametrization $\boldsymbol{\phi}: V \to M \cap W$ and a compact set $K \subseteq V$. Then $\boldsymbol{\phi}^*\omega = g\, du_1 \wedge \cdots \wedge du_k$, where $g$ vanishes on $V$ outside $K$, and we define $\int_M \omega = \int_V g(\mathbf{u})\, d\mathbf{u}$, the integral of $g$, extended by $0$, over a box that contains $K$.
-        \item In general, let $\rho_1, \ldots, \rho_m \geq 0$ be smooth functions on $\mathbb{R}^n$ with $\sum_i \rho_i = 1$ on an open set that contains $M$, such that each $\rho_i$ vanishes at all points of $M$ outside $\boldsymbol{\phi}_i(K_i)$, for some $\boldsymbol{\phi}_i$ and $K_i$ as in 1 (a partition of unity). We define $\int_M \omega = \sum_{i=1}^m \int_M \rho_i\omega$.
-    \end{enumerate}
-\end{definition}
-
-In 1, the integral does not depend on $\boldsymbol{\phi}$: for a second positively oriented parametrization, the two integrals agree by Proposition~\ref{prop:pullback-top} and the change of variables formula, applied to the transition map, as in the proof of Proposition~\ref{prop:reparametrization}. For a negatively oriented $\boldsymbol{\phi}$, the same argument gives $\int_M \omega = -\int_V \boldsymbol{\phi}^*\omega$. Partitions of unity exist because $M$ is compact: $M$ is covered by finitely many open balls whose closures lie in sets $W$ with positively oriented parametrizations, and dividing smooth bump functions that are positive exactly on these balls (such as $e^{-1/(1 - \norm{\mathbf{x}}^2)}$ on the unit ball) by their sum gives the functions $\rho_i$; we omit the details. The definition in 2 does not depend on the partition of unity: for a second one, $\sigma_1, \ldots, \sigma_l$, both sums are equal to $\sum_{i, j} \int_M \rho_i\sigma_j\omega$. Integrals over $\partial M$ are defined in the same way, with the induced orientation.
-
-For $k = n$ and the standard orientation, Proposition~\ref{prop:pullback-top} and the change of variables formula give $\int_M f\, dx_1 \wedge \cdots \wedge dx_n = \int_M f(\mathbf{x})\, d\mathbf{x}$, the multiple integral of Lecture~3. For a surface $S \subseteq \mathbb{R}^3$ oriented by $\mathbf{n}$ and the $2$-form $\omega$ of a vector field $G$, $\int_S \omega$ is the flux of $G$ through $S$ in the direction of $\mathbf{n}$, by Example~\ref{ex:form-integrals}.
-
-\subsection{Stokes' theorem}
-
-\begin{theorem}[Stokes]\label{thm:stokes}
-    Let $M \subseteq \mathbb{R}^n$ be a compact oriented $k$-dimensional submanifold with boundary, where $k \geq 1$, let $\partial M$ have the induced orientation, and let $\omega$ be a $(k - 1)$-form on an open set that contains $M$. Then
-    \[\int_M d\omega = \int_{\partial M} \omega.\]
-    In particular, $\int_M d\omega = 0$ if $\partial M$ is empty.
-\end{theorem}
-
-We prove the theorem for cubes, which contains all the analysis, and then explain how the general case reduces to cubes. The boundary of the square $[0, 1]^2$ consists of four edges, which we traverse counterclockwise. In general, the boundary of a $k$-cube $\mathbf{c}$ consists of its $2k$ faces, with signs. For $j = 1, \ldots, k$ and $\alpha \in \{0, 1\}$, the face $\mathbf{c}_{(j, \alpha)}$ is the $(k - 1)$-cube obtained by fixing the $j$-th coordinate to $\alpha$:
-\[\mathbf{c}_{(j, \alpha)}(u_1, \ldots, u_{k-1}) = \mathbf{c}(u_1, \ldots, u_{j-1}, \alpha, u_j, \ldots, u_{k-1}).\]
-The boundary of $\mathbf{c}$ is the formal sum $\partial\mathbf{c} = \sum_{j=1}^k \sum_{\alpha = 0, 1} (-1)^{j+\alpha}\, \mathbf{c}_{(j, \alpha)}$, and for a $(k - 1)$-form $\omega$, we define
-\[\int_{\partial\mathbf{c}} \omega = \sum_{j=1}^k \sum_{\alpha = 0, 1} (-1)^{j+\alpha} \int_{\mathbf{c}_{(j, \alpha)}} \omega.\]
-For a curve ($k = 1$), $\int_{\partial\mathbf{c}} f = f(\mathbf{c}(1)) - f(\mathbf{c}(0))$: the boundary is the end point minus the starting point. For the square, the edges $(u, 0)$, $(1, u)$, $(u, 1)$ and $(0, u)$ get the signs $+$, $+$, $-$ and $-$, so they are traversed counterclockwise, as in Green's theorem.
-
-\begin{theorem}[Stokes' theorem for cubes]\label{thm:stokes-cube}
-    Let $\omega$ be a $(k - 1)$-form on an open set $U \subseteq \mathbb{R}^n$, and let $\mathbf{c}$ be a $k$-cube in $U$. Then
-    \[\int_{\mathbf{c}} d\omega = \int_{\partial\mathbf{c}} \omega.\]
-\end{theorem}
-
-\begin{proof}
-    First, let $\mathbf{c}$ be the identity map of $[0, 1]^k$, so that $\omega$ is a $(k - 1)$-form on an open set containing $[0, 1]^k \subseteq \mathbb{R}^k$. By linearity, we may assume that $\omega = f\, du_1 \wedge \cdots \wedge \widehat{du_j} \wedge \cdots \wedge du_k$, where the hat means that $du_j$ is left out. Then
-    \[d\omega = \frac{\partial f}{\partial u_j}\, du_j \wedge du_1 \wedge \cdots \wedge \widehat{du_j} \wedge \cdots \wedge du_k = (-1)^{j-1}\frac{\partial f}{\partial u_j}\, du_1 \wedge \cdots \wedge du_k,\]
-    since the other terms of $df$ contain some $du_i$ twice, and moving $du_j$ to its place takes $j - 1$ swaps. By Fubini's theorem and the fundamental theorem of calculus, integrating over $u_j$ first,
-    \[\int_{[0,1]^k} d\omega = (-1)^{j-1} \int_{[0,1]^{k-1}} \Big(f\big(\ldots, \underset{j}{1}, \ldots\big) - f\big(\ldots, \underset{j}{0}, \ldots\big)\Big)\, d\mathbf{u}',\]
-    where the $j$-th argument is $1$ or $0$, and $\mathbf{u}'$ denotes the other $k - 1$ variables. On the other side, the $i$-th coordinate is constant on the face $\mathbf{c}_{(i, \alpha)}$, so the pullback of $du_i$ to this face is $0$. Hence only the two faces with $i = j$ contribute, and the pullback of $\omega$ to them is $f(\ldots, \alpha, \ldots)\, du_1 \wedge \cdots \wedge du_{k-1}$. So
-    \[\int_{\partial\mathbf{c}} \omega = (-1)^{j+1} \int_{[0,1]^{k-1}} f\big(\ldots, \underset{j}{1}, \ldots\big)\, d\mathbf{u}' + (-1)^j \int_{[0,1]^{k-1}} f\big(\ldots, \underset{j}{0}, \ldots\big)\, d\mathbf{u}',\]
-    which is the same. For a general $k$-cube $\mathbf{c}$, the faces of $\mathbf{c}$ are $\mathbf{c} \circ \mathbf{i}_{(j, \alpha)}$, where the $\mathbf{i}_{(j, \alpha)}$ are the faces of the identity cube $\mathbf{i}$ of $[0, 1]^k$. Since the pullback commutes with $d$, the first case gives
-    \[\int_{\mathbf{c}} d\omega = \int_{[0,1]^k} \mathbf{c}^*(d\omega) = \int_{[0,1]^k} d(\mathbf{c}^*\omega) = \int_{\partial\mathbf{i}} \mathbf{c}^*\omega = \int_{\partial\mathbf{c}} \omega. \qedhere\]
-\end{proof}
-
-A $k$-cube need not be injective, so Theorem~\ref{thm:stokes-cube} is not a special case of Theorem~\ref{thm:stokes}; conversely, $[0, 1]^k$ is not a submanifold with boundary for $k \geq 2$. But the analysis is the same, and Theorem~\ref{thm:stokes} reduces to Theorem~\ref{thm:stokes-cube}.
-
-\begin{proof}[Idea of the proof of Theorem~\ref{thm:stokes}]
-    For $k = 1$, $M$ consists of finitely many closed curves and arcs. Each of them can be parametrized, in the direction of its orientation, by a $1$-cube $\mathbf{c}$ that is injective, except that $\mathbf{c}(0) = \mathbf{c}(1)$ for a closed curve, and Theorem~\ref{thm:stokes-cube} gives $\int_{\mathbf{c}} df = f(\mathbf{c}(1)) - f(\mathbf{c}(0))$, the signed sum of $f$ over the end points. Now let $k \geq 2$.
-    \begin{enumerate}
-        \item (Localization.) For a partition of unity $\rho_1, \ldots, \rho_m$ as in Definition~\ref{def:manifold-integral}, we have $\omega = \sum_i \rho_i\omega$ and $d\omega = \sum_i d(\rho_i\omega)$ near $M$, and both sides of Stokes' formula are linear in $\omega$. So we may assume that $\omega$ and $d\omega$ vanish at all points of $M$ outside $\boldsymbol{\phi}(K)$, for a positively oriented local parametrization $\boldsymbol{\phi}: V \to M \cap W$ and a compact set $K \subseteq V$. Shrinking and translating $V$ if necessary, we may assume that $V$ is open in $\mathbb{H}^k$.
-        \item (Pullback.) Since the pullback commutes with $d$, $\int_M d\omega = \int_V \boldsymbol{\phi}^*(d\omega) = \int_V d\eta$ for the $(k - 1)$-form $\eta = \boldsymbol{\phi}^*\omega$, which vanishes outside $K$. On the boundary, the pullback of $\eta$ to $\partial\mathbb{H}^k$ is $\boldsymbol{\phi}_\partial^*\omega$, so $\int_{\partial M} \omega$ is also an integral of $\eta$.
-        \item (A box.) Choose $a > 0$ such that $K$ lies in the box $Q = [-a, a]^{k-1} \times [0, a]$, away from all its faces except the bottom face $u_k = 0$. The box $Q$ is the image of the $k$-cube $\mathbf{A}(\mathbf{t}) = (2at_1 - a, \ldots, 2at_{k-1} - a, \, at_k)$, an affine map with a positive Jacobian determinant. Extending $\eta$ by $0$, Proposition~\ref{prop:pullback-top}, the change of variables formula and Theorem~\ref{thm:stokes-cube} give
-        \[\int_M d\omega = \int_Q d\eta = \int_{\mathbf{A}} d\eta = \int_{\partial\mathbf{A}} \eta = (-1)^{k + 0}\int_{\mathbf{A}_{(k, 0)}} \eta,\]
-        since $\eta$ vanishes on the other $2k - 1$ faces of $\mathbf{A}$. The bottom face $\mathbf{A}_{(k, 0)}(\mathbf{t}') = (2at_1 - a, \ldots, 2at_{k-1} - a, \, 0)$ maps $[0, 1]^{k-1}$ onto $[-a, a]^{k-1} \times \{0\}$ with a positive Jacobian determinant, so the right side is $(-1)^k \int_{[-a, a]^{k-1}} \boldsymbol{\phi}_\partial^*\omega$. This is $\int_{\partial M} \omega$, since $\boldsymbol{\phi}_\partial$ is positively oriented if $k$ is even, and negatively oriented if $k$ is odd (Definition~\ref{def:boundary-orientation}). If $K$ does not meet $\partial\mathbb{H}^k$, both sides are $0$.
-    \end{enumerate}
-    This is where the sign $(-1)^k$ in the induced orientation comes from: it is the sign of the bottom face of a cube. Instead of a partition of unity, one can also cut $M$ into pieces parametrized by cubes, as for the divergence theorem in Lecture~3. The integrals over the faces shared by two neighboring pieces cancel, since the two pieces induce opposite orientations on them, and only the integral over $\partial M$ remains.
-\end{proof}
-
-All the integral theorems of Lecture~3 are special cases of Theorem~\ref{thm:stokes}.
-\begin{itemize}
-    \item For $k = 1$ and a $0$-form $f$: if $M$ is an arc from $\mathbf{p}$ to $\mathbf{q}$, then $\int_M df = f(\mathbf{q}) - f(\mathbf{p})$, the fundamental theorem for line integrals. For $M = [a, b] \subseteq \mathbb{R}$, it is the fundamental theorem of calculus.
-    \item For a compact region $M \subseteq \mathbb{R}^2$ with smooth boundary (a compact $2$-dimensional submanifold with boundary, such as the sets $\{g \leq 0\}$ of Example~\ref{ex:manifolds-boundary}), with the standard orientation, and for $\omega = F_1\, dx_1 + F_2\, dx_2$: $d\omega = \curl F\, dx_1 \wedge dx_2$, and Stokes' theorem is Green's theorem, with $\partial M$ traversed counterclockwise, i.e., with $M$ on its left.
-    \item For a compact region $M \subseteq \mathbb{R}^3$ with smooth boundary and the $2$-form $\omega$ of a vector field $G$: $d\omega = \Div G\, dx_1 \wedge dx_2 \wedge dx_3$, the integral $\int_{\partial M} \omega$ is the flux of $G$ through $\partial M$ with the outward normal, and Stokes' theorem is the divergence theorem.
-    \item For a compact surface $S \subseteq \mathbb{R}^3$ with boundary, oriented by a unit normal field $\mathbf{n}$, and for $\omega = F_1\, dx_1 + F_2\, dx_2 + F_3\, dx_3$: $d\omega$ is the $2$-form of the vector field $\curl F$, and Stokes' theorem is the classical Stokes theorem: the circulation of $F$ around $\partial S$ equals the flux of $\curl F$ through $S$ in the direction of $\mathbf{n}$.
-\end{itemize}
-
-\begin{example}\label{ex:stokes-manifolds}
-    \begin{enumerate}
-        \item The $2$-form $\omega = x_1\, dx_2 \wedge dx_3 + x_2\, dx_3 \wedge dx_1 + x_3\, dx_1 \wedge dx_2$ of the vector field $G(\mathbf{x}) = \mathbf{x}$ has $d\omega = 3\, dx_1 \wedge dx_2 \wedge dx_3$. For the closed unit ball $B \subseteq \mathbb{R}^3$, whose boundary $S^2$ gets the outward normal, Stokes' theorem gives $\int_{S^2} \omega = 3 \cdot \frac{4}{3}\pi = 4\pi$, as in Example~\ref{L3-ex:divergence-theorem} of Lecture~3.
-        \item Let $S^2_+$ be the closed upper hemisphere with the outward normal, and let $\omega = -x_2\, dx_1 + x_1\, dx_2$ be the $1$-form of $F(\mathbf{x}) = (-x_2, x_1, 0)$. Then $d\omega = 2\, dx_1 \wedge dx_2$, the $2$-form of $\curl F = (0, 0, 2)$. The equator is traversed counterclockwise by $\boldsymbol{\phi}_\partial(\theta) = (\cos\theta, \sin\theta, 0)$, with $\boldsymbol{\phi}_\partial^*\omega = (\sin^2\theta + \cos^2\theta)\, d\theta$, so $\int_{S^2_+} d\omega = \int_0^{2\pi} d\theta = 2\pi$. The closed unit disk $D$ in the plane $x_3 = 0$, oriented by the upward normal $\mathbf{e}_3$, has the same oriented boundary, so $\int_D d\omega = 2\pi$ as well, which is twice the area of $D$. In general, the flux of $\curl F$ through an oriented surface only depends on its oriented boundary.
-    \end{enumerate}
-\end{example}
-
-\subsection{Closed and exact forms}
 
 \begin{definition}\label{def:closed-exact}
     A $k$-form $\omega$ is closed if $d\omega = 0$, and exact if $\omega = d\eta$ for a $(k - 1)$-form $\eta$.
@@ -986,11 +338,11 @@ Every exact form is closed, since $d(d\eta) = 0$. For a $1$-form $\omega = \sum_
 \begin{example}[The angle form]\label{ex:angle-form}
     On $U = \mathbb{R}^2 \setminus \{\mathbf{0}\}$, the $1$-form
     \[\omega = \frac{-x_2\, dx_1 + x_1\, dx_2}{x_1^2 + x_2^2}\]
-    is closed: it belongs to the vortex field of Example~\ref{L3-ex:vortex} of Lecture~3, whose curl is $0$. It is not exact: for the circle $\mathbf{c}(t) = (\cos 2\pi t, \sin 2\pi t)$, the pullback is $\mathbf{c}^*\omega = 2\pi\, dt$, so $\int_{\mathbf{c}} \omega = 2\pi$, while $\int_{\mathbf{c}} df = f(\mathbf{c}(1)) - f(\mathbf{c}(0)) = 0$ for every function $f$, by Theorem~\ref{thm:stokes-cube}, since $\mathbf{c}(1) = \mathbf{c}(0)$. Near every point of $U$, $\omega = d\theta$ for the polar angle $\theta$, which explains its name; but the angle cannot be defined as a smooth function on all of $U$. For every closed curve $\mathbf{c}$ in $U$, the number $\frac{1}{2\pi}\int_{\mathbf{c}} \omega$ is an integer, the winding number of $\mathbf{c}$ around the origin.
+    is closed: it belongs to the vortex field of Example~\ref{L3-ex:vortex} of Lecture~3, whose curl is $0$. It is not exact: for the circle $\mathbf{c}(t) = (\cos 2\pi t, \sin 2\pi t)$, the pullback is $\mathbf{c}^*\omega = 2\pi\, dt$, so $\int_{\mathbf{c}} \omega = 2\pi$, while $\int_{\mathbf{c}} df = f(\mathbf{c}(1)) - f(\mathbf{c}(0)) = 0$ for every function $f$, by Theorem~\ref{L3-thm:stokes-cube}, since $\mathbf{c}(1) = \mathbf{c}(0)$. Near every point of $U$, $\omega = d\theta$ for the polar angle $\theta$, which explains its name; but the angle cannot be defined as a smooth function on all of $U$. For every closed curve $\mathbf{c}$ in $U$, the number $\frac{1}{2\pi}\int_{\mathbf{c}} \omega$ is an integer, the winding number of $\mathbf{c}$ around the origin.
 \end{example}
 
 \begin{example}[The solid angle form]\label{ex:solid-angle}
-    On $U = \mathbb{R}^3 \setminus \{\mathbf{0}\}$, let $\tau = \omega/\norm{\mathbf{x}}^3$, where $\omega$ is the $2$-form of Example~\ref{ex:stokes-manifolds}. It is the $2$-form of the vector field $G(\mathbf{x}) = \mathbf{x}/\norm{\mathbf{x}}^3$, the electric field of a point charge (up to a constant), and it is closed, since $\Div G = \sum_i \big(\norm{\mathbf{x}}^{-3} - 3x_i^2\norm{\mathbf{x}}^{-5}\big) = 0$. For a small parallelogram spanned by $\mathbf{v}$ and $\mathbf{w}$ at $\mathbf{x}$, $\tau_{\mathbf{x}}(\mathbf{v}, \mathbf{w})$ is approximately the solid angle under which it is seen from the origin, hence the name. Since $\norm{\mathbf{x}} = 1$ on $S^2$, the pullbacks of $\tau$ and $\omega$ to $S^2$ agree, so $\int_{S^2} \tau = 4\pi$. But if $\tau = d\eta$ for a $1$-form $\eta$ on $U$, then Theorem~\ref{thm:stokes} for $S^2 \subseteq U$, which has empty boundary, would give $\int_{S^2} \tau = 0$. So $\tau$ is closed but not exact: it detects the hole of $U$ with a sphere, as the angle form detects the hole of $\mathbb{R}^2 \setminus \{\mathbf{0}\}$ with a circle.
+    On $U = \mathbb{R}^3 \setminus \{\mathbf{0}\}$, let $\tau = \omega/\norm{\mathbf{x}}^3$, where $\omega$ is the $2$-form of Example~\ref{L3-ex:stokes-manifolds}. It is the $2$-form of the vector field $G(\mathbf{x}) = \mathbf{x}/\norm{\mathbf{x}}^3$, the electric field of a point charge (up to a constant), and it is closed, since $\Div G = \sum_i \big(\norm{\mathbf{x}}^{-3} - 3x_i^2\norm{\mathbf{x}}^{-5}\big) = 0$. For a small parallelogram spanned by $\mathbf{v}$ and $\mathbf{w}$ at $\mathbf{x}$, $\tau_{\mathbf{x}}(\mathbf{v}, \mathbf{w})$ is approximately the solid angle under which it is seen from the origin, hence the name. Since $\norm{\mathbf{x}} = 1$ on $S^2$, the pullbacks of $\tau$ and $\omega$ to $S^2$ agree, so $\int_{S^2} \tau = 4\pi$. But if $\tau = d\eta$ for a $1$-form $\eta$ on $U$, then Theorem~\ref{L3-thm:stokes} for $S^2 \subseteq U$, which has empty boundary, would give $\int_{S^2} \tau = 0$. So $\tau$ is closed but not exact: it detects the hole of $U$ with a sphere, as the angle form detects the hole of $\mathbb{R}^2 \setminus \{\mathbf{0}\}$ with a circle.
 \end{example}
 
 The closed $k$-forms on $U$ form a vector space, the kernel of $d$, and the exact $k$-forms form a subspace of it, the image of $d$. The quotient space (Section~\ref{L1-sec:quotient} of Lecture~1)
@@ -1007,7 +359,7 @@ De Rham's theorem says that these spaces only depend on the topology of $U$ (mor
 \begin{remark}[Differential forms in machine learning]
     Differential forms appear in machine learning in several places.
     \begin{enumerate}
-        \item Probability densities transform like $n$-forms. If $\mathbf{y} = \boldsymbol{\phi}(\mathbf{x})$ for a diffeomorphism $\boldsymbol{\phi}$ with $\det D\boldsymbol{\phi} > 0$, Proposition~\ref{prop:pullback-top} gives $\boldsymbol{\phi}^*(p_Y\, dy_1 \wedge \cdots \wedge dy_n) = (p_Y \circ \boldsymbol{\phi}) \det D\boldsymbol{\phi}\; dx_1 \wedge \cdots \wedge dx_n$, which is the change of variables formula $p_X = (p_Y \circ \boldsymbol{\phi}) \det D\boldsymbol{\phi}$ behind normalizing flows (Remark~\ref{L3-rem:change-of-variables} of Lecture~3).
+        \item Probability densities transform like $n$-forms. If $\mathbf{y} = \boldsymbol{\phi}(\mathbf{x})$ for a diffeomorphism $\boldsymbol{\phi}$ with $\det D\boldsymbol{\phi} > 0$, Proposition~\ref{L3-prop:pullback-top} gives $\boldsymbol{\phi}^*(p_Y\, dy_1 \wedge \cdots \wedge dy_n) = (p_Y \circ \boldsymbol{\phi}) \det D\boldsymbol{\phi}\; dx_1 \wedge \cdots \wedge dx_n$, which is the change of variables formula $p_X = (p_Y \circ \boldsymbol{\phi}) \det D\boldsymbol{\phi}$ behind normalizing flows (Remark~\ref{L3-rem:change-of-variables} of Lecture~3).
         \item Hamiltonian Monte Carlo samples from a density proportional to $e^{-U(\mathbf{q})}$ by simulating the motion of a particle with position $\mathbf{q}$ and momentum $\mathbf{p}$ in the potential $U$. The flow of these equations preserves the $2$-form $\sum_i dq_i \wedge dp_i$ (it is symplectic), and hence volume (compare Liouville's formula, Proposition~\ref{L3-prop:liouville} of Lecture~3). The leapfrog integrator used in practice is symplectic as well, which keeps the error in the energy small over long trajectories, and the acceptance rate of the method high.
         \item On a graph, functions on the nodes, on the edges and on the triangles are discrete analogues of $0$-, $1$- and $2$-forms, the incidence matrices play the role of $d$, and $d \circ d = 0$ still holds. The resulting decomposition of flows on the edges into a gradient part, a curl part and a harmonic part (Hodge theory) is used, for example, to rank items from pairwise comparisons, and in neural networks on simplicial complexes.
     \end{enumerate}
@@ -1018,7 +370,7 @@ De Rham's theorem says that these spaces only depend on the topology of $U$ (mor
 We end with a few places where the ideas of this appendix appear in machine learning. Some of them are theorems, others are well-supported heuristics and active research topics.
 \begin{itemize}
     \item \textbf{The manifold hypothesis.} High-dimensional data, such as images with millions of pixels, are believed to lie close to submanifolds of much smaller dimension: the images of a face, for example, vary with a small number of parameters such as pose, lighting and expression. PCA finds the best approximating linear subspace (Lecture~2); autoencoders and other nonlinear methods try to find curved, manifold-like structures.
-    \item \textbf{Normalizing flows and topology.} A normalizing flow maps a simple distribution, such as a Gaussian on $\mathbb{R}^n$, to a complicated one by a diffeomorphism (Corollary~\ref{cor:residual} and Remark~\ref{L3-rem:change-of-variables} of Lecture~3). Diffeomorphisms preserve topology. So, by Proposition~\ref{prop:connected}, a flow cannot map $\mathbb{R}^n$, which is connected, exactly onto a distribution supported on two separate pieces, such as two clusters: it can only approximate it by squeezing a little probability mass through thin bridges between them.
+    \item \textbf{Normalizing flows and topology.} A normalizing flow maps a simple distribution, such as a Gaussian on $\mathbb{R}^n$, to a complicated one by a diffeomorphism (Corollary~\ref{L3-cor:residual} and Remark~\ref{L3-rem:change-of-variables} of Lecture~3). Diffeomorphisms preserve topology. So, by Proposition~\ref{prop:connected}, a flow cannot map $\mathbb{R}^n$, which is connected, exactly onto a distribution supported on two separate pieces, such as two clusters: it can only approximate it by squeezing a little probability mass through thin bridges between them.
     \item \textbf{Symmetries make critical points degenerate.} If a loss is invariant under a continuous family of transformations of the parameters, its minima are not isolated. For example, the ReLU satisfies $\max(0, ct) = c\max(0, t)$ for $c > 0$, so multiplying the incoming weights of a hidden unit by $c$ and its outgoing weights by $\frac{1}{c}$ does not change the network. The set of minima then contains curves (in the simplest case, the hyperbola $w_1 w_2 = 1$ for the loss $(w_1 w_2 - 1)^2$), and by Proposition~\ref{prop:isolated}, the Hessian at a minimum must have the eigenvalue $0$, in the tangent directions of these curves. Loss functions of neural networks are therefore not Morse functions.
     \item \textbf{Saddle points in high dimensions.} At a critical point of a loss with millions of parameters, all eigenvalues of the Hessian must be nonnegative for a local minimum. A heuristic, supported by experiments and by random matrix theory, says that critical points with high loss usually have many negative eigenvalues, i.e., a large index: they are saddle points rather than bad local minima. Gradient descent with noise, as in SGD, tends to escape from saddle points, which is part of the explanation why training works.
     \item \textbf{Connected sublevel sets.} Experiments show that two minima found by training the same network twice can often be joined by a path along which the loss stays low (``mode connectivity''): the sublevel sets $\{L \leq c\}$ for small $c$ seem to be connected, up to the symmetries of the network. Morse theory gives a language for such statements: a sublevel set can only become connected by passing saddle points of index $1$.
@@ -1026,19 +378,19 @@ We end with a few places where the ideas of this appendix appear in machine lear
 
 \section{Banach Spaces}\label{sec:banach}
 
-In Lectures~2 and~4, we met vector spaces whose elements are functions, such as polynomials, continuous functions and random variables. These spaces are infinite-dimensional, and Remark~\ref{rem:infinite-dimensions} showed that some results of the previous sections fail in them. Functional analysis studies such spaces. Its starting point is the property that makes $\mathbb{R}^n$ so convenient for analysis: completeness (Corollary~\ref{cor:complete}).
+In Lectures~2 and~4, we met vector spaces whose elements are functions, such as polynomials, continuous functions and random variables. These spaces are infinite-dimensional, and Remark~\ref{L3-rem:infinite-dimensions} showed that some results of the previous sections fail in them. Functional analysis studies such spaces. Its starting point is the property that makes $\mathbb{R}^n$ so convenient for analysis: completeness (Corollary~\ref{L3-cor:complete}).
 
 \begin{definition}[Normed and Banach spaces]\label{def:banach}
     A norm on a real vector space $V$ is a function $\norm{\cdot}: V \to [0, \infty)$ such that $\norm{v} = 0$ only for $v = 0$, $\norm{cv} = |c|\norm{v}$ and $\norm{u + v} \leq \norm{u} + \norm{v}$ for all $u, v \in V$ and $c \in \mathbb{R}$. A normed space is a metric space with the metric $d(u, v) = \norm{u - v}$. It is a Banach space if it is complete, i.e., if every Cauchy sequence in it converges.
 \end{definition}
 
-By Corollary~\ref{cor:complete} and Theorem~\ref{thm:norms-equivalent}, every finite-dimensional normed space is a Banach space, since a basis identifies it with $\mathbb{R}^n$.
+By Corollary~\ref{L3-cor:complete} and Theorem~\ref{L3-thm:norms-equivalent}, every finite-dimensional normed space is a Banach space, since a basis identifies it with $\mathbb{R}^n$.
 
 \begin{example}[Banach spaces]\label{ex:banach-spaces}
     \begin{enumerate}
         \item The space $C[a, b]$ of continuous functions $f: [a, b] \to \mathbb{R}$ with the maximum norm $\norm{f}_\infty = \max_{a \leq x \leq b}|f(x)|$ is a Banach space (Proposition~\ref{prop:c-complete} below). Convergence in this norm is uniform convergence: $\norm{f_k - f}_\infty \to 0$ means that $f_k(x) \to f(x)$ at the same speed for all $x$.
         \item For $1 \leq p < \infty$, the sequences $x = (x_1, x_2, \ldots)$ with $\norm{x}_p = (\sum_k |x_k|^p)^{1/p} < \infty$ form a Banach space $\ell^p$, and the bounded sequences with $\norm{x}_\infty = \sup_k |x_k|$ form a Banach space $\ell^\infty$.
-        \item Let $(\Omega, \mathcal{F}, \mu)$ be a measure space and $1 \leq p < \infty$. The measurable functions with $\norm{f}_p = (\int |f|^p\, d\mu)^{1/p} < \infty$, where functions that agree almost everywhere are identified, form a Banach space $L^p(\mu)$ (the Riesz--Fischer theorem, which we do not prove). The integral is the Lebesgue integral (Definition~\ref{B-def:lebesgue} of the appendix to Lecture~4). For a probability measure, these are the spaces $L^p$ of random variables of the appendix to Lecture~4; for the Lebesgue measure on $[a, b]$, we write $L^p[a, b]$; and for the counting measure on $\{1, 2, \ldots\}$, $L^p(\mu)$ is $\ell^p$.
+        \item Let $(\Omega, \mathcal{F}, \mu)$ be a measure space and $1 \leq p < \infty$. The measurable functions with $\norm{f}_p = (\int |f|^p\, d\mu)^{1/p} < \infty$, where functions that agree almost everywhere are identified, form a Banach space $L^p(\mu)$ (the Riesz--Fischer theorem, which we do not prove). The integral is the Lebesgue integral (Definition~\ref{L4-def:lebesgue} of Lecture~4). For a probability measure, these are the spaces $L^p$ of random variables of Lecture~4; for the Lebesgue measure on $[a, b]$, we write $L^p[a, b]$; and for the counting measure on $\{1, 2, \ldots\}$, $L^p(\mu)$ is $\ell^p$.
         \item Not every normed space is complete. On $C[0, 1]$, $\norm{f}_1 = \int_0^1 |f(x)|\, dx$ is also a norm. The ramps $f_k$ that are $0$ on $[0, \frac{1}{2}]$, $1$ on $[\frac{1}{2} + \frac{1}{k}, 1]$ and linear in between satisfy $\norm{f_k - f_l}_1 \leq \frac{1}{2\min(k, l)}$, so they form a Cauchy sequence for this norm. But they converge in this norm to the step function $\mathbf{1}_{(1/2, 1]}$, and no continuous function is their limit. So $(C[0, 1], \norm{\cdot}_1)$ is not complete. Adding the limits of all Cauchy sequences, as the real numbers complete the rational numbers, gives $L^1[0, 1]$.
     \end{enumerate}
 \end{example}
@@ -1054,7 +406,7 @@ By Corollary~\ref{cor:complete} and Theorem~\ref{thm:norms-equivalent}, every fi
 
 In particular, a uniform limit of continuous functions is continuous. A pointwise limit need not be: on $[0, 1]$, $x^k$ converges to the function that is $0$ for $x < 1$ and $1$ for $x = 1$.
 
-\paragraph{Fixed points and differential equations.} The proof of the Banach fixed-point theorem (Theorem~\ref{thm:banach}) only used the triangle inequality and completeness. So the theorem holds, with the same proof, for every contraction $T: C \to C$ of a closed nonempty subset $C$ of a Banach space. This proves the existence theorem for differential equations of Lecture~3.
+\paragraph{Fixed points and differential equations.} The proof of the Banach fixed-point theorem (Theorem~\ref{L3-thm:banach}) only used the triangle inequality and completeness. So the theorem holds, with the same proof, for every contraction $T: C \to C$ of a closed nonempty subset $C$ of a Banach space. This proves the existence theorem for differential equations of Lecture~3.
 
 \begin{theorem}[Picard--Lindel\"of]\label{thm:picard-lindelof}
     Let $F: \mathbb{R}^n \to \mathbb{R}^n$ be Lipschitz continuous, $\norm{F(\mathbf{x}) - F(\mathbf{y})} \leq L\norm{\mathbf{x} - \mathbf{y}}$, and let $T > 0$. Then for every $\mathbf{x}_0$, the ODE $\mathbf{x}' = F(\mathbf{x})$ has exactly one solution on $[0, T]$ with $\mathbf{x}(0) = \mathbf{x}_0$. Consequently, it has exactly one solution defined for all $t \in \mathbb{R}$ (Theorem~\ref{L3-thm:picard} of Lecture~3).
@@ -1111,7 +463,7 @@ The most important property of Hilbert spaces is that we can project onto closed
     since $\frac{c_k + c_l}{2} \in C$ by convexity. The right side tends to $0$ as $k, l \to \infty$, so $(c_k)$ is a Cauchy sequence. Its limit $c$ lies in $C$, since $C$ is closed, and $\norm{x - c} = d$ by the continuity of the norm. If $c'$ is another closest point, the same inequality for $c$ and $c'$ gives $\norm{c - c'}^2 \leq 0$. Now let $C = U$ be a closed subspace, and $p = P_Ux$. For $u \in U$, the function $t \mapsto \norm{x - p - tu}^2 = \norm{x - p}^2 - 2t\ip{x - p}{u} + t^2\norm{u}^2$ is minimal at $t = 0$, so $\ip{x - p}{u} = 0$. Conversely, if $p' \in U$ and $x - p' \perp U$, then $\norm{x - u}^2 = \norm{x - p'}^2 + \norm{p' - u}^2$ for all $u \in U$ by Pythagoras, so $p'$ is the closest point. Finally, $x = P_Ux + (x - P_Ux)$, and this decomposition is unique since $U \cap U^\perp = \{0\}$.
 \end{proof}
 
-For a subspace $U$ of $\mathbb{R}^n$, this is the least squares projection of Lecture~2. The subspace must be closed: the polynomials form a subspace of $L^2[0, 1]$ that is not closed, and the function $e^x$ has the distance $0$ from it (by the Weierstrass approximation theorem, Section~\ref{sec:fa-ml}), but no closest polynomial. One can show that the random variables in $L^2$ that are measurable with respect to a $\sigma$-algebra $\mathcal{G}$ form a closed subspace, and the projection onto it is the conditional expectation $\E[Y \mid \mathcal{G}]$ (Theorem~\ref{B-thm:conditional-expectation-general} of the appendix to Lecture~4).
+For a subspace $U$ of $\mathbb{R}^n$, this is the least squares projection of Lecture~2. The subspace must be closed: the polynomials form a subspace of $L^2[0, 1]$ that is not closed, and the function $e^x$ has the distance $0$ from it (by the Weierstrass approximation theorem, Section~\ref{sec:fa-ml}), but no closest polynomial. One can show that the random variables in $L^2$ that are measurable with respect to a $\sigma$-algebra $\mathcal{G}$ form a closed subspace, and the projection onto it is the conditional expectation $\E[Y \mid \mathcal{G}]$ (Theorem~\ref{L4-thm:conditional-expectation-general} of Lecture~4).
 
 \begin{theorem}[Riesz representation]\label{thm:riesz}
     For every bounded linear functional $\varphi$ on a Hilbert space $H$, there is exactly one $y \in H$ with $\varphi(x) = \ip{x}{y}$ for all $x \in H$, and $\norm{\varphi} = \norm{y}$.
@@ -1121,7 +473,7 @@ For a subspace $U$ of $\mathbb{R}^n$, this is the least squares projection of Le
     If $\varphi = 0$, take $y = 0$. Otherwise, the kernel $U = \{x : \varphi(x) = 0\}$ is a closed subspace (the preimage of $\{0\}$ under a continuous map), and $U \neq H$. By the projection theorem, there is a $z \neq 0$ with $z \perp U$ (take $z = v - P_Uv$ for some $v \notin U$), and we may scale it so that $\varphi(z) = 1$. For every $x$, the vector $x - \varphi(x)z$ lies in $U$, so it is orthogonal to $z$, i.e., $\ip{x}{z} = \varphi(x)\norm{z}^2$. So $y = \frac{z}{\norm{z}^2}$ has the required property. If $y'$ has it too, then $\ip{x}{y - y'} = 0$ for all $x$, in particular for $x = y - y'$, so $y = y'$. Finally, $|\varphi(x)| \leq \norm{x}\norm{y}$ by the Cauchy--Schwarz inequality, with equality for $x = y$.
 \end{proof}
 
-The representing vector depends on the inner product. This is why the gradient depends on the inner product (Remark~\ref{L3-rem:riesz} of Lecture~3): the derivative $Df(\mathbf{x})$ is a linear functional, and the gradient is its Riesz representer. The Riesz representation theorem also proves the Radon--Nikodym theorem of the appendix to Lecture~4, by an argument of von Neumann.
+The representing vector depends on the inner product. This is why the gradient depends on the inner product (Remark~\ref{L3-rem:riesz} of Lecture~3): the derivative $Df(\mathbf{x})$ is a linear functional, and the gradient is its Riesz representer. The Riesz representation theorem also proves the Radon--Nikodym theorem of Lecture~4, by an argument of von Neumann.
 
 \begin{theorem}[Radon--Nikodym]\label{thm:radon-nikodym-proof}
     Let $\mu$ and $\nu$ be finite measures on a measurable space $(\Omega, \mathcal{F})$ such that $\mu(A) = 0$ implies $\nu(A) = 0$. Then there is a measurable $p \geq 0$ with $\nu(A) = \int_A p\, d\mu$ for all $A \in \mathcal{F}$.
@@ -1132,10 +484,10 @@ The representing vector depends on the inner product. This is why the gradient d
     \[\int f\, d\nu = \int fg\, d\rho = \int fg\, d\mu + \int fg\, d\nu \qquad \text{for all } f \in L^2(\rho).\]
     For $f = \mathbf{1}_A$, this gives $\nu(A) = \int_A g\, d\rho$, and since $0 \leq \nu(A) \leq \rho(A)$ for all $A$, one shows that $0 \leq g \leq 1$ almost everywhere. Rearranging, $\int f(1 - g)\, d\nu = \int fg\, d\mu$. For $f = \mathbf{1}_N$ with $N = \{g = 1\}$, the left side is $0$, so $\mu(N) = 0$, and hence also $\nu(N) = 0$. Now let $A \in \mathcal{F}$, and take $f = \mathbf{1}_A(1 + g + \cdots + g^k)$, so that $f(1 - g) = \mathbf{1}_A(1 - g^{k+1})$:
     \[\int_A (1 - g^{k+1})\, d\nu = \int_A (g + g^2 + \cdots + g^{k+1})\, d\mu.\]
-    Outside the null set $N$, $g^{k+1} \to 0$ as $k \to \infty$, and the monotone convergence theorem (Theorem~\ref{B-thm:monotone} of the appendix to Lecture~4) on both sides gives $\nu(A) = \int_A \frac{g}{1 - g}\, d\mu$. So $p = \frac{g}{1 - g}$ is the density.
+    Outside the null set $N$, $g^{k+1} \to 0$ as $k \to \infty$, and the monotone convergence theorem (Theorem~\ref{L4-thm:monotone} of Lecture~4) on both sides gives $\nu(A) = \int_A \frac{g}{1 - g}\, d\mu$. So $p = \frac{g}{1 - g}$ is the density.
 \end{proof}
 
-This is Theorem~\ref{B-thm:radon-nikodym} of the appendix to Lecture~4 for finite measures; the $\sigma$-finite case follows by splitting $\Omega$ into countably many pieces of finite measure.
+This is Theorem~\ref{L4-thm:radon-nikodym} of Lecture~4 for finite measures; the $\sigma$-finite case follows by splitting $\Omega$ into countably many pieces of finite measure.
 
 \paragraph{Orthonormal bases.} In infinite dimensions, a basis in the sense of Lecture~1, in which every vector is a finite linear combination of basis vectors, is not useful. Instead, we allow infinite sums.
 
@@ -1172,7 +524,7 @@ The spectral theorem of Lecture~2 says that a symmetric matrix has an orthonorma
     A bounded linear operator $K: H \to H$ on a Hilbert space is compact if for every bounded sequence $(x_k)$ in $H$, the sequence $(Kx_k)$ has a convergent subsequence. It is self-adjoint if $\ip{Kx}{y} = \ip{x}{Ky}$ for all $x, y \in H$, and positive semidefinite if moreover $\ip{Kx}{x} \geq 0$ for all $x$.
 \end{definition}
 
-By the Bolzano--Weierstrass theorem (Theorem~\ref{thm:bolzano}), every bounded operator whose image is finite-dimensional is compact. The identity of an infinite-dimensional Hilbert space is not compact (Remark~\ref{rem:infinite-dimensions}).
+By the Bolzano--Weierstrass theorem (Theorem~\ref{L3-thm:bolzano}), every bounded operator whose image is finite-dimensional is compact. The identity of an infinite-dimensional Hilbert space is not compact (Remark~\ref{L3-rem:infinite-dimensions}).
 
 \begin{theorem}[Spectral theorem for compact operators]\label{thm:spectral-compact}
     Let $K$ be a compact self-adjoint operator on a Hilbert space $H$. Then there are finitely or countably many orthonormal eigenvectors $e_1, e_2, \ldots$ of $K$ with nonzero eigenvalues $\lambda_1, \lambda_2, \ldots$, ordered so that $|\lambda_1| \geq |\lambda_2| \geq \cdots$, such that
@@ -1253,7 +605,7 @@ So an optimization problem over an infinite-dimensional space of functions reduc
 \begin{itemize}
     \item \textbf{Universal approximation.} By the Weierstrass approximation theorem, which we do not prove, the polynomials are dense in $C[a, b]$: every continuous function is a uniform limit of polynomials. Since $\norm{f}_{L^2} \leq \sqrt{b - a}\,\norm{f}_\infty$, and one can show that the continuous functions are dense in $L^2[a, b]$, the polynomials are also dense in $L^2[a, b]$. Neural networks have the same property. Cybenko's theorem (1989) says that for a continuous function $\sigma$ with $\sigma(t) \to 0$ as $t \to -\infty$ and $\sigma(t) \to 1$ as $t \to \infty$, such as the logistic sigmoid, the networks $\sum_{i=1}^m c_i\sigma(\mathbf{w}_i^\top\mathbf{x} + b_i)$ with one hidden layer are dense in $C(Q)$, the continuous functions on a box $Q \subseteq \mathbb{R}^n$ with the maximum norm. The proof is functional analysis. If the closure $U$ of the subspace of these networks were not all of $C(Q)$, the Hahn--Banach theorem would give a nonzero bounded linear functional that vanishes on $U$, and by the Riesz--Markov theorem, it would be a signed measure $\mu \neq 0$ with $\int \sigma(\mathbf{w}^\top\mathbf{x} + b)\, d\mu(\mathbf{x}) = 0$ for all $\mathbf{w}$ and $b$. One then shows that this forces $\mu = 0$. The theorem says nothing about how many neurons are needed, or whether training finds good weights.
     \item \textbf{Kernel methods.} Support vector machines, kernel ridge regression and Gaussian processes work in the RKHS of a kernel, which is often infinite-dimensional. By the representer theorem, all computations only involve the $N \times N$ kernel matrix: this is the kernel trick of Lecture~2. The RKHS norm is the regularizer, and for kernels such as the squared exponential kernel, it penalizes functions that are not smooth.
-    \item \textbf{Gaussian processes and their RKHS.} The posterior mean of a Gaussian process lies in the RKHS of its kernel, but the paths of the process are rougher than the functions in the RKHS. For Brownian motion, the RKHS consists of the functions with square-integrable derivatives (Example~\ref{ex:rkhs}), while the paths are nowhere differentiable (Section~\ref{L4-sec:sde} of Lecture~4). In terms of the Karhunen--Lo\`eve expansion $B = \sum_k \sqrt{\lambda_k}Z_ke_k$, the RKHS norm of a path would be $\sum_k Z_k^2$, which is infinite almost surely, by the strong law of large numbers (Theorem~\ref{B-thm:slln} of the appendix to Lecture~4).
+    \item \textbf{Gaussian processes and their RKHS.} The posterior mean of a Gaussian process lies in the RKHS of its kernel, but the paths of the process are rougher than the functions in the RKHS. For Brownian motion, the RKHS consists of the functions with square-integrable derivatives (Example~\ref{ex:rkhs}), while the paths are nowhere differentiable (Section~\ref{L4-sec:sde} of Lecture~4). In terms of the Karhunen--Lo\`eve expansion $B = \sum_k \sqrt{\lambda_k}Z_ke_k$, the RKHS norm of a path would be $\sum_k Z_k^2$, which is infinite almost surely, by the strong law of large numbers (Theorem~\ref{L4-thm:slln} of Lecture~4).
     \item \textbf{The neural tangent kernel.} For a network $f(\mathbf{x}; \boldsymbol{\theta})$, the kernel
     \[\Theta(\mathbf{x}, \mathbf{x}') = \nabla_{\boldsymbol{\theta}}f(\mathbf{x}; \boldsymbol{\theta})^\top\nabla_{\boldsymbol{\theta}}f(\mathbf{x}'; \boldsymbol{\theta})\]
     describes how a gradient step on one example changes the prediction at another input. One can show that for infinitely wide networks with a suitably scaled random initialization, this kernel stays constant during training, and that training by gradient descent on the squared loss then amounts to kernel regression with this kernel. This connects deep learning with the kernel methods of this appendix, at least in this limit.
@@ -1267,7 +619,7 @@ A family of probability distributions $p(x \mid \boldsymbol{\theta})$, such as t
 
 \subsection{Riemannian metrics}
 
-On a submanifold of $\mathbb{R}^n$, the tangent spaces inherit the dot product of $\mathbb{R}^n$ (Section~\ref{sec:manifolds}). In general, a metric is a choice of an inner product on every tangent space. We only need it in coordinates, i.e., on open subsets of $\mathbb{R}^d$, whose tangent space at every point is $\mathbb{R}^d$.
+On a submanifold of $\mathbb{R}^n$, the tangent spaces inherit the dot product of $\mathbb{R}^n$ (Section~\ref{L3-sec:manifolds}). In general, a metric is a choice of an inner product on every tangent space. We only need it in coordinates, i.e., on open subsets of $\mathbb{R}^d$, whose tangent space at every point is $\mathbb{R}^d$.
 
 \begin{definition}[Riemannian metric]\label{def:riemannian-metric}
     Let $\Theta \subseteq \mathbb{R}^d$ be open. A Riemannian metric on $\Theta$ is a smooth map $\boldsymbol{\theta} \mapsto g(\boldsymbol{\theta})$ from $\Theta$ to the symmetric positive definite $d \times d$ matrices. It gives every tangent space $T_{\boldsymbol{\theta}}\Theta = \mathbb{R}^d$ the inner product $\ip{\mathbf{u}}{\mathbf{v}}_{\boldsymbol{\theta}} = \mathbf{u}^\top g(\boldsymbol{\theta})\mathbf{v}$. The length of a smooth curve $\boldsymbol{\gamma}: [a, b] \to \Theta$ is
@@ -1452,28 +804,12 @@ By part 2, a small natural gradient step moves the distribution in the same way 
 \section*{Exercises}
 \addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}[leftmargin=*]
-    \item Which of the following subsets of $\mathbb{R}^2$ are open, closed, both or neither? Find their interior, closure and boundary: (a) $\{x > 0, y > 0\}$; (b) $\{x^2 + y^2 \leq 1\}$; (c) $\{(x, 0) : 0 \leq x < 1\}$; (d) $\mathbb{Q}^2$, the points with rational coordinates.
-    \item Show that the union of infinitely many closed sets need not be closed. Show that a set $U \subseteq X$ is open if and only if it is a union of open balls.
-    \item \begin{enumerate}[label=(\alph*)]
-        \item Show that the set of $m \times n$ matrices of rank at most $r$ is closed in $\mathbb{R}^{m \times n}$. (Hint: the rank is at most $r$ if and only if all $(r + 1) \times (r + 1)$ minors are $0$.)
-        \item Show that every square matrix $A$ is a limit of invertible matrices. (Hint: $\det(A + tI)$ is a polynomial in $t$.) So $\mathrm{GL}(n, \mathbb{R})$ is open and dense in $\mathbb{R}^{n \times n}$.
-    \end{enumerate}
-    \item Which of the following sets are compact? (a) The closed unit ball of the $\ell_1$ norm in $\mathbb{R}^n$; (b) $\{(x, y) : xy = 1\}$; (c) $\mathrm{SO}(n)$; (d) $\mathrm{GL}(n, \mathbb{R})$; (e) the ellipsoid $\{\mathbf{x} : \mathbf{x}^\top A\mathbf{x} \leq 1\}$ for a symmetric positive definite $A$; (f) the same set for $A = \diag(1, -1)$.
-    \item Show that the regularized logistic regression loss $\frac{1}{N}\sum_i \log(1 + e^{-y_i\mathbf{w}^\top\mathbf{x}_i}) + \lambda\norm{\mathbf{w}}^2$ with $\lambda > 0$ has a global minimum, and that it is unique. (Use Proposition~\ref{prop:coercive} and Lecture~3.)
-    \item Let $A \in \mathbb{R}^{n \times n}$. Show that $N(\mathbf{x}) = \norm{A\mathbf{x}}$ is a norm if and only if $A$ is invertible, and that the best constants in $c\norm{\mathbf{x}} \leq N(\mathbf{x}) \leq C\norm{\mathbf{x}}$ are the smallest and the largest singular value of $A$ (Lecture~2).
     \item \begin{enumerate}[label=(\alph*)]
         \item Show that the unit circle $S^1$ is path-connected, and that the hyperbola $\{x^2 - y^2 = 1\}$ is not connected.
         \item Show that $\mathrm{SO}(2)$ is path-connected, and that $\mathrm{O}(2)$ is not connected.
         \item Show that no continuous injective map from $S^1$ to $\mathbb{R}$ exists. (Hint: intermediate value theorem.)
     \end{enumerate}
-    \item Use the iteration $x_{k+1} = \cos x_k$ with $x_0 = 1$ to compute the solution of $\cos x = x$ to six decimal places. How many steps does the a priori bound of Theorem~\ref{thm:banach} require, and how many do you actually need?
-    \item Show that $f(x) = x + \frac{1}{2}\tanh(x)$ is a homeomorphism of $\mathbb{R}$, and compute $f^{-1}(1)$ with the iteration of Corollary~\ref{cor:residual}, starting at $x_0 = 0$. Is $f$ a diffeomorphism?
-    \item At which points of the folium $x^3 + y^3 = 3xy$ can the curve not be written locally as a graph $y = g(x)$? Compute $g'(x)$ at the point $(\frac{3}{2}, \frac{3}{2})$.
     \item Let $F(x, y, z) = x^2 + y^2 - z^2$. Find all critical points and critical values of $F$. For which $c$ is $F^{-1}(c)$ a submanifold? Describe the level sets for $c > 0$, $c = 0$ and $c < 0$; which of them are connected?
-    \item \begin{enumerate}[label=(\alph*)]
-        \item Find the tangent space of the sphere $x^2 + y^2 + z^2 = 9$ at $(1, 2, 2)$ as $\Null DF$, and the tangent plane $(1, 2, 2) + T_{(1, 2, 2)}M$ as an equation.
-        \item Show that $T_Q \mathrm{O}(n) = \{QK : K^\top = -K\}$ and $T_I \mathrm{SL}(n, \mathbb{R}) = \{H : \tr H = 0\}$ have the dimensions predicted by Example~\ref{ex:submanifolds}.
-    \end{enumerate}
     \item (Lie groups.)
     \begin{enumerate}[label=(\alph*)]
         \item Show that the upper triangular $n \times n$ matrices with positive diagonal entries form a matrix Lie group of dimension $\frac{n(n+1)}{2}$, whose Lie algebra consists of the upper triangular matrices. (This group appears in the QR and Cholesky decompositions of Lecture~2.)
@@ -1487,29 +823,11 @@ By part 2, a small natural gradient step moves the distribution in the same way 
         \item Find the critical points and their indices of $f(x, y) = x^4 - 2x^2 + y^2 + \varepsilon x$ for a small $\varepsilon > 0$, and describe how the sublevel sets change as $c$ increases.
     \end{enumerate}
     \item Let $A = \diag(3, 2, 1)$ and $f(\mathbf{x}) = \mathbf{x}^\top A\mathbf{x}$ on the sphere $S^2$. Find all critical points of $f$ and their indices, and check the Morse relation $\chi(S^2) = 2$. Repeat for $A = \diag(4, 3, 2, 1)$ on $S^3$, whose Euler characteristic is $0$.
-    \item\label{exer:wedge} (Alternating forms.)
-    \begin{enumerate}[label=(\alph*)]
-        \item For $\mathbf{u} = (1, 0, 0)$, $\mathbf{v} = (1, 2, 3)$ and $\mathbf{w} = (0, 1, 4)$, compute $(dx_1 \wedge dx_2)(\mathbf{v}, \mathbf{w})$, $(dx_1 \wedge dx_3)(\mathbf{v}, \mathbf{w})$ and $(dx_1 \wedge dx_2 \wedge dx_3)(\mathbf{u}, \mathbf{v}, \mathbf{w})$, and interpret the results as areas and a volume.
-        \item Write down a basis of $\Lambda^2(\mathbb{R}^4)^*$.
-        \item Show that $\varphi \wedge \varphi = 0$ for every $1$-form $\varphi$, but that $\omega = dx_1 \wedge dx_2 + dx_3 \wedge dx_4$ satisfies $\omega \wedge \omega = 2\, dx_1 \wedge dx_2 \wedge dx_3 \wedge dx_4 \neq 0$.
-    \end{enumerate}
-    \item Compute $d\omega$ for (a) $\omega = x_1x_2\, dx_1 + x_1^2\, dx_2$ on $\mathbb{R}^2$; (b) $\omega = x_2x_3\, dx_1 + x_1x_3\, dx_2 + x_1x_2\, dx_3$ on $\mathbb{R}^3$; (c) $\omega = x_1\, dx_2 \wedge dx_3 + x_2\, dx_3 \wedge dx_1 + x_3\, dx_1 \wedge dx_2$ on $\mathbb{R}^3$. Which of these forms are closed, and which are exact? Relate the result of (c) to the divergence of the vector field $F(\mathbf{x}) = \mathbf{x}$.
-    \item (Pullbacks.)
-    \begin{enumerate}[label=(\alph*)]
-        \item For the spherical coordinates $\boldsymbol{\phi}(r, \theta, \varphi) = (r\sin\theta\cos\varphi, \, r\sin\theta\sin\varphi, \, r\cos\theta)$, show that $\boldsymbol{\phi}^*(dx_1 \wedge dx_2 \wedge dx_3) = r^2\sin\theta\, dr \wedge d\theta \wedge d\varphi$.
-        \item For the curve $\mathbf{c}(t) = (a\cos 2\pi t, \, b\sin 2\pi t)$ with $a, b > 0$, compute $\mathbf{c}^*(x_1\, dx_2 - x_2\, dx_1)$. Use Stokes' theorem for the $2$-cube $(r, t) \mapsto (ar\cos 2\pi t, \, br\sin 2\pi t)$ to explain why $\frac{1}{2}\int_{\mathbf{c}} (x_1\, dx_2 - x_2\, dx_1)$ is the area $\pi ab$ of the ellipse. (Which faces of the $2$-cube contribute to the boundary integral?)
-    \end{enumerate}
     \item Let $\omega$ be the angle form of Example~\ref{ex:angle-form}.
     \begin{enumerate}[label=(\alph*)]
         \item Show that $d\omega = 0$, and that $\eta = \frac{x_1\, dx_1 + x_2\, dx_2}{x_1^2 + x_2^2}$ is exact on $\mathbb{R}^2 \setminus \{\mathbf{0}\}$.
         \item Compute $\int_{\mathbf{c}} \omega$ for the circle $\mathbf{c}(t) = (3 + \cos 2\pi t, \, \sin 2\pi t)$, which does not go around the origin. (Hint: on the half-plane $x_1 > 0$, $\omega = d\arctan(x_2/x_1)$.)
         \item Show that the integral of $\omega$ over the boundary of every $2$-cube in $\mathbb{R}^2 \setminus \{\mathbf{0}\}$ is $0$. Why does this not contradict $\int_{\mathbf{c}} \omega = 2\pi$ for the unit circle?
-    \end{enumerate}
-    \item Verify Stokes' theorem for the $1$-form $\omega = -x_2^2\, dx_1 + x_1^2\, dx_2$ and the identity $2$-cube of $[0, 1]^2$ by computing both sides.
-    \item (Stokes' theorem on manifolds.)
-    \begin{enumerate}[label=(\alph*)]
-        \item Let $M = \{\mathbf{x} \in \mathbb{R}^2 : 1 \leq \norm{\mathbf{x}} \leq 2\}$ be the closed annulus, with the standard orientation. Show that $M$ is a submanifold with boundary, describe $\partial M$ with the induced orientation, and verify Theorem~\ref{thm:stokes} for $\omega = x_1\, dx_2$ by computing both sides.
-        \item Let $\omega$ be a $1$-form on $\mathbb{R}^3$. Show in two ways that $\int_{S^2} d\omega = 0$: with Theorem~\ref{thm:stokes} for $S^2$, and with Theorem~\ref{thm:stokes} for the closed upper and lower hemispheres, whose induced orientations traverse the equator in opposite directions.
     \end{enumerate}
     \item \begin{enumerate}[label=(\alph*)]
         \item Show that $f_n(x) = \sqrt{x^2 + \frac{1}{n}}$ converges to $|x|$ uniformly on $[-1, 1]$. Conclude that the continuously differentiable functions do not form a closed subset of $C[-1, 1]$.
@@ -1550,8 +868,8 @@ rng = np.random.default_rng(0)
 \begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=*]
     \item \textbf{Inverting a residual layer.} Let \py{W = rng.normal(size=(5, 5))} and $\mathbf{g}(\mathbf{x}) = c\tanh(W\mathbf{x})$ with $c = 0.9/\norm{W}_2$.
     \begin{itemize}
-        \item Show that $\mathbf{g}$ is Lipschitz continuous with constant $0.9$ (use $|\tanh'| \leq 1$ and Lemma~\ref{lem:mean-value}).
-        \item For a random $\mathbf{x}$, compute $\mathbf{y} = \mathbf{x} + \mathbf{g}(\mathbf{x})$, and recover $\mathbf{x}$ with the iteration of Corollary~\ref{cor:residual}. Plot the error against the number of iterations on a logarithmic scale, together with the bound of Theorem~\ref{thm:banach}.
+        \item Show that $\mathbf{g}$ is Lipschitz continuous with constant $0.9$ (use $|\tanh'| \leq 1$ and Lemma~\ref{L3-lem:mean-value}).
+        \item For a random $\mathbf{x}$, compute $\mathbf{y} = \mathbf{x} + \mathbf{g}(\mathbf{x})$, and recover $\mathbf{x}$ with the iteration of Corollary~\ref{L3-cor:residual}. Plot the error against the number of iterations on a logarithmic scale, together with the bound of Theorem~\ref{L3-thm:banach}.
         \item Repeat with $c = 1.5/\norm{W}_2$. Does the iteration still converge? Is $\mathbf{x} \mapsto \mathbf{x} + \mathbf{g}(\mathbf{x})$ still injective? (Try to find two points with the same image.)
     \end{itemize}
 

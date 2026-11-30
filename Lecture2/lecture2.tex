@@ -1533,10 +1533,10 @@ so the principal components are the right singular vectors of $X$, and $\lambda_
         \item The planes $x + y + z = 3$ and $x - y + z = 5$ intersect in a line $\ell$. Find an equation of the plane through the origin that is perpendicular to $\ell$.
     \end{enumerate}
     \item \homework{} Apply the Gram--Schmidt process to $\mathbf{v}_1 = (1, 2, 2)^\top$ and $\mathbf{v}_2 = (1, 0, 1)^\top$. Then find a third vector that extends the result to an orthonormal basis of $\mathbb{R}^3$, and write $(1, 1, 1)^\top$ in this basis. Check Parseval's identity.
-    \item Find a basis of the orthogonal complement of $U = \Span\{(1, 0, 1, 0)^\top, (0, 1, 0, 1)^\top\}$ in $\mathbb{R}^4$.
+    \item \homework{} Find a basis of the orthogonal complement of $U = \Span\{(1, 0, 1, 0)^\top, (0, 1, 0, 1)^\top\}$ in $\mathbb{R}^4$.
     \item \homework{} Let $\mathbf{x} = (1, 0, 2)^\top$. Compute the orthogonal projection of $\mathbf{x}$ onto (a) the line spanned by $(1, 1, 0)^\top$, and (b) the plane $x_1 + x_2 + x_3 = 0$. Write down the projection matrices of both projections.
     \item Find the point of the plane $2x + y + 3z = 3$ that is closest to the origin, and the distance from the origin to this plane.
-    \item Let $P$ be a symmetric $n \times n$ matrix with $P^2 = P$. Show that $P$ is the matrix of the orthogonal projection onto $\col(P)$. (Hint: show that $\mathbf{x} - P\mathbf{x} \in \col(P)^\perp = \Null(P^\top)$.)
+    \item \homework{} Let $P$ be a symmetric $n \times n$ matrix with $P^2 = P$. Show that $P$ is the matrix of the orthogonal projection onto $\col(P)$. (Hint: show that $\mathbf{x} - P\mathbf{x} \in \col(P)^\perp = \Null(P^\top)$.)
     \item Let $\mathbf{u} \in \mathbb{R}^n$ be a unit vector, and let $H = I_n - 2\mathbf{u}\mathbf{u}^\top$.
     \begin{enumerate}[label=(\alph*)]
         \item Show that $H$ is symmetric and orthogonal, and that $H^2 = I_n$.
@@ -1544,7 +1544,7 @@ so the principal components are the right singular vectors of $X$, and $\lambda_
     \end{enumerate}
     \item\label{ex2:best-poly} Find the polynomial $p$ of degree at most $1$ that minimizes $\int_{-1}^1 \big(x^3 - p(x)\big)^2 \, dx$, by projecting $x^3$ onto $\Span\{1, x\}$ in $C[-1, 1]$. Compare with Example~\ref{ex:legendre}.
     \item \homework{} Find the least squares line for the data points $(0, 1)$, $(1, 1)$ and $(2, 3)$, and check that the residual vector is orthogonal to the columns of the design matrix.
-    \item Show that the product of two orthogonal $2 \times 2$ matrices with determinant $-1$ (for example, two reflections) is a rotation. Compute $R_1(\theta)^\top R_1(\theta)$ and $\det R_1(\theta)$.
+    \item \homework{} Show that the product of two orthogonal $2 \times 2$ matrices with determinant $-1$ (for example, two reflections) is a rotation. Compute $R_1(\theta)^\top R_1(\theta)$ and $\det R_1(\theta)$.
     \item Use the Cauchy--Schwarz inequality to show that $(x_1 + \cdots + x_n)^2 \leq n(x_1^2 + \cdots + x_n^2)$. Conclude that if $a, b, c \geq 0$ and $a + b + c = 1$, then $a^2 + b^2 + c^2 \geq \frac{1}{3}$. When does equality hold?
     \item \homework{} Find the spectral decomposition $A = Q\Lambda Q^\top$ of $A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$, and write $A$ as $\lambda_1 \mathbf{q}_1 \mathbf{q}_1^\top + \lambda_2 \mathbf{q}_2 \mathbf{q}_2^\top$. Is $A$ positive definite? Conversely, show that every matrix of the form $Q\Lambda Q^\top$, with $Q$ orthogonal and $\Lambda$ diagonal, is symmetric.
     \item Find the largest and the smallest value of $\mathbf{x}^\top A \mathbf{x}$ over all unit vectors $\mathbf{x} \in \mathbb{R}^2$, for $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, and the unit vectors where they are attained.
@@ -1560,7 +1560,7 @@ so the principal components are the right singular vectors of $X$, and $\lambda_
         \item Apply (a) to $-A$ to show that $\mu_k \geq \lambda_{k+1}$. So the eigenvalues of $A'$ interlace with those of $A$ (Cauchy's interlacing theorem).
         \item Check the interlacing for the matrix $J + 2I_3$ of Example~\ref{ex:spectral}.
     \end{enumerate}
-    \item Let $L$ be the Laplacian of a graph with weights $w_{ij}$.
+    \item \homework{} Let $L$ be the Laplacian of a graph with weights $w_{ij}$.
     \begin{enumerate}
         \item Show that $L = \sum_{i < j} w_{ij}(\mathbf{e}_i - \mathbf{e}_j)(\mathbf{e}_i - \mathbf{e}_j)^\top$, and use this to give another proof of Proposition~\ref{prop:laplacian}.
         \item Find the Laplacian and its eigenvalues for the star graph with the center $1$ and the leaves $2, \ldots, n$, where $n \geq 3$ and all weights are $1$. (Hint: consider the vectors with $x_1 = 0$ whose entries add up to $0$, and the vector $(n - 1, -1, \ldots, -1)^\top$.) Why is the Fiedler vector not unique, and what does this say about clusters in a star?
@@ -1573,7 +1573,7 @@ so the principal components are the right singular vectors of $X$, and $\lambda_
         \item $A^\top A$ and $AA^\top$ have the same nonzero eigenvalues;
         \item $\norm{A}_2 = \norm{A^\top}_2$.
     \end{enumerate}
-    \item (Condition numbers.)
+    \item \homework{} (Condition numbers.)
     \begin{enumerate}
         \item Show that $\kappa(cA) = \kappa(A)$ for $c \neq 0$, that $\kappa(QA) = \kappa(A)$ for an orthogonal matrix $Q$, and that $\kappa(A^{-1}) = \kappa(A)$ for an invertible matrix $A$.
         \item Compute the condition numbers of $\begin{pmatrix} 1 & 0 \\ 0 & \varepsilon \end{pmatrix}$ for $0 < \varepsilon < 1$, and of the shear $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.
@@ -1690,7 +1690,7 @@ X = X + 0.05 * rng.normal(size=(500, 10))  # small noise
         Plot the $10$ eigenvalues of the covariance matrix. How can you see from this plot that the data is essentially $2$-dimensional?
     \end{itemize}
 
-    \item \textbf{Spectral clustering.} Generate $100$ points on each of two concentric circles with the radii $1$ and $3$:
+    \item \homework{} \textbf{Spectral clustering.} Generate $100$ points on each of two concentric circles with the radii $1$ and $3$:
 \begin{lstlisting}
 t = rng.uniform(0, 2 * np.pi, 200)
 r = np.repeat([1.0, 3.0], 100)

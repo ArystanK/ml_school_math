@@ -90,13 +90,6 @@ Lecture4/lecture4.toc
 Lecture4/lecture4.fdb_latexmk
 Lecture4/lecture4.fls
 Lecture4/lecture4.synctex.gz
-Lecture4/appendix_measure.aux
-Lecture4/appendix_measure.log
-Lecture4/appendix_measure.out
-Lecture4/appendix_measure.toc
-Lecture4/appendix_measure.fdb_latexmk
-Lecture4/appendix_measure.fls
-Lecture4/appendix_measure.synctex.gz
 Lecture4/practice4.aux
 Lecture4/practice4.fls
 Lecture4/practice4.log
@@ -173,3 +166,12 @@ Slides/*.synctex.gz
 Slides/*.nav
 Slides/*.snm
 Slides/*.toc
+
+# Midterm review deck: it contains the REAL midterm (never commit or share it)
+Slides/midterm_review.*
+
+# Homework submissions and graded feedback: they contain student names (never commit or share them)
+Homework/
+
+# Instructor-only notes on the second semester: they quote exam statistics (never commit or share them)
+Syllabus/MfML_II_suggested_syllabus.*
