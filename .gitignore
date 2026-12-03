@@ -76,6 +76,12 @@ Lecture3/practice3_answers.log
 Lecture3/practice3_answers.out
 Lecture3/practice3_answers.fdb_latexmk
 Lecture3/practice3_answers.synctex.gz
+Lecture3/homework3.aux
+Lecture3/homework3.fls
+Lecture3/homework3.log
+Lecture3/homework3.out
+Lecture3/homework3.fdb_latexmk
+Lecture3/homework3.synctex.gz
 Lecture3/appendix_topology.aux
 Lecture3/appendix_topology.log
 Lecture3/appendix_topology.out
@@ -175,3 +181,12 @@ Homework/
 
 # Instructor-only notes on the second semester: they quote exam statistics (never commit or share them)
 Syllabus/MfML_II_suggested_syllabus.*
+
+# Companion notes on the missed topics and tensors: build artifacts
+Supplements/missed_topics_and_tensors.aux
+Supplements/missed_topics_and_tensors.fls
+Supplements/missed_topics_and_tensors.log
+Supplements/missed_topics_and_tensors.out
+Supplements/missed_topics_and_tensors.fdb_latexmk
+Supplements/missed_topics_and_tensors.synctex.gz
+Supplements/missed_topics_and_tensors.toc

@@ -38,7 +38,7 @@ Lecture notes, practice problems, sample exams and the syllabus of the course **
 - Each exam has **short conceptual questions (20 points)**, **five problems (80 points)** and a **bonus problem** for up to 10 extra points. The score is capped at 100.
 - A one-page cheatsheet is handed out with each exam. No other notes and no calculators are allowed; the problems give the numerical values you need.
 - To prepare, use:
-  - the **sample exams with solutions**: [sample midterm](Exams/sample_midterm.pdf) ([solutions](Exams/sample_midterm_solutions.pdf)) and [sample final](Exams/sample_final.pdf) ([solutions](Exams/sample_final_solutions.pdf)). The real exams have the same level, but different problems. The sample final and the final cheatsheet are being updated for the new scope of the final (no probability and statistics);
+  - the **sample exams with solutions**: [sample midterm](Exams/sample_midterm.pdf) ([solutions](Exams/sample_midterm_solutions.pdf)) and [sample final](Exams/sample_final.pdf) ([solutions](Exams/sample_final_solutions.pdf)). The real exams have the same level, but different problems. The final covers Lectures 1–2 and Lecture 3, §3.1–3.5 (topology, derivatives, gradients, Jacobians and the chain rule);
   - the **approximate cheatsheets**: [midterm](Exams/approximate_midterm_cheatsheet.pdf) and [final](Exams/approximate_final_cheatsheet.pdf). The cheatsheet handed out at the exam is a shorter selection from these, so learn to work with all of them.
 
 **To pass the course, you need at least 70% of the total grade.**
