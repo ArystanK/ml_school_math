@@ -1,0 +1,111 @@
+% Part I, section 5: convolutions and circulant matrices (L1 1.10.6).
+
+\section{Convolutions and Circulant Matrices (L1 \S1.10.6)}\label{sec:convolution}
+
+\keyidea{A convolution slides a small filter along a signal and takes weighted sums. On a periodic signal (a ring of $n$ samples), its matrix is \emph{circulant}: every row is the previous row shifted by one. All circulant matrices have the same eigenvectors, the Fourier vectors, so the discrete Fourier transform (DFT) diagonalizes every convolution at once. In the Fourier basis, convolution is just multiplication, frequency by frequency.}
+
+\subsection{Convolution on a ring}
+
+We number the entries of $\mathbf{x} \in \mathbb{R}^n$ from $0$ to $n - 1$ and compute indices modulo $n$ (so $x_{-1} = x_{n-1}$). The convolution of a filter $\mathbf{c}$ with a signal $\mathbf{x}$ is
+\[(\mathbf{c} \ast \mathbf{x})_j = \sum_{k=0}^{n-1} c_kx_{j-k},\]
+and its matrix is the circulant matrix $\circulant(\mathbf{c})$ with the entries $c_{j-k}$: the first column is $\mathbf{c}$, and each further column is the previous one shifted down by one, with wrap-around (Figure~\ref{fig:circulant}).
+
+\begin{example}[Smoothing]\label{ex:smoothing}
+    Let $n = 8$ and $\mathbf{c} = (\frac{1}{2}, \frac{1}{4}, 0, 0, 0, 0, 0, \frac{1}{4})$. Then $(\mathbf{c} \ast \mathbf{x})_j = \frac{1}{4}x_{j-1} + \frac{1}{2}x_j + \frac{1}{4}x_{j+1}$: each sample is replaced by a weighted average with its two neighbors. For the noisy signal $\mathbf{x} = (1, 0, 4, 3, 5, 4, 0, 1)$,
+    \[\mathbf{c} \ast \mathbf{x} = (0.75, \ 1.25, \ 2.75, \ 3.75, \ 4.25, \ 3.25, \ 1.25, \ 0.75).\]
+    For example, the entry $j = 0$ is $\frac{1}{4}x_7 + \frac{1}{2}x_0 + \frac{1}{4}x_1 = \frac{1}{4} + \frac{1}{2} + 0 = 0.75$; the wrap-around uses $x_7$ as the left neighbor of $x_0$. The jumps of the signal are smoothed out (Figure~\ref{fig:smoothing}).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=0.42cm, y=0.42cm]
+        \foreach \j in {0,...,7} {
+            \foreach \k in {0,...,7} {
+                \pgfmathtruncatemacro{\d}{mod(\j - \k + 8, 8)}
+                \ifnum\d=0 \fill[blue!55] (\k, -\j) rectangle ++(1, -1);
+                \else\ifnum\d=1 \fill[blue!25] (\k, -\j) rectangle ++(1, -1);
+                \else\ifnum\d=7 \fill[blue!25] (\k, -\j) rectangle ++(1, -1);
+                \fi\fi\fi
+            }
+        }
+        \draw[gray!50] (0,0) grid (8,-8);
+        \draw (0,0) rectangle (8,-8);
+        \node at (4,-9) {$\circulant(\mathbf{c})$, smoothing};
+        \begin{scope}[xshift=4.6cm]
+            \foreach \j in {0,...,7} {
+                \foreach \k in {0,...,7} {
+                    \pgfmathtruncatemacro{\d}{mod(\j - \k + 8, 8)}
+                    \ifnum\d=0 \fill[orange!60] (\k, -\j) rectangle ++(1, -1);
+                    \else\ifnum\d=1 \fill[violet!45] (\k, -\j) rectangle ++(1, -1);
+                    \fi\fi
+                }
+            }
+            \draw[gray!50] (0,0) grid (8,-8);
+            \draw (0,0) rectangle (8,-8);
+            \node at (4,-9) {$\circulant(\mathbf{d})$, difference};
+        \end{scope}
+        \begin{scope}[xshift=9.4cm, yshift=-1cm]
+            \fill[blue!55] (0,0) rectangle ++(1,-1); \node[right] at (1.2,-0.5) {$\frac{1}{2}$};
+            \fill[blue!25] (0,-1.5) rectangle ++(1,-1); \node[right] at (1.2,-2) {$\frac{1}{4}$};
+            \fill[orange!60] (0,-3) rectangle ++(1,-1); \node[right] at (1.2,-3.5) {$1$};
+            \fill[violet!45] (0,-4.5) rectangle ++(1,-1); \node[right] at (1.2,-5) {$-1$};
+            \draw (0,-6) rectangle ++(1,-1); \node[right] at (1.2,-6.5) {$0$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{The $8 \times 8$ circulant matrices of the smoothing filter $\mathbf{c} = (\frac{1}{2}, \frac{1}{4}, 0, \ldots, 0, \frac{1}{4})$ and of the difference filter $\mathbf{d} = (1, -1, 0, \ldots, 0)$, with $(\mathbf{d} \ast \mathbf{x})_j = x_j - x_{j-1}$. Each row is the previous row shifted right by one, wrapping around; the matrices are constant along the (wrapped) diagonals.}
+    \label{fig:circulant}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=10cm, height=4.6cm, xlabel={$j$}, ymin=-0.3, ymax=5.6, xtick={0,...,7}, legend pos=north west, legend style={font=\footnotesize}, grid=major, grid style={gray!20}]
+            \addplot[ycomb, mark=*, gray, thick] coordinates {(0,1) (1,0) (2,4) (3,3) (4,5) (5,4) (6,0) (7,1)};
+            \addlegendentry{$\mathbf{x}$}
+            \addplot[ycomb, mark=square*, blue!70!black, thick] coordinates {(0.15,0.75) (1.15,1.25) (2.15,2.75) (3.15,3.75) (4.15,4.25) (5.15,3.25) (6.15,1.25) (7.15,0.75)};
+            \addlegendentry{$\mathbf{c} \ast \mathbf{x}$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The signal of Example~\ref{ex:smoothing} (gray) and its smoothed version (blue, drawn slightly to the right). Smoothing keeps the overall shape and removes the fast up-and-down changes.}
+    \label{fig:smoothing}
+\end{figure}
+
+\subsection{Circulant matrices and shifts}
+
+The cyclic shift $S$ moves every entry one step forward: $(S\mathbf{x})_j = x_{j-1}$. It is the convolution with $\mathbf{e}_1 = (0, 1, 0, \ldots, 0)$. A matrix commutes with $S$ if and only if it is circulant. In words: a circulant matrix treats all positions alike, and shifting the input shifts the output (\emph{translation equivariance}). This is the defining property of the convolutional layers of neural networks.
+
+\subsection{The DFT diagonalizes every convolution}
+
+Let $\omega = e^{2\pi i/n}$, and let $\mathbf{f}_m = (1, \omega^m, \omega^{2m}, \ldots, \omega^{(n-1)m})^\top$ be the Fourier vector of frequency $m$. Then
+\[(\mathbf{c} \ast \mathbf{f}_m)_j = \sum_k c_k\omega^{(j - k)m} = \omega^{jm}\sum_k c_k\omega^{-km} = \hat c_m\,(\mathbf{f}_m)_j, \qquad \hat c_m = \sum_{k=0}^{n-1} c_k\omega^{-km}.\]
+So every $\mathbf{f}_m$ is an eigenvector of \emph{every} circulant matrix, and the eigenvalues $\hat c_0, \ldots, \hat c_{n-1}$ are the DFT of the filter. Writing $\mathbf{x}$ in the Fourier basis turns convolution into multiplication: $\widehat{\mathbf{c} \ast \mathbf{x}}_m = \hat c_m\hat x_m$ (the convolution theorem). The number $\hat c_m$ says how much the filter amplifies the frequency $m$; it is the \emph{frequency response} of the filter.
+
+\begin{example}[Frequency responses]\label{ex:frequency}
+    For the smoothing filter of Example~\ref{ex:smoothing}, $\omega^{-7m} = \omega^{m}$, so
+    \[\hat c_m = \frac{1}{2} + \frac{1}{4}(\omega^{-m} + \omega^{m}) = \frac{1}{2} + \frac{1}{2}\cos\frac{2\pi m}{8} = \cos^2\frac{\pi m}{8}.\]
+    The values are $1, 0.854, 0.5, 0.146, 0, 0.146, 0.5, 0.854$ for $m = 0, \ldots, 7$ (Figure~\ref{fig:frequency}). The constant signal ($m = 0$) passes unchanged, slow oscillations are damped a little, and the fastest oscillation $\mathbf{f}_4 = (1, -1, 1, -1, \ldots)$ is removed completely: $(\mathbf{c} \ast \mathbf{f}_4)_j = (-1)^j(\frac{1}{2} - \frac{1}{4} - \frac{1}{4}) = 0$. This is a \emph{low-pass} filter. The difference filter $\mathbf{d}$ has $\hat d_m = 1 - \omega^{-m}$, with $|\hat d_m| = 2|\sin\frac{\pi m}{8}|$: it removes constants and amplifies fast oscillations, a \emph{high-pass} filter (an edge detector).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=10cm, height=4.6cm, xlabel={frequency $m$}, ymin=0, ymax=2.2, xtick={0,...,7}, ybar=1pt, bar width=7pt, legend pos=north west, legend style={font=\footnotesize}, grid=major, grid style={gray!20}]
+            \addplot[fill=blue!45, draw=blue!70!black] coordinates {(0,1) (1,0.8536) (2,0.5) (3,0.1464) (4,0) (5,0.1464) (6,0.5) (7,0.8536)};
+            \addlegendentry{smoothing $\hat c_m$}
+            \addplot[fill=orange!55, draw=orange!80!black] coordinates {(0,0) (1,0.7654) (2,1.4142) (3,1.8478) (4,2) (5,1.8478) (6,1.4142) (7,0.7654)};
+            \addlegendentry{difference $|\hat d_m|$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The eigenvalues of the two circulant matrices of Figure~\ref{fig:circulant}, i.e., their frequency responses. Frequencies $m$ and $8 - m$ are the same oscillation, so the plots are symmetric. The smoothing filter keeps low frequencies, the difference filter keeps high ones.}
+    \label{fig:frequency}
+\end{figure}
+
+\whyml{A convolutional layer with circular padding is multiplication by a circulant matrix, with only $n$ parameters instead of $n^2$, and it is translation equivariant. The convolution theorem is why large convolutions are computed with the fast Fourier transform in $O(n\log n)$ operations instead of $O(n^2)$, and it explains what a trained filter does: look at its frequency response. In two dimensions (images), the same holds with 2D Fourier vectors.}
+
+\mistakes{Forgetting the wrap-around at the ends. Mixing up the sign of the exponent: with the convention of the notes, the eigenvalue is $\hat c_m = \sum_k c_k\omega^{-km}$ with a \emph{minus} sign. Expecting a convolution to be invertible: it is invertible if and only if no $\hat c_m$ is $0$; the smoothing filter above is not (it destroys $\mathbf{f}_4$).}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:conv1} For $n = 4$, write down $\circulant(\mathbf{c})$ for $\mathbf{c} = (0, 1, 0, 0)$. Which map is it, and what are its eigenvalues $\hat c_0, \ldots, \hat c_3$?
+    \item\label{q:conv2} A signal $\mathbf{x}$ is convolved with the smoothing filter of Example~\ref{ex:smoothing}. Can you recover $\mathbf{x}$ from $\mathbf{c} \ast \mathbf{x}$? Why or why not?
+\end{enumerate}

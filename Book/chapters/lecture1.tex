@@ -3868,7 +3868,7 @@ In general, every index that belongs to a factor $V$ transforms with $P^{-1}$, a
 		\item Find the LU decomposition of $A$, and use it to compute $\det(A)$ and to solve $A\mathbf{x} = (2, 8, 10)^\top$.
 		\item Let $D$ be the diagonal matrix with the diagonal entries of $U$. Check that $U = DL^\top$, so that $A = LDL^\top$. Show that every invertible symmetric matrix that has an LU decomposition can be written as $A = LDL^\top$ in this way. (Hint: uniqueness.)
 	\end{enumerate}
-	\item Show that $\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$ has no LU decomposition, and find a permutation matrix $P$ such that $PA$ has one.
+	\item \homework{} Show that $\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$ has no LU decomposition, and find a permutation matrix $P$ such that $PA$ has one.
 	\item \homework{} Let $A$ be an invertible $k \times k$ matrix and $D$ an invertible $m \times m$ matrix. Show that $\begin{pmatrix} A & B \\ 0 & D \end{pmatrix}^{-1} = \begin{pmatrix} A^{-1} & -A^{-1}BD^{-1} \\ 0 & D^{-1} \end{pmatrix}$, and that $\det\begin{pmatrix} I_k & B \\ B^\top & I_m \end{pmatrix} = \det(I_m - B^\top B)$ for every $k \times m$ matrix $B$.
 	\item \homework{} Let $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$. Show that $I_n + \mathbf{u}\mathbf{v}^\top$ is invertible if and only if $\mathbf{v}^\top \mathbf{u} \neq -1$, and find its inverse. Show that every nonzero vector $\mathbf{x}$ with $\mathbf{v}^\top \mathbf{x} = 0$ is an eigenvector with the eigenvalue $1$, and that $\mathbf{u}$ (if $\mathbf{u} \neq \mathbf{0}$) is an eigenvector with the eigenvalue $1 + \mathbf{v}^\top \mathbf{u}$.
 	\item \homework{} Find the eigenvalues and eigenspaces of $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$. Diagonalize $A$, and use the diagonalization to find a formula for $A^k$.
@@ -3884,7 +3884,7 @@ In general, every index that belongs to a factor $V$ transforms with $P^{-1}$, a
 	\item \homework{} A Markov chain has the transition matrix $A = \begin{pmatrix} 0.8 & 0.3 \\ 0.2 & 0.7 \end{pmatrix}$. Find its eigenvalues and its stationary distribution, and describe what happens to $A^k \mathbf{x}_0$ as $k \to \infty$ for a probability vector $\mathbf{x}_0$.
 	\item \homework{} Let $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$. Use the Cayley--Hamilton theorem to write $A^{-1}$ and $A^5$ in the form $aA + bI_2$, and check your answers by multiplying out.
 	\item Find the minimal polynomials of $\diag(2, 2, 3)$ and of $\begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$, and decide which of the two matrices is diagonalizable. Show that every matrix $A$ with $A^3 = A$ is diagonalizable, and that its eigenvalues lie in $\{-1, 0, 1\}$.
-	\item (Circulant matrices.) Let $\mathbf{c}, \mathbf{d} \in \mathbb{R}^n$.
+	\item \homework{} (Circulant matrices.) Let $\mathbf{c}, \mathbf{d} \in \mathbb{R}^n$.
 	\begin{enumerate}
 		\item Show that $\mathrm{circ}(\mathbf{c})\,\mathrm{circ}(\mathbf{d}) = \mathrm{circ}(\mathbf{c} \ast \mathbf{d})$, and conclude that $\mathbf{c} \ast \mathbf{d} = \mathbf{d} \ast \mathbf{c}$. (Hint: Proposition~\ref{L1-prop:circulant-shift} and $S^n = I_n$.)
 		\item Find the eigenvalues of the difference filter, $(\mathbf{c} \ast \mathbf{x})_j = x_j - x_{j-1}$. Which signals does it map to $\mathbf{0}$?
@@ -3895,7 +3895,7 @@ In general, every index that belongs to a factor $V$ transforms with $P^{-1}$, a
 	\item \homework{} Let $T: \mathbb{R}^2 \to \mathbb{R}^2$, $T(x, y) = (x + 2y, 3y)$. Compute $T^*(\psi)$ for the coordinate functionals $\psi(x, y) = x$ and $\psi(x, y) = y$, and check that the matrix of $T^*$ with respect to the dual of the standard basis is the transpose of the matrix of $T$.
 	\item \homework{} Let $\varphi$ and $\psi$ be nonzero linear functionals on a finite-dimensional vector space with $\ker(\varphi) = \ker(\psi)$. Show that $\psi = c\varphi$ for some $c \neq 0$. (Hint: choose $v$ with $\varphi(v) = 1$, and show that every vector is of the form $w + tv$ with $w \in \ker(\varphi)$.)
 	\item \homework{} Let $U = \Span\{(1, 0, 1)^\top, (0, 1, 1)^\top\} \subseteq \mathbb{R}^3$. Show that the cosets of $U$ are the planes $x_1 + x_2 - x_3 = c$, and that $\mathbf{x} + U \mapsto x_1 + x_2 - x_3$ is an isomorphism $\mathbb{R}^3/U \to \mathbb{R}$. Check Theorem~\ref{L1-thm:quotient-dim}.
-	\item Use the first isomorphism theorem and the map $A \mapsto \frac{1}{2}(A + A^\top)$ to show that $\mathbb{R}^{n \times n}/\mathrm{Skew}_n \cong \mathrm{Sym}_n$, and check that the dimensions agree.
+	\item \homework{} Use the first isomorphism theorem and the map $A \mapsto \frac{1}{2}(A + A^\top)$ to show that $\mathbb{R}^{n \times n}/\mathrm{Skew}_n \cong \mathrm{Sym}_n$, and check that the dimensions agree.
 	\item \homework{} Let $U$ and $W$ be $3$-dimensional subspaces of $\mathbb{R}^5$. Show that $U \cap W \neq \{0\}$. Which values can $\dim(U \cap W)$ take?
 	\item Show that $V/U = \{0\}$ if and only if $U = V$, and that $V/\{0\} \cong V$.
 	\item\label{L1-ex:Cn-strict} \homework{} For $n \geq 0$, let $f_n(x) = x^n|x|$.
@@ -4072,7 +4072,7 @@ def power_iteration(A, num_iter=100):
         \item Interpolate $f(t) = \sin(3t)$ at $9$ equally spaced nodes in $[-1, 1]$ with the formula $p = \sum_k f(t_k)\, L_k$, and plot $f$ and $p$. Then repeat with $21$ equally spaced nodes on $[-5, 5]$ for $f(t) = \frac{1}{1 + t^2}$. What goes wrong near the ends of the interval? (This is Runge's phenomenon.)
     \end{itemize}
 
-    \item \textbf{Softmax and cosets.} Implement the softmax function in two ways:
+    \item \homework{} \textbf{Softmax and cosets.} Implement the softmax function in two ways:
 \begin{lstlisting}
 def softmax_naive(z):
     return np.exp(z) / np.exp(z).sum()
@@ -4127,7 +4127,7 @@ def solve_lu(L, U, b):
         \item For a random $200 \times 50$ data matrix $X$, compute $(X^\top X)^{-1}$. Then add $100$ new random rows one at a time, updating the inverse with the Sherman--Morrison formula of Theorem~\ref{L1-thm:woodbury}, and compare the result with $(X^\top X)^{-1}$ computed from scratch for the final matrix. Compare the running times of the two approaches.
     \end{itemize}
 
-    \item \textbf{Convolutions and the FFT.} Write a function \py{circulant(c)} that returns the matrix $\mathrm{circ}(\mathbf{c})$ of Definition~\ref{L1-def:circulant}.
+    \item \homework{} \textbf{Convolutions and the FFT.} Write a function \py{circulant(c)} that returns the matrix $\mathrm{circ}(\mathbf{c})$ of Definition~\ref{L1-def:circulant}.
     \begin{itemize}
         \item For random $\mathbf{c}, \mathbf{x} \in \mathbb{R}^8$, check that the product \py{circulant(c) @ x} agrees with the inverse DFT \py{np.fft.ifft(np.fft.fft(c) * np.fft.fft(x)).real} (NumPy's \py{fft} computes $\hat{\mathbf{x}} = \overline{F}\mathbf{x}$), and that the eigenvalues of \py{circulant(c)} are the entries of \py{np.fft.fft(c)}, up to their order.
         \item Time both ways of computing $\mathbf{c} \ast \mathbf{x}$ for $n = 2^{12}$ (without counting the construction of the matrix). Which is faster, and by how much?

@@ -1,6 +1,9 @@
 \documentclass[11pt]{article}
 
-% Sample final exam (public): Lectures 3 and 4 as taught (Sections 3.1-3.12; 4.1-4.7, 4.9 up to confidence intervals, 4.12-4.14), using Lectures 1-2
+% Sample final exam (public): Linear Algebra (Lecture 1), Analytic Geometry (Lecture 2) and Lecture 3,
+% sections 3.1-3.5 (topology, derivatives, gradients, Jacobians, the chain rule), in the format of the
+% real final: Part A conceptual (5 x 4), Part B five problems (5 x 16), bonus (10). Every number is checked with code.
+% Not on the final (2026-12-04): block matrices and the Schur complement, annihilators and the Fredholm alternative.
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -10,23 +13,26 @@
 \usepackage{xcolor}
 
 \title{Sample Final Exam}
-\author{Lectures 3--4: Vector Calculus, Optimization, Probability and Statistics}
+\author{Linear Algebra, Analytic Geometry, Topology and Derivatives}
 \date{}
 
 \theoremstyle{definition}
 \newtheorem{problem}{Problem}
 
 \newcommand{\norm}[1]{\lVert #1 \rVert}
-\newcommand{\ip}[2]{\langle #1, #2 \rangle}
 \newcommand{\pts}[1]{\textup{[#1~pts]}}
-\newcommand{\E}{\mathbb{E}}
+% A conceptual question of Part A: number, title.
+\newcommand{\cq}[2]{\par\medskip\noindent\textbf{C#1. #2} (4 points).\par\nopagebreak}
+\newcommand{\parthead}[2]{\par\bigskip\noindent{\large\textbf{#1}}\par\smallskip\noindent #2\par\smallskip\hrule\medskip}
 
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\diag}{diag}
-\DeclareMathOperator{\Var}{Var}
-\DeclareMathOperator{\Cov}{Cov}
-\DeclareMathOperator{\Corr}{Corr}
-\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\softmax}{softmax}
+
+\setlist[enumerate]{itemsep=0.25em}
 
 \begin{document}
 
@@ -37,68 +43,119 @@
 
 \medskip
 \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{
-\textbf{Time:} 90 minutes. \textbf{Total:} 100 points in Problems 1--5. Problem 6 is a bonus problem for up to 10 extra points; the exam score is capped at 100.\\
+\textbf{Time: 180 minutes (3 hours). Maximum exam score: 100 points.}\\
+\textbf{Scoring:} Part A (20 points) + Part B (80 points) + optional bonus (up to 10 points). The final score is capped at $100$. All problems in Parts A and B are compulsory.\\
 \textbf{Allowed:} the final cheatsheet handed out with this exam. No notes, books or calculators; the numerical values you need are given in the problems.\\
-Justify every answer. You may quote any result from the lectures by name or by its statement on the cheatsheet. Vectors of $\mathbb{R}^n$ are columns, $\sigma(t) = \frac{1}{1 + e^{-t}}$ is the sigmoid function, and $\log$ is the natural logarithm.
+\textbf{Justify every answer.} In Part B and the bonus, show your reasoning and essential calculation steps; unsupported final answers are insufficient. You may quote any result from the lectures by name or by its statement on the cheatsheet. Vectors of $\mathbb{R}^n$ are columns; $\mathbf{e}_1, \ldots, \mathbf{e}_n$ is the standard basis; $\norm{\cdot}$ is the Euclidean norm; $\sigma(t) = \frac{1}{1 + e^{-t}}$ is the sigmoid function, and $\log$ is the natural logarithm.
 }}
 
-\bigskip
+\parthead{Part A. Conceptual Understanding (20 points)}{Answer briefly in your own words. Short mathematical arguments, formulas and sketches are welcome. Extensive calculations and formal proofs are not required; all answers must be justified.}
 
-\begin{problem}[20 points]\label{pr:fin-logistic}
-    Let $\mathbf{x}_1, \ldots, \mathbf{x}_N \in \mathbb{R}^n$ be data points with labels $y_1, \ldots, y_N \in \{0, 1\}$, let $X \in \mathbb{R}^{N \times n}$ have the rows $\mathbf{x}_i^\top$, and let $\lambda \geq 0$. Regularized logistic regression minimizes
-    \[J(\mathbf{w}) = \frac{1}{N}\sum_{i=1}^N \big(-y_i\log p_i - (1 - y_i)\log(1 - p_i)\big) + \frac{\lambda}{2}\norm{\mathbf{w}}^2, \qquad p_i = \sigma(\mathbf{w}^\top\mathbf{x}_i).\]
+\cq{1}{Open, closed and compact sets}
+Consider the subsets $I_1 = [0, 1)$, $I_2 = [0, \infty)$ and $I_3 = \{0\} \cup \{\frac{1}{k} : k = 1, 2, \ldots\}$ of $\mathbb{R}$.
+\begin{enumerate}[label=(\alph*)]
+    \item \pts{2} Which of them are open, which are closed, and which are compact? Justify briefly.
+    \item \pts{2} Does $f(x) = x^2$ attain a largest value on $I_1$? On $[0, 1]$? Explain.
+\end{enumerate}
+
+\cq{2}{Orthogonal projections}
+Let $P$ be the matrix of the orthogonal projection of $\mathbb{R}^3$ onto a plane $W$ through the origin.
+\begin{enumerate}[label=(\alph*)]
+    \item \pts{2} What are the eigenvalues of $P$, and what are the corresponding eigenspaces? Explain why $P^2 = P$.
+    \item \pts{2} What is the matrix of the orthogonal projection onto the line $W^\perp$? What is the rank of $P$?
+\end{enumerate}
+
+\cq{3}{Condition numbers and the pseudo-inverse}
+Let $A = \diag(10, \frac{1}{10})$ and $B = \diag(2, 0)$.
+\begin{enumerate}[label=(\alph*)]
+    \item \pts{2} Compute the condition number of $A$. If the right-hand side $\mathbf{b}$ of $A\mathbf{x} = \mathbf{b}$ has a small relative error, by at most which factor can the relative error of $\mathbf{x}$ be larger?
+    \item \pts{2} Compute the pseudo-inverse $B^+$, and the minimum-norm least squares solution $B^+\mathbf{b}$ of $B\mathbf{x} \approx \mathbf{b}$ for $\mathbf{b} = (4, 3)^\top$.
+\end{enumerate}
+
+\cq{4}{Metrics and homeomorphisms}
+\begin{enumerate}[label=(\alph*)]
+    \item \pts{2} On $\mathbb{R}$, let $d(x, y) = |x - y| + 1$ for $x \neq y$, and $d(x, x) = 0$. Is $d$ a metric? Check the triangle inequality.
+    \item \pts{2} Explain why the sigmoid function is a homeomorphism from $\mathbb{R}$ onto $(0, 1)$, and give its inverse. Can a bounded set and an unbounded set be homeomorphic?
+\end{enumerate}
+
+\cq{5}{Gradients and linear approximation}
+Let $f(x, y) = x^2y$.
+\begin{enumerate}[label=(\alph*)]
+    \item \pts{2} Compute $\nabla f(1, 2)$, and use the linear approximation to estimate $f(1.1, 1.9)$.
+    \item \pts{2} Compute the directional derivative of $f$ at $(1, 2)$ in the direction $\frac{1}{5}(3, 4)^\top$. What is the largest possible rate of change of $f$ at $(1, 2)$, and in which unit direction? (Use $\sqrt{17} \approx 4.12$.)
+\end{enumerate}
+
+\newpage
+\parthead{Part B. Problems (80 points)}{Show your reasoning and justify every solution.}
+
+\begin{problem}[16 points: The LU decomposition and rank-one updates]\label{pr:sfin-block}
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{5} Show that $\nabla J(\mathbf{w}) = \frac{1}{N}X^\top(\mathbf{p} - \mathbf{y}) + \lambda\mathbf{w}$ and $\nabla^2 J(\mathbf{w}) = \frac{1}{N}X^\top DX + \lambda I$, where $\mathbf{p} = (p_1, \ldots, p_N)^\top$ and $D = \diag\big(p_1(1 - p_1), \ldots, p_N(1 - p_N)\big)$. You may use $\sigma' = \sigma(1 - \sigma)$.
-        \item \pts{5} Let $\lambda > 0$. Show that every eigenvalue of every Hessian $\nabla^2 J(\mathbf{w})$ lies in the interval $[\lambda, \ L]$ with $L = \frac{\norm{X}_2^2}{4N} + \lambda$. Conclude that $J$ is $\lambda$-strongly convex and $L$-smooth, and that it has exactly one minimizer $\mathbf{w}^*$.
-        \item \pts{6} Let $n = 2$, let the four data points be $(1, 1)$, $(1, -1)$, $(-1, 1)$ and $(-1, -1)$ with arbitrary labels, and let $\lambda = 0.05$. Compute the constants of part (b), and find a number $k$ of gradient descent steps with step size $\eta = \frac{1}{L}$ which guarantees $J(\mathbf{w}_k) - J(\mathbf{w}^*) \leq 10^{-6}\big(J(\mathbf{w}_0) - J(\mathbf{w}^*)\big)$ for every $\mathbf{w}_0$. (Use $1 - t \leq e^{-t}$ and $\log 10 \approx 2.303$.)
-        \item \pts{4} Let $\lambda = 0$, and let the data be linearly separable: there is a $\mathbf{u}$ with $\mathbf{u}^\top\mathbf{x}_i > 0$ whenever $y_i = 1$ and $\mathbf{u}^\top\mathbf{x}_i < 0$ whenever $y_i = 0$. Show that $J$ has no minimizer.
+        \item \pts{5} Let
+        \[A = \begin{pmatrix} 1 & 2 & 0 \\ 2 & 5 & 1 \\ 0 & 3 & 4 \end{pmatrix}, \qquad \mathbf{b} = \begin{pmatrix} 1 \\ 3 \\ 7 \end{pmatrix}.\]
+        Find the LU decomposition $A = LU$, with a unit lower triangular $L$ and an upper triangular $U$. Compute $\det(A)$, and solve $A\mathbf{x} = \mathbf{b}$ by forward and back substitution.
+        \item \pts{4} Using only the factors $L$ and $U$ (no new elimination), compute the third column $A^{-1}\mathbf{e}_3$ of $A^{-1}$, and check it. About how many operations does each new right-hand side cost for an $n \times n$ matrix, once $L$ and $U$ are known?
+        \item \pts{4} Let $\mathbf{u} = (1, 1, 1)^\top$. Use the Sherman--Morrison formula to compute $(I + \mathbf{u}\mathbf{u}^\top)^{-1}$, and the determinant lemma to compute $\det(I + \mathbf{u}\mathbf{u}^\top)$. Solve $(I + \mathbf{u}\mathbf{u}^\top)\mathbf{x} = (4, 0, 0)^\top$, and check your solution.
+        \item \pts{3} Ridge regression with a single data point $\mathbf{x} \in \mathbb{R}^n$ needs $(\lambda I + \mathbf{x}\mathbf{x}^\top)^{-1}\mathbf{x}$ for some $\lambda > 0$. Show that $(\lambda I + \mathbf{x}\mathbf{x}^\top)^{-1}\mathbf{x} = \frac{1}{\lambda + \mathbf{x}^\top\mathbf{x}}\mathbf{x}$. (Hint: multiply the right-hand side by $\lambda I + \mathbf{x}\mathbf{x}^\top$.)
     \end{enumerate}
 \end{problem}
 
-\begin{problem}[20 points]\label{pr:fin-matrix-calculus}
+\begin{problem}[16 points: Convolutions on a ring]\label{pr:sfin-convolution}
+    A signal $\mathbf{x} = (x_0, x_1, x_2, x_3)^\top$ is recorded at four positions on a ring, numbered modulo $4$. Let $\mathbf{c} = (2, 1, 0, 1)^\top$, so that $(\mathbf{c} \ast \mathbf{x})_j = 2x_j + x_{j-1} + x_{j+1}$, and let $C = \mathrm{circ}(\mathbf{c})$ be the matrix of $\mathbf{x} \mapsto \mathbf{c} \ast \mathbf{x}$ (rows and columns numbered from $0$).
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{7} Let $B \in \mathbb{R}^{n \times p}$ be fixed, and let $F: \mathbb{R}^{m \times n} \to \mathbb{R}^{m \times p}$, $F(X) = XB$. Its derivative is a tensor of order $4$ with the entries $\frac{\partial F_{ij}}{\partial X_{kl}}$. Compute these entries (use the Kronecker delta). For a scalar loss $L(F(X))$ with $G = \nabla_F L \in \mathbb{R}^{m \times p}$, use the chain rule in Einstein notation to show that $\nabla_X L = GB^\top$, and write this contraction as a call of \texttt{np.einsum} that takes $G$ and the order-$4$ array \texttt{DF}.
-        \item \pts{6} Let $S$ be a symmetric positive definite $d \times d$ matrix, and let
-        \[\varphi(\Sigma) = \log\det\Sigma + \tr(S\Sigma^{-1})\]
-        for symmetric positive definite $\Sigma$. Treating the $d^2$ entries of $\Sigma$ as independent variables, compute $\nabla\varphi(\Sigma)$, and show that $\Sigma = S$ is the only critical point.
-        \item \pts{7} Show that $\Sigma = S$ is the global minimum of $\varphi$. (Hint: write $\Sigma = S^{1/2}MS^{1/2}$, and express $\varphi(\Sigma) - \varphi(S)$ through the eigenvalues of $M$.) Explain why this proves that the maximum likelihood estimate of the covariance matrix of a Gaussian, with the mean estimated by $\bar{\mathbf{x}}$, is the sample covariance matrix $S = \frac{1}{N}\sum_i(\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\top$, when $S$ is invertible.
+        \item \pts{4} Write down $C$. Compute its eigenvalues $\hat c_m = \sum_{k=0}^{3}c_k\omega^{-km}$ for $m = 0, 1, 2, 3$, where $\omega = i$.
+        \item \pts{4} Check that $\mathbf{f}_0 = (1, 1, 1, 1)^\top$, $\mathbf{f}_2 = (1, -1, 1, -1)^\top$, $\mathbf{g} = (1, 0, -1, 0)^\top$ and $\mathbf{h} = (0, 1, 0, -1)^\top$ are eigenvectors of $C$, and find their eigenvalues. What is the rank of $C$, and what is its null space? Is $C$ invertible?
+        \item \pts{4} Write $\mathbf{x} = (3, 1, 3, 1)^\top$ and $\mathbf{y} = (4, 0, 0, 0)^\top$ in the basis $\mathbf{f}_0, \mathbf{f}_2, \mathbf{g}, \mathbf{h}$, and use (b) to compute $C\mathbf{x}$ and $C\mathbf{y}$. Check $C\mathbf{y}$ directly.
+        \item \pts{4} For $a \in \mathbb{R}$, consider the filter $(a, 1, 0, 1)^\top$, i.e., $(\mathbf{c}_a \ast \mathbf{x})_j = ax_j + x_{j-1} + x_{j+1}$. Find its eigenvalues as functions of $a$. For which $a$ is the convolution with this filter invertible?
     \end{enumerate}
 \end{problem}
 
-\begin{problem}[20 points]\label{pr:fin-gaussian}
-    Let $(X, Y)^\top \sim \mathcal{N}(\mathbf{0}, \Sigma)$ with $\Sigma = \begin{pmatrix} 4 & 3 \\ 3 & 9 \end{pmatrix}$.
+\begin{problem}[16 points: Least squares and rotations]\label{pr:sfin-lsq}
+    We fit a line $y = a + bt$ to the four data points $(t, y) = (0, 1), (1, 2), (2, 2), (3, 4)$.
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{4} Compute $\Corr(X, Y)$ and $\Var(2X - Y)$.
-        \item \pts{4} Find the conditional distribution of $Y$ given $X = x$.
-        \item \pts{4} Compute $\E[\Var(Y \mid X)]$ and $\Var(\E[Y \mid X])$, and check the law of total variance.
-        \item \pts{4} Show that $X$ and $Y - \frac{3}{4}X$ are independent.
-        \item \pts{4} Find a lower triangular matrix $L$ with positive diagonal entries and $LL^\top = \Sigma$, and use it to explain how to sample $(X, Y)$ from two independent standard Gaussian random variables.
+        \item \pts{5} Write down the matrix $X$ (with the columns $\mathbf{1}$ and $\mathbf{t}$) and the vector $\mathbf{y}$, and solve the normal equations $X^\top X\mathbf{w} = X^\top\mathbf{y}$ for $\mathbf{w} = (a, b)^\top$.
+        \item \pts{4} Compute the fitted values $X\mathbf{w}$ and the residual $\mathbf{r} = \mathbf{y} - X\mathbf{w}$. Check that $X^\top\mathbf{r} = \mathbf{0}$, and explain what this means geometrically.
+        \item \pts{3} Compute the distance from $\mathbf{y}$ to $\col(X)$, and the prediction of the line at $t = 4$.
+        \item \pts{4} Find the rotation $R = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$ with $R\begin{pmatrix} 3 \\ 4 \end{pmatrix} = \begin{pmatrix} 5 \\ 0 \end{pmatrix}$ (a Givens rotation, as used to compute QR decompositions for least squares). Check that $R^\top R = I$ and $\det R = 1$.
     \end{enumerate}
 \end{problem}
 
-\begin{problem}[20 points]\label{pr:fin-estimation}
-    Let $X_1, \ldots, X_N$ be i.i.d.\ Exponential$(\lambda)$, with the density $p(x \mid \lambda) = \lambda e^{-\lambda x}$ for $x \geq 0$, where $\lambda > 0$ is unknown.
+\begin{problem}[16 points: Derivatives, Jacobians and the chain rule]\label{pr:sfin-derivatives}
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{5} Find the maximum likelihood estimator $\hat\lambda$.
-        \item \pts{5} Compute the Fisher information $I(\lambda)$ of one observation, and the Cram\'er--Rao lower bound for the variance of unbiased estimators of $\lambda$.
-        \item \pts{5} Use the central limit theorem and the delta method to find the limit distribution of $\sqrt{N}(\hat\lambda - \lambda)$. Compare its variance with part (b).
-        \item \pts{5} Let the prior of $\lambda$ be the Gamma distribution with the shape $a$ and the rate $b$, with the density proportional to $\lambda^{a-1}e^{-b\lambda}$, the mean $\frac{a}{b}$ and, for $a \geq 1$, the mode $\frac{a - 1}{b}$. Find the posterior, its mean and the MAP estimate. Evaluate them and $\hat\lambda$ for $a = 2$, $b = 1$, $N = 10$ and $\sum_i x_i = 4$, and explain the order of the three numbers.
+        \item \pts{4} Show that $\sigma' = \sigma(1 - \sigma)$ and $\sigma''(0) = 0$. Conclude that the Taylor polynomial of degree $2$ of $\sigma$ at $0$ is $T_2(x) = \frac{1}{2} + \frac{x}{4}$, and use it to approximate $\sigma(0.2)$.
+        \item \pts{4} Let $f(x, y) = \log(1 + x^2 + y^2)$. Compute $\nabla f(1, 1)$. In which unit direction does $f$ increase fastest at $(1, 1)$, and at which rate? In which unit directions is the rate of change $0$, and how are they related to the level set of $f$ through $(1, 1)$?
+        \item \pts{4} Let $F(x, y) = (x - y^2, \, 2xy)^\top$. Compute the Jacobian $DF(1, 1)$ and its determinant. By which factor does $F$ scale small areas near $(1, 1)$? Use the linear approximation to estimate $F(1.1, 0.9)$, and compare with the exact value.
+        \item \pts{4} Let $\mathbf{x}(t) = (1 + t, \, 1 - t)^\top$. Use the chain rule to compute $\frac{d}{dt}F(\mathbf{x}(t))$ at $t = 0$, and check your answer by computing $F(\mathbf{x}(t))$ directly.
     \end{enumerate}
 \end{problem}
 
-\begin{problem}[20 points]\label{pr:fin-concentration-kl}
+\begin{problem}[16 points: Metric spaces, continuity and compactness]\label{pr:sfin-topology}
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{11} To estimate the click-through rate $p$ of an ad, we show it to $N$ users, who click independently with probability $p$, and use the fraction $\hat p$ of clicks. We want $P(|\hat p - p| \geq 0.05) \leq 0.05$ for every $p$. Find a sufficient $N$ (i) from Chebyshev's inequality, and (ii) from Hoeffding's inequality. (iii) Which $N$ does the normal approximation of the central limit theorem suggest, and why is it not a guarantee? (Use $\log 40 \approx 3.689$ and $1.96^2 \approx 3.84$, where $P(|Z| \geq 1.96) \approx 0.05$ for $Z \sim \mathcal{N}(0, 1)$.)
-        \item \pts{9} Let $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(1, 4)$. Compute $\KL(p \,\|\, q)$ and $\KL(q \,\|\, p)$ (use $\log 2 \approx 0.693$). Which one is larger? Explain the difference in terms of where $p$ and $q$ put their probability mass.
+        \item \pts{4} For the $\ell_\infty$ norm on $\mathbb{R}^2$, describe the open ball of radius $1$ around $(1, 1)^\top$. Show that
+        \[\norm{\mathbf{x}}_\infty \leq \norm{\mathbf{x}} \leq \sqrt{2}\norm{\mathbf{x}}_\infty \qquad \text{for all } \mathbf{x} \in \mathbb{R}^2,\]
+        and conclude that the $\ell_\infty$ norm and the Euclidean norm define the same open sets.
+        \item \pts{4} Let $f(x, y) = xy$. Use preimages to show that $\{(x, y) : xy > 1\}$ is open and $\{(x, y) : xy = 1\}$ is closed. Is the set
+        \[K = \{(x, y) : xy \geq 1, \ 0 \leq x \leq 2, \ 0 \leq y \leq 2\}\]
+        compact? Is $\{(x, y) : xy \geq 1\}$ compact?
+        \item \pts{4} Explain why $g(x, y) = x - y$ attains a largest value on the disk $\{(x, y) : x^2 + y^2 \leq 2\}$, and find it with the Cauchy--Schwarz inequality. Does $g$ attain a largest value on the open disk $\{(x, y) : x^2 + y^2 < 2\}$?
+        \item \pts{4} Let $\mathbf{x}_k = \big(\cos\frac{k\pi}{2}, \frac{1}{k}\big)$ for $k = 1, 2, \ldots$. Write down $\mathbf{x}_1, \ldots, \mathbf{x}_4$. Does the sequence converge? Find all limits of convergent subsequences. Which theorem guarantees that there is at least one?
     \end{enumerate}
 \end{problem}
 
-\begin{problem}[Bonus, 10 points]\label{pr:fin-kkt}
+\newpage
+\parthead{Bonus (up to 10 points)}{This problem is optional. The final score is capped at $100$.}
+
+\begin{problem}[Bonus, 10 points: Spectral clustering of a small graph]\label{pr:sfin-bonus}
+    A graph has the vertices $1, 2, 3, 4$ and the edges $\{1, 2\}$ and $\{3, 4\}$ with weight $1$, and $\{2, 3\}$ with weight $\varepsilon \geq 0$. Its Laplacian is $L = D - W$.
     \begin{enumerate}[label=(\alph*)]
-        \item \pts{4} Minimize $f(x_1, x_2) = (x_1 - 3)^2 + (x_2 - 1)^2$ subject to $x_1 + x_2 \leq 1$ and $x_2 \geq 0$. Write the constraints as $g_1 \leq 0$, $g_2 \leq 0$, state the KKT conditions, and find the minimum together with its multipliers $\mu_1, \mu_2$.
-        \item \pts{1} Explain why the point found in (a) is the global minimum.
-        \item \pts{5} Let $\mathbf{a} \in \mathbb{R}^n$ be nonzero. Consider the problem: minimize $\frac{1}{2}\norm{\mathbf{x}}^2$ subject to $\mathbf{a}^\top\mathbf{x} \geq 1$. Compute its dual function $d(\mu)$ for $\mu \geq 0$, solve the dual problem, and check that $d^* = p^*$ by comparing with the distance from $\mathbf{0}$ to the hyperplane $\mathbf{a}^\top\mathbf{x} = 1$.
+        \item \pts{2} Write down $L$ for $\varepsilon = \frac{3}{4}$. Check that $L\mathbf{1} = \mathbf{0}$, and that $\mathbf{v}^\top L\mathbf{v} = \sum_{\text{edges } \{i, j\}} w_{ij}(v_i - v_j)^2$ for $\mathbf{v} = (2, 1, -1, -2)^\top$.
+        \item \pts{3} For $\varepsilon = \frac{3}{4}$, show that $L$ maps vectors of the form $(a, b, b, a)^\top$ to vectors of the same form, and vectors of the form $(a, b, -b, -a)^\top$ to vectors of the same form. Use this to find all four eigenvalues of $L$.
+        \item \pts{3} Find an eigenvector for the second smallest eigenvalue (the Fiedler vector). Which two groups of vertices does spectral clustering find from the signs of its entries?
+        \item \pts{2} For $\varepsilon = 0$, find the eigenvalues of $L$. How is the multiplicity of the eigenvalue $0$ related to the graph?
     \end{enumerate}
 \end{problem}
+
+\begin{center}
+    \textit{End of exam}
+\end{center}
 
 \end{document}
