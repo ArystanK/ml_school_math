@@ -33,7 +33,7 @@
 
 \maketitle
 
-\section{Multivariable Functions}
+\section{Functions of Several Variables and Topology}
 
 \begin{problem}[\mandatory]\label{pr:level-sets}
     For each function, find the largest open set on which it is defined, describe its level sets, and sketch a contour plot.
@@ -65,6 +65,33 @@
     \begin{enumerate}[label=(\alph*)]
         \item Write $L$ as a polynomial of degree $2$ in $w$ and $b$.
         \item Explain why the level sets $L(w, b) = c$ are ellipses (for $c$ larger than the minimum value). (Hint: the quadratic part is $\mathbf{p}^\top A\mathbf{p}$ with $\mathbf{p} = (w, b)^\top$; use the section on the spectral theorem in Lecture~2.) We will find the center of these ellipses in Problem~\ref{pr:ls-calculus}.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:metric-bounded}
+    Let $d(x, y) = \dfrac{|x - y|}{1 + |x - y|}$ for $x, y \in \mathbb{R}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $d$ is a metric. (Hint: $\varphi(t) = \frac{t}{1 + t}$ is increasing, and $\frac{a + b}{1 + a + b} \leq \frac{a}{1 + a} + \frac{b}{1 + b}$ for $a, b \geq 0$.)
+        \item Show that for $0 < r < 1$, the open $d$-ball of radius $r$ around $x$ is the interval $\big(x - \frac{r}{1 - r}, x + \frac{r}{1 - r}\big)$, and conclude that $d$ has the same open sets as the usual distance $|x - y|$.
+        \item Show that $\mathbb{R}$ is bounded for $d$, but not compact. Why does this not contradict the Heine--Borel theorem?
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:matrix-sets}
+    In the space $\mathbb{R}^{n \times n}$ of matrices (with the Frobenius norm), decide which sets are open, closed or compact, and justify with continuous functions.
+    \begin{enumerate}[label=(\alph*)]
+        \item The matrices with trace $0$.
+        \item The orthogonal matrices $\mathrm{O}(n)$.
+        \item The $2 \times 2$ matrices $A$ with $\det A > 0$ and $\tr A > 0$.
+        \item The $2 \times 2$ matrices $A$ with $\norm{A}_F \leq 1$ and $\det A = 0$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:coercive-min}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $f(x, y) = x^2 + 2y^2 - 2x + 3\sin(xy)$ has a global minimum on $\mathbb{R}^2$.
+        \item Does $g(x, y) = (x - y)^2$ have a global minimum? Is it coercive?
+        \item Logistic regression with the two training examples $(x, y) = (1, 1)$ and $(1, -1)$ has the loss $h(w) = \log(1 + e^{-w}) + \log(1 + e^{w})$. Show that $h$ is coercive, and find its minimum. Compare with the example of a single training example in Section~1 of the notes, where no minimum exists.
     \end{enumerate}
 \end{problem}
 
@@ -594,6 +621,19 @@
     \end{enumerate}
 \end{problem}
 
+\begin{problem}[\mandatory]\label{pr:hyperboloid}
+    Let $M = \{(x, y, z) \in \mathbb{R}^3 : x^2 + y^2 - z^2 = 1\}$, a hyperboloid of one sheet.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $M$ is a $2$-dimensional submanifold of $\mathbb{R}^3$.
+        \item Find the tangent space and the normal space of $M$ at $\mathbf{p} = (1, 1, 1)$.
+        \item Find the points of $M$ closest to the origin with a Lagrange multiplier, and confirm the answer by writing $x^2 + y^2 + z^2$ on $M$ in terms of $z$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:implicit-curve}
+    Show that near the point $(1, 1)$, the curve $x^2 + xy + y^2 = 3$ is the graph of a function $y = g(x)$, and compute $g'(1)$ and $g''(1)$ without solving for $y$.
+\end{problem}
+
 \section{Vector Fields: Divergence and Curl}
 
 \begin{problem}[\mandatory]\label{pr:div-curl}
@@ -697,6 +737,24 @@
         \item Show that the flux of $F$ out of every sphere $\norm{\mathbf{x}} = R$ is $4\pi$. (The sphere has the area $4\pi R^2$.)
         \item Why does this not contradict the divergence theorem? What is the flux out of the region between two spheres around the origin?
     \end{enumerate}
+\end{problem}
+
+\section{Differential Forms and Stokes' Theorem}
+
+\begin{problem}[\mandatory]\label{pr:wedge-d}
+    On $\mathbb{R}^3$, let $\omega = x\, dy - y\, dx$ and $\eta = dx + z\, dz$. Compute $\omega \wedge \eta$, $d\omega$, $d\eta$ and $d(\omega \wedge \eta)$, and check the product rule $d(\omega \wedge \eta) = d\omega \wedge \eta - \omega \wedge d\eta$.
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:stokes-disk}
+    Verify Stokes' theorem $\int_D d\omega = \int_{\partial D}\omega$ for $\omega = -y^3\, dx + x^3\, dy$ on the unit disk $D$, with the counterclockwise boundary circle.
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:sphere-flux}
+    Let $\omega = x\, dy \wedge dz + y\, dz \wedge dx + z\, dx \wedge dy$, and parametrize the unit sphere by $\boldsymbol{\phi}(\varphi, \theta) = (\sin\varphi\cos\theta, \sin\varphi\sin\theta, \cos\varphi)$ with $0 < \varphi < \pi$, $0 < \theta < 2\pi$ (this order of the parameters gives the outward orientation). Compute the pullback $\boldsymbol{\phi}^*\omega$ and $\int_{S^2}\omega$. Then compute $d\omega$, and check the result with Stokes' theorem on the unit ball. Which vector field and which flux integral does this compute?
+\end{problem}
+
+\begin{problem}\label{pr:closed-potential}
+    Show that the $1$-form $\omega = (2xy + z)\, dx + x^2\, dy + x\, dz$ on $\mathbb{R}^3$ is closed ($d\omega = 0$), find a function $f$ with $df = \omega$, and compute $\int_{\mathbf{c}}\omega$ along any curve $\mathbf{c}$ from $(0, 0, 0)$ to $(1, 2, 3)$.
 \end{problem}
 
 \section{Ordinary Differential Equations}

@@ -1,0 +1,204 @@
+% Part II, sections 7-9: orthogonal complements and hyperplanes (L2 2.6), projections and least squares (L2 2.8),
+% rotations (L2 2.9).
+
+\section{Orthogonal Complements, the Four Subspaces and Hyperplanes (L2 \S2.6)}\label{sec:complements}
+
+\keyidea{Every subspace $U$ of $\mathbb{R}^n$ has a partner $U^\perp$, the vectors orthogonal to all of $U$, and together they split $\mathbb{R}^n$: $\mathbb{R}^n = U \oplus U^\perp$. A matrix $A$ comes with four such subspaces, and they pair up: the row space and the null space split the input space, the column space and the left null space split the output space. A hyperplane is the set where a linear function is constant, and its normal vector is the gradient of that function.}
+
+\subsection{Orthogonal complements}
+
+The \emph{orthogonal complement} of a subspace $U \subseteq \mathbb{R}^n$ is $U^\perp = \{\mathbf{v} : \mathbf{v}^\top\mathbf{u} = 0 \text{ for all } \mathbf{u} \in U\}$. To compute it, take a basis $\mathbf{u}_1, \ldots, \mathbf{u}_k$ of $U$ as the rows of a matrix $M$; then $U^\perp = \Null(M)$. Always
+\[\dim U + \dim U^\perp = n, \qquad (U^\perp)^\perp = U, \qquad \mathbb{R}^n = U \oplus U^\perp,\]
+so every vector splits uniquely as $\mathbf{v} = \mathbf{u} + \mathbf{w}$ with $\mathbf{u} \in U$ and $\mathbf{w} \in U^\perp$ (this $\mathbf{u}$ is the orthogonal projection of $\mathbf{v}$ onto $U$, Section~\ref{sec:projections-here}).
+
+\subsection{The four fundamental subspaces}
+
+For $A \in \mathbb{R}^{m \times n}$ of rank $r$:
+\begin{itemize}
+    \item in the input space $\mathbb{R}^n$: the row space $\row(A)$ (dimension $r$) and the null space $\Null(A)$ (dimension $n - r$), with $\Null(A) = \row(A)^\perp$, since $A\mathbf{x} = \mathbf{0}$ says exactly that $\mathbf{x}$ is orthogonal to every row;
+    \item in the output space $\mathbb{R}^m$: the column space $\col(A)$ (dimension $r$) and the left null space $\Null(A^\top)$ (dimension $m - r$), with $\Null(A^\top) = \col(A)^\perp$.
+\end{itemize}
+$A$ sends the null space to $\mathbf{0}$, and it maps the row space one-to-one onto the column space (Figure~\ref{fig:four-subspaces}). The left null space is where the certificates of the Fredholm alternative live (Section~\ref{sec:fredholm}).
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[>=Stealth, font=\small]
+        \fill[blue!12] (0,0.2) rectangle (2.6,2.2); \node[align=center] at (1.3,1.2) {row space\\ $\dim r$};
+        \fill[gray!20] (0,-0.2) rectangle (2.6,-1.6); \node[align=center] at (1.3,-0.9) {null space\\ $\dim n - r$};
+        \node at (1.3,2.55) {input space $\mathbb{R}^n$};
+        \fill[orange!18] (7,0.2) rectangle (9.6,2.2); \node[align=center] at (8.3,1.2) {column space\\ $\dim r$};
+        \fill[gray!20] (7,-0.2) rectangle (9.6,-1.9); \node[align=center] at (8.3,-1.05) {left null space\\ $\dim m - r$};
+        \node at (8.3,2.55) {output space $\mathbb{R}^m$};
+        \draw[->, very thick] (2.75,1.2) -- node[above] {$A$} node[below, font=\scriptsize] {one-to-one, onto} (6.9,1.2);
+        \draw[->, very thick] (2.75,-0.9) -- node[below, font=\scriptsize] {$A$} (6.85,-0.02);
+        \fill (7,0) circle (1.5pt); \node[right] at (7.05,0) {$\mathbf{0}$};
+        \node at (1.3,0) {$\perp$}; \node at (9.3,0) {$\perp$};
+    \end{tikzpicture}
+    \caption{The four fundamental subspaces of an $m \times n$ matrix of rank $r$. The input space is the orthogonal direct sum of the row space and the null space, the output space that of the column space and the left null space. $A$ kills the null space and maps the row space bijectively onto the column space.}
+    \label{fig:four-subspaces}
+\end{figure}
+
+\begin{example}\label{ex:four-subspaces}
+    $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$ has rank $r = 1$ (every row is a multiple of $(1, 2)$).
+    \begin{itemize}
+        \item Row space: $\Span\{(1, 2)^\top\}$; null space: $\Span\{(2, -1)^\top\}$. Dimensions $1 + 1 = 2 = n$, and $(1, 2) \cdot (2, -1) = 0$.
+        \item Column space: $\Span\{(1, 2, 3)^\top\}$; left null space: $\{\mathbf{y} : y_1 + 2y_2 + 3y_3 = 0\}$, spanned by $(-2, 1, 0)^\top$ and $(-3, 0, 1)^\top$. Dimensions $1 + 2 = 3 = m$.
+    \end{itemize}
+    So $A\mathbf{x} = \mathbf{b}$ is solvable if and only if $\mathbf{b}$ is orthogonal to $(-2, 1, 0)$ and $(-3, 0, 1)$, i.e., $\mathbf{b}$ is a multiple of $(1, 2, 3)^\top$.
+\end{example}
+
+\subsection{Hyperplanes and linear classifiers}
+
+A \emph{hyperplane} in $\mathbb{R}^n$ is a set $H = \{\mathbf{x} : \mathbf{w}^\top\mathbf{x} + b = 0\}$ with $\mathbf{w} \neq \mathbf{0}$; it has dimension $n - 1$ (a line in $\mathbb{R}^2$, a plane in $\mathbb{R}^3$). The vector $\mathbf{w}$ is orthogonal to $H$: if $\mathbf{x}, \mathbf{x}' \in H$, then $\mathbf{w}^\top(\mathbf{x} - \mathbf{x}') = 0$. A linear classifier predicts class $1$ where $\mathbf{w}^\top\mathbf{x} + b > 0$ and class $0$ where it is negative, so $H$ is its decision boundary. The \emph{signed distance} of a point $\mathbf{p}$ to $H$ is
+\[d(\mathbf{p}) = \frac{\mathbf{w}^\top\mathbf{p} + b}{\norm{\mathbf{w}}},\]
+positive on the side into which $\mathbf{w}$ points, and the closest point of $H$ is $\mathbf{p} - \frac{\mathbf{w}^\top\mathbf{p} + b}{\norm{\mathbf{w}}^2}\mathbf{w}$.
+
+\begin{example}\label{ex:hyperplane}
+    Let $\mathbf{w} = (1, 2)^\top$ and $b = -2$, so $H$ is the line $x_1 + 2x_2 = 2$. For $\mathbf{p} = (3, 1)^\top$, $\mathbf{w}^\top\mathbf{p} + b = 3 + 2 - 2 = 3 > 0$: the classifier says class $1$, and the signed distance is $\frac{3}{\sqrt5} \approx 1.34$. The closest point of $H$ is $\mathbf{p} - \frac{3}{5}\mathbf{w} = (2.4, -0.2)^\top$ (check: $2.4 + 2 \cdot (-0.2) = 2$). See Figure~\ref{fig:hyperplane}. Scaling $(\mathbf{w}, b)$ by $2$ gives the same line and the same distances, but doubles the score $\mathbf{w}^\top\mathbf{p} + b$; the margin of a classifier must therefore be measured with the normalized $\frac{\mathbf{w}^\top\mathbf{p} + b}{\norm{\mathbf{w}}}$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.9, >=Stealth]
+        \fill[red!7] (-1,1.5) -- (4.5,-1.25) -- (4.5,3) -- (-1,3) -- cycle;
+        \fill[blue!7] (-1,1.5) -- (4.5,-1.25) -- (4.5,-1.6) -- (-1,-1.6) -- cycle;
+        \draw[->, gray] (-1,0) -- (4.6,0) node[right] {$x_1$};
+        \draw[->, gray] (0,-1.6) -- (0,3.1) node[above] {$x_2$};
+        \draw[very thick] (-1,1.5) -- (4.5,-1.25) node[below left] {$H: x_1 + 2x_2 = 2$};
+        \draw[->, very thick, red!70!black] (0.8,0.6) -- (1.3,1.6) node[above] {$\mathbf{w}$};
+        \fill (3,1) circle (2pt) node[above right] {$\mathbf{p} = (3, 1)$};
+        \fill (2.4,-0.2) circle (2pt) node[below left] {$(2.4, -0.2)$};
+        \draw[dashed] (3,1) -- (2.4,-0.2) node[midway, right] {$\frac{3}{\sqrt 5}$};
+        \node[red!60!black] at (3.6,2.5) {class $1$: $\mathbf{w}^\top\mathbf{x} + b > 0$};
+        \node[blue!60!black] at (0.9,-1.25) {class $0$};
+    \end{tikzpicture}
+    \caption{The decision boundary $x_1 + 2x_2 = 2$ of a linear classifier, its normal vector $\mathbf{w} = (1, 2)^\top$ (pointing to class $1$), and the distance of $\mathbf{p} = (3, 1)$ to the boundary.}
+    \label{fig:hyperplane}
+\end{figure}
+
+\whyml{The four subspaces tell you what a linear model can and cannot do: directions in the null space of the data matrix are invisible to the model (the weights there are not identifiable), and targets outside the column space cannot be fit exactly. Hyperplanes are the decision boundaries of linear classifiers, logistic regression and support vector machines, whose margin is the distance formula above.}
+
+\mistakes{Computing $U^\perp$ as the null space of a matrix with the basis of $U$ as \emph{columns} (they must be rows). Forgetting to divide by $\norm{\mathbf{w}}$ in the distance.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:comp1} Find the orthogonal complement of $U = \Span\{(1, 1, 1)^\top\}$ in $\mathbb{R}^3$ and its dimension.
+    \item\label{q:comp2} What is the distance from the origin to the plane $2x_1 - x_2 + 2x_3 = 6$?
+\end{enumerate}
+
+\section{Orthogonal Projections and Least Squares (L2 \S2.8)}\label{sec:projections-here}
+
+\keyidea{The closest point of a subspace to a vector $\mathbf{v}$ is found by dropping a perpendicular: the error must be orthogonal to the subspace. For the column space of a matrix, this orthogonality condition is the system of normal equations, and solving it is least squares.}
+
+\subsection{Projection onto a line and onto a subspace}
+
+The projection of $\mathbf{v}$ onto the line spanned by $\mathbf{b}$ is
+\[\mathbf{p} = \frac{\mathbf{b}^\top\mathbf{v}}{\mathbf{b}^\top\mathbf{b}}\mathbf{b} = P\mathbf{v}, \qquad P = \frac{\mathbf{b}\mathbf{b}^\top}{\mathbf{b}^\top\mathbf{b}},\]
+and the error $\mathbf{e} = \mathbf{v} - \mathbf{p}$ is orthogonal to $\mathbf{b}$ (Figure~\ref{fig:projection}). For the column space of a matrix $B$ with independent columns, write $\mathbf{p} = B\hat{\mathbf{x}}$ and require that the error is orthogonal to every column: $B^\top(\mathbf{v} - B\hat{\mathbf{x}}) = \mathbf{0}$. This gives
+\[B^\top B\hat{\mathbf{x}} = B^\top\mathbf{v}, \qquad \mathbf{p} = B(B^\top B)^{-1}B^\top\mathbf{v}, \qquad P = B(B^\top B)^{-1}B^\top.\]
+Projection matrices satisfy $P^2 = P$ (projecting twice changes nothing) and $P^\top = P$, and $\mathbf{p}$ is the point of $\col(B)$ closest to $\mathbf{v}$ (by Pythagoras, $\norm{\mathbf{v} - \mathbf{u}}^2 = \norm{\mathbf{e}}^2 + \norm{\mathbf{p} - \mathbf{u}}^2$ for every $\mathbf{u} \in \col(B)$).
+
+\begin{example}
+    For $\mathbf{v} = (3, 1)^\top$ and $\mathbf{b} = (1, 1)^\top$: $\mathbf{p} = \frac{4}{2}(1, 1)^\top = (2, 2)^\top$ and $\mathbf{e} = (1, -1)^\top$, which is orthogonal to $\mathbf{b}$. The projection matrix is $P = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, with $P^2 = P$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.95, >=Stealth]
+        \draw[->, gray] (-0.5,0) -- (3.8,0) node[right] {$x_1$};
+        \draw[->, gray] (0,-0.5) -- (0,3.3) node[above] {$x_2$};
+        \draw[blue!60!black, thick] (-0.4,-0.4) -- (3.2,3.2) node[above right] {$\Span\{\mathbf{b}\}$};
+        \draw[->, very thick] (0,0) -- (3,1) node[right] {$\mathbf{v} = (3, 1)$};
+        \draw[->, very thick, blue!70!black] (0,0) -- (2,2) node[above left] {$\mathbf{p} = (2, 2)$};
+        \draw[->, very thick, red!70!black] (2,2) -- (3,1) node[midway, above right] {$\mathbf{e}$};
+        \draw (1.8,1.8) -- (1.95,1.65) -- (2.15,1.85);
+        \draw[->, thick, blue!40] (0,0) -- (1,1) node[below right] {$\mathbf{b}$};
+    \end{tikzpicture}
+    \caption{Projection onto a line: the error $\mathbf{e} = \mathbf{v} - \mathbf{p}$ is orthogonal to the line, and $\mathbf{p}$ is the closest point of the line to $\mathbf{v}$.}
+    \label{fig:projection}
+\end{figure}
+
+\subsection{Least squares}
+
+If $X\mathbf{w} = \mathbf{y}$ has no solution (more data points than parameters), least squares minimizes $\norm{X\mathbf{w} - \mathbf{y}}^2$. By the previous subsection, $X\hat{\mathbf{w}}$ is the projection of $\mathbf{y}$ onto $\col(X)$, and $\hat{\mathbf{w}}$ solves the normal equations $X^\top X\hat{\mathbf{w}} = X^\top\mathbf{y}$.
+
+\begin{example}\label{ex:least-squares}
+    Fit a line $y = a + bt$ to the points $(0, 2), (1, 1), (2, 3), (3, 6)$. With the columns $\mathbf{1}$ and $\mathbf{t} = (0, 1, 2, 3)^\top$,
+    \[X^\top X = \begin{pmatrix} 4 & 6 \\ 6 & 14 \end{pmatrix}, \qquad X^\top\mathbf{y} = \begin{pmatrix} 12 \\ 25 \end{pmatrix}, \qquad \hat{\mathbf{w}} = \frac{1}{20}\begin{pmatrix} 14 & -6 \\ -6 & 4 \end{pmatrix}\begin{pmatrix} 12 \\ 25 \end{pmatrix} = \begin{pmatrix} 0.9 \\ 1.4 \end{pmatrix}.\]
+    The fitted values are $(0.9, 2.3, 3.7, 5.1)$ and the residuals $\mathbf{r} = (1.1, -1.3, -0.7, 0.9)$. They are orthogonal to both columns: $1.1 - 1.3 - 0.7 + 0.9 = 0$ and $0 - 1.3 - 1.4 + 2.7 = 0$. The squared error is $\norm{\mathbf{r}}^2 = 4.2$ (Figure~\ref{fig:least-squares}).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=8cm, height=5.4cm, xlabel={$t$}, ylabel={$y$}, xmin=-0.4, xmax=3.6, ymin=0, ymax=7, grid=major, grid style={gray!20}]
+            \addplot[blue!70!black, very thick, domain=-0.4:3.6] {0.9 + 1.4*x};
+            \addplot[red!70!black, thick] coordinates {(0,2) (0,0.9)};
+            \addplot[red!70!black, thick] coordinates {(1,1) (1,2.3)};
+            \addplot[red!70!black, thick] coordinates {(2,3) (2,3.7)};
+            \addplot[red!70!black, thick] coordinates {(3,6) (3,5.1)};
+            \addplot[only marks, mark=*, mark size=2.5pt] coordinates {(0,2) (1,1) (2,3) (3,6)};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The least squares line $y = 0.9 + 1.4t$ of Example~\ref{ex:least-squares} and the residuals (red). Least squares makes the sum of the squared red lengths as small as possible; at the optimum, the residuals sum to $0$ and are uncorrelated with $t$.}
+    \label{fig:least-squares}
+\end{figure}
+
+\whyml{Linear regression is a projection: the predictions on the training data are $P\mathbf{y}$ with the ``hat matrix'' $P = X(X^\top X)^{-1}X^\top$, and $\tr P$ = number of parameters. The orthogonality $X^\top\mathbf{r} = \mathbf{0}$ means that the residuals contain no linear information about the features anymore; if they still show a pattern, the model is missing a feature.}
+
+\mistakes{Projecting onto a line with $\mathbf{b}^\top\mathbf{v}\,\mathbf{b}$ (forgetting to divide by $\mathbf{b}^\top\mathbf{b}$). Using $P = B(B^\top B)^{-1}B^\top$ when the columns of $B$ are dependent ($B^\top B$ is then singular; use the pseudo-inverse, Section~\ref{sec:svd-work}).}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:proj1} Project $\mathbf{v} = (1, 2, 3)^\top$ onto the line spanned by $(1, 0, 1)^\top$.
+    \item\label{q:proj2} What are the eigenvalues of a projection matrix $P$ onto a $k$-dimensional subspace of $\mathbb{R}^n$, and what is $\tr P$?
+\end{enumerate}
+
+\section{Rotations (L2 \S2.9)}\label{sec:rotations-here}
+
+\keyidea{Rotations are the linear maps that preserve lengths, angles and orientation: the orthogonal matrices with determinant $1$, which form the group $\mathrm{SO}(n)$. In the plane, a rotation is described by one angle; in space, by an axis and an angle; in $n$ dimensions, every rotation is built from rotations in coordinate planes (Givens rotations).}
+
+\subsection{Rotations in the plane}
+
+The rotation by the angle $\theta$ (counterclockwise) is
+\[R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}.\]
+Its columns are the images of $\mathbf{e}_1$ and $\mathbf{e}_2$ (Figure~\ref{fig:rotation}). Rotations compose by adding angles, $R_\theta R_\varphi = R_{\theta + \varphi}$, and $R_\theta^{-1} = R_{-\theta} = R_\theta^\top$. They have $\det R_\theta = 1$. An orthogonal matrix with determinant $-1$, such as $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$, is a reflection: it preserves lengths, but turns the picture over.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.1, >=Stealth]
+        \draw[->, gray] (-1.6,0) -- (2.4,0); \draw[->, gray] (0,-0.4) -- (0,2.4);
+        % original flag shape
+        \draw[very thick, blue!70!black] (0,0) -- (1.8,0) -- (1.8,0.5) -- (1.2,0.5) -- (1.2,0) ;
+        \node[blue!70!black] at (1.5,-0.3) {original};
+        % rotated by 60 degrees
+        \begin{scope}[rotate=60]
+            \draw[very thick, red!70!black] (0,0) -- (1.8,0) -- (1.8,0.5) -- (1.2,0.5) -- (1.2,0);
+        \end{scope}
+        \node[red!70!black] at (0.2,2.1) {rotated by $60^\circ$};
+        \draw[->] (0.7,0) arc (0:60:0.7) node[midway, right] {$\theta$};
+    \end{tikzpicture}
+    \caption{A rotation moves every point along a circle around the origin by the same angle; lengths, angles and the orientation of the shape are preserved.}
+    \label{fig:rotation}
+\end{figure}
+
+\subsection{Rotations in space}
+
+Every rotation of $\mathbb{R}^3$ is a rotation by some angle $\theta$ about some axis: the axis is an eigenvector with eigenvalue $1$, and the angle satisfies $\tr R = 1 + 2\cos\theta$. For example, the rotation by $90^\circ$ about the $z$-axis is
+\[R = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}: \qquad R\mathbf{e}_1 = \mathbf{e}_2, \quad R\mathbf{e}_3 = \mathbf{e}_3, \quad \tr R = 1 = 1 + 2\cos 90^\circ.\]
+
+\subsection{Givens rotations}
+
+A Givens rotation acts as a $2 \times 2$ rotation on two coordinates $i, j$ and leaves the others alone. Its main use: choose the angle so that the rotation sets one entry of a vector to $0$. To send $(a, b)$ to $(r, 0)$ with $r = \sqrt{a^2 + b^2}$, take $\cos\theta = \frac{a}{r}$ and $\sin\theta = -\frac{b}{r}$. For $(a, b) = (1, 1)$, $r = \sqrt2$, $\theta = -45^\circ$, and
+\[\frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} \sqrt2 \\ 0 \end{pmatrix}.\]
+Applying such rotations one entry at a time makes a matrix upper triangular, which computes a QR decomposition $A = QR$; it is numerically very stable, because rotations never enlarge rounding errors.
+
+\whyml{Rotations are the symmetries of Euclidean geometry: models that should not care about the orientation of the input (molecules, point clouds) are built to be rotation equivariant. Rotary position embeddings (RoPE) in transformers rotate pairs of coordinates of the queries and keys by angles proportional to the position, so that their dot products depend only on the relative position. Orthogonal Procrustes problems align two sets of embeddings by the best rotation, which is found with the SVD.}
+
+\mistakes{Using $\begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}$ for a counterclockwise rotation (that is $R_{-\theta}$). Calling every orthogonal matrix a rotation (reflections have determinant $-1$).}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:rot1} Compute $R_{30^\circ}R_{60^\circ}$ without multiplying matrices.
+    \item\label{q:rot2} A rotation of $\mathbb{R}^3$ has trace $0$. What is its angle?
+\end{enumerate}

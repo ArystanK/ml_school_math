@@ -1,0 +1,137 @@
+% Part I, sections 1-2: block matrices, Schur complements, LU, low-rank updates (L1 1.6.6).
+
+\section{Block Matrices, the Schur Complement and the LU Decomposition (L1 \S1.6.6)}\label{sec:block}
+
+\keyidea{A big matrix can be cut into blocks, and blocks multiply like numbers, as long as we keep the order of the factors. Gaussian elimination done one block at a time produces the \emph{Schur complement}; done one entry at a time, it produces the \emph{LU decomposition}. Both turn one hard problem (a big determinant, a big inverse, a big linear system) into smaller or triangular ones.}
+
+\subsection{Blocks multiply like numbers}
+
+Cut an $(n + m) \times (n + m)$ matrix into four blocks,
+\[M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}, \qquad A \in \mathbb{R}^{n \times n}, \ B \in \mathbb{R}^{n \times m}, \ C \in \mathbb{R}^{m \times n}, \ D \in \mathbb{R}^{m \times m}.\]
+If another matrix is cut in the same way, the product is computed block by block, exactly like a product of $2 \times 2$ matrices:
+\[\begin{pmatrix} A & B \\ C & D \end{pmatrix}\begin{pmatrix} E & F \\ G & H \end{pmatrix} = \begin{pmatrix} AE + BG & AF + BH \\ CE + DG & CF + DH \end{pmatrix}.\]
+The only difference from numbers: $AE \neq EA$ in general, so the order of the factors in each product must be kept. Before multiplying, check that the sizes fit (the columns of $A$ must match the rows of $E$, and so on).
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=0.55cm, y=0.55cm]
+        % M and its blocks
+        \fill[blue!15] (0,1) rectangle (3,4); \fill[orange!20] (3,1) rectangle (4,4);
+        \fill[orange!20] (0,0) rectangle (3,1); \fill[green!20] (3,0) rectangle (4,1);
+        \draw (0,0) rectangle (4,4); \draw (3,0) -- (3,4); \draw (0,1) -- (4,1);
+        \node at (1.5,2.5) {$A$}; \node at (3.5,2.5) {$\mathbf{b}$}; \node at (1.5,0.5) {$\mathbf{c}^\top$}; \node at (3.5,0.5) {$d$};
+        \node at (2,-0.8) {$M$};
+        % elimination
+        \draw[->, thick] (4.8,2) -- (7.2,2) node[midway, above, font=\scriptsize] {eliminate $\mathbf{c}^\top$};
+        \begin{scope}[xshift=8cm]
+            \fill[blue!15] (0,1) rectangle (3,4); \fill[orange!20] (3,1) rectangle (4,4);
+            \fill[red!25] (3,0) rectangle (4,1);
+            \draw (0,0) rectangle (4,4); \draw (3,0) -- (3,4); \draw (0,1) -- (4,1);
+            \node at (1.5,2.5) {$A$}; \node at (3.5,2.5) {$\mathbf{b}$}; \node at (1.5,0.5) {$\mathbf{0}^\top$}; \node at (3.5,0.5) {$s$};
+            \node at (2,-0.8) {row $2$ $-$ $\mathbf{c}^\top A^{-1}$ (row $1$)};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Block elimination. Subtracting $\mathbf{c}^\top A^{-1}$ times the first block row from the second clears the block below $A$. What remains in the corner is the Schur complement $s = d - \mathbf{c}^\top A^{-1}\mathbf{b}$ (red). For a $1 \times 1$ block $A$, this is exactly the first step of Gaussian elimination.}
+    \label{fig:block-elimination}
+\end{figure}
+
+\subsection{The Schur complement}
+
+\begin{definition}
+    If $A$ is invertible, the \emph{Schur complement} of $A$ in $M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is $S = D - CA^{-1}B$.
+\end{definition}
+
+Where does it come from? Do Gaussian elimination with whole blocks (Figure~\ref{fig:block-elimination}): to clear $C$, subtract $CA^{-1}$ times the first block row from the second. The second block row becomes $(0, \ D - CA^{-1}B) = (0, S)$. In matrix form, this is the factorization
+\[\begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} I & 0 \\ CA^{-1} & I \end{pmatrix}\begin{pmatrix} A & 0 \\ 0 & S \end{pmatrix}\begin{pmatrix} I & A^{-1}B \\ 0 & I \end{pmatrix}.\]
+Multiply it out to check it. The outer factors are block triangular with identity blocks on the diagonal, so their determinants are $1$, and their inverses are obtained by flipping the sign of the off-diagonal block. This gives the two main facts:
+\[\det M = \det A \cdot \det S, \qquad M^{-1} = \begin{pmatrix} A^{-1} + A^{-1}BS^{-1}CA^{-1} & -A^{-1}BS^{-1} \\ -S^{-1}CA^{-1} & S^{-1} \end{pmatrix} \quad (\text{if } S \text{ is invertible}).\]
+You do not need to memorize the inverse: the lower right block is simply $S^{-1}$, and the other blocks follow from the factorization.
+
+\begin{example}\label{ex:schur}
+    Let
+    \[M = \begin{pmatrix} 4 & 2 & 2 \\ 2 & 3 & 1 \\ 2 & 1 & 3 \end{pmatrix}, \qquad a = 4, \quad \mathbf{b} = \begin{pmatrix} 2 \\ 2 \end{pmatrix}, \quad D = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix},\]
+    with the $1 \times 1$ block $a$ in the upper left corner and $\mathbf{c} = \mathbf{b}$. The Schur complement is
+    \[S = D - \frac{1}{a}\mathbf{b}\mathbf{b}^\top = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix} - \frac{1}{4}\begin{pmatrix} 4 & 4 \\ 4 & 4 \end{pmatrix} = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}.\]
+    So $\det M = 4 \cdot \det S = 4 \cdot 4 = 16$, without any $3 \times 3$ determinant. With $S^{-1} = \frac{1}{2}I$ and $a^{-1}\mathbf{b} = (\frac{1}{2}, \frac{1}{2})^\top$, the block formula gives
+    \[M^{-1} = \begin{pmatrix} \frac{1}{4} + \frac{1}{4}\mathbf{b}^\top S^{-1}\mathbf{b}\frac{1}{4} & -\frac{1}{4}\mathbf{b}^\top S^{-1} \\ -\frac{1}{4}S^{-1}\mathbf{b} & S^{-1} \end{pmatrix} = \begin{pmatrix} \frac{1}{2} & -\frac{1}{4} & -\frac{1}{4} \\ -\frac{1}{4} & \frac{1}{2} & 0 \\ -\frac{1}{4} & 0 & \frac{1}{2} \end{pmatrix},\]
+    since $\mathbf{b}^\top S^{-1}\mathbf{b} = \frac{8}{2} = 4$. Check: the first row of $M$ times the first column of $M^{-1}$ is $2 - \frac{1}{2} - \frac{1}{2} = 1$, and times the second column it is $-1 + 1 + 0 = 0$.
+\end{example}
+
+\begin{remark}[Positive definiteness]
+    For a symmetric $M$ (so $C = B^\top$), the factorization reads $M = L\,\diag(A, S)\,L^\top$ with an invertible $L$. Hence $M$ is positive definite if and only if both $A$ and $S$ are. In Example~\ref{ex:schur}, $a = 4 > 0$ and $S = 2I$ is positive definite, so $M$ is positive definite.
+\end{remark}
+
+\subsection{The LU decomposition is Gaussian elimination written down}
+
+Gaussian elimination on an $n \times n$ matrix $A$ subtracts multiples $\ell_{ij}$ of row $j$ from the rows $i > j$ below it, until the matrix is upper triangular; call the result $U$. If we store the multipliers in a lower triangular matrix $L$ with ones on the diagonal, then
+\[A = LU.\]
+Reason: undoing the elimination means adding the multiples back, and adding $\ell_{ij}$ times row $j$ of $U$ to row $i$ is what multiplication by $L$ does.
+
+\begin{example}\label{ex:lu}
+    Let $A = \begin{pmatrix} 2 & 1 & 1 \\ 4 & 3 & 3 \\ 8 & 7 & 9 \end{pmatrix}$.
+    \begin{itemize}
+        \item Step 1: row 2 $-$ \textbf{2} $\cdot$ row 1 and row 3 $-$ \textbf{4} $\cdot$ row 1 give $\begin{pmatrix} 2 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 3 & 5 \end{pmatrix}$.
+        \item Step 2: row 3 $-$ \textbf{3} $\cdot$ row 2 gives $U = \begin{pmatrix} 2 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 2 \end{pmatrix}$.
+    \end{itemize}
+    The multipliers (bold) go below the diagonal of $L$:
+    \[L = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 4 & 3 & 1 \end{pmatrix}, \qquad \det A = \det U = 2 \cdot 1 \cdot 2 = 4.\]
+    To solve $A\mathbf{x} = (1, 1, 1)^\top$, solve $L\mathbf{y} = \mathbf{b}$ from the top ($y_1 = 1$, $y_2 = 1 - 2 = -1$, $y_3 = 1 - 4 + 3 = 0$), then $U\mathbf{x} = \mathbf{y}$ from the bottom ($x_3 = 0$, $x_2 = -1$, $x_1 = \frac{1 - (-1)}{2} = 1$). So $\mathbf{x} = (1, -1, 0)^\top$; check: $A\mathbf{x} = (2 - 1, 4 - 3, 8 - 7)^\top = (1, 1, 1)^\top$.
+\end{example}
+
+Why bother? The factorization costs about $\frac{2}{3}n^3$ operations, once. After that, every new right-hand side $\mathbf{b}$ costs only two triangular solves, about $2n^2$ operations. For $n = 1000$, that is about $7 \cdot 10^8$ operations once, then $2 \cdot 10^6$ per right-hand side. If a pivot is $0$ (for example $A = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$), we must swap rows first; this gives $PA = LU$ with a permutation matrix $P$. In practice, one always swaps the largest available pivot to the top (partial pivoting), because tiny pivots create huge multipliers and rounding errors.
+
+\whyml{Schur complements appear whenever we condition a Gaussian: if $(\mathbf{x}_1, \mathbf{x}_2)$ is Gaussian with covariance $\begin{pmatrix} \Sigma_{11} & \Sigma_{12} \\ \Sigma_{21} & \Sigma_{22} \end{pmatrix}$, then the covariance of $\mathbf{x}_2$ given $\mathbf{x}_1$ is the Schur complement $\Sigma_{22} - \Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$ (Gaussian processes, Kalman filters; second semester). LU and its symmetric cousin, the Cholesky decomposition, are how libraries solve linear systems (\texttt{np.linalg.solve} uses LU with partial pivoting).}
+
+\mistakes{Writing $CA^{-1}B$ in the wrong order (the sizes tell you the order: $C$ is $m \times n$, $A^{-1}$ is $n \times n$, $B$ is $n \times m$). Putting the \emph{negatives} of the multipliers into $L$: if you subtract $2$ times row 1, the entry of $L$ is $+2$.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:block1} Compute the Schur complement of the upper left $1 \times 1$ block in $\begin{pmatrix} 2 & 4 \\ 4 & 9 \end{pmatrix}$, and use it to compute the determinant.
+    \item\label{q:block2} Find the LU decomposition of $\begin{pmatrix} 1 & 2 \\ 3 & 8 \end{pmatrix}$.
+\end{enumerate}
+
+\section{Low-Rank Updates and the Woodbury Identity (L1 \S1.6.6)}\label{sec:woodbury}
+
+\keyidea{If you already know $A^{-1}$ and change $A$ by a matrix of small rank $k$, you do not need to invert again: the new inverse is the old one plus a correction that only needs a $k \times k$ inverse. For a rank-one change ($k = 1$), the correction only needs a division by a number.}
+
+\begin{theorem}
+    Let $A$ be invertible.
+    \begin{enumerate}
+        \item (Sherman--Morrison) If $1 + \mathbf{v}^\top A^{-1}\mathbf{u} \neq 0$, then
+        \[(A + \mathbf{u}\mathbf{v}^\top)^{-1} = A^{-1} - \frac{A^{-1}\mathbf{u}\mathbf{v}^\top A^{-1}}{1 + \mathbf{v}^\top A^{-1}\mathbf{u}}.\]
+        \item (Determinant lemma) $\det(A + \mathbf{u}\mathbf{v}^\top) = (1 + \mathbf{v}^\top A^{-1}\mathbf{u})\det A$.
+        \item (Woodbury) For $U \in \mathbb{R}^{n \times k}$, $C \in \mathbb{R}^{k \times k}$ invertible and $V \in \mathbb{R}^{k \times n}$, $(A + UCV)^{-1} = A^{-1} - A^{-1}U(C^{-1} + VA^{-1}U)^{-1}VA^{-1}$, whenever the $k \times k$ matrix in the middle is invertible.
+    \end{enumerate}
+\end{theorem}
+
+You can verify Sherman--Morrison yourself: multiply $A + \mathbf{u}\mathbf{v}^\top$ by the right-hand side, and use that $\beta = \mathbf{v}^\top A^{-1}\mathbf{u}$ is a \emph{number}, so $\mathbf{u}\mathbf{v}^\top A^{-1}\mathbf{u}\mathbf{v}^\top A^{-1} = \beta\,\mathbf{u}\mathbf{v}^\top A^{-1}$. The terms then collapse to $I$. The Woodbury identity is the same computation with a $k \times k$ matrix in place of the number $1 + \beta$; Sherman--Morrison is the case $k = 1$, $C = 1$.
+
+\begin{example}[Adding a data point to least squares]\label{ex:sherman}
+    In least squares, we need $(X^\top X)^{-1}$. Adding a new data point $\mathbf{x}$ (a new row of $X$) changes $X^\top X$ to $X^\top X + \mathbf{x}\mathbf{x}^\top$, a rank-one update. Let $G = X^\top X = \diag(2, 4)$ and $\mathbf{x} = (1, 2)^\top$. Then $G^{-1}\mathbf{x} = (\frac{1}{2}, \frac{1}{2})^\top$ and $\mathbf{x}^\top G^{-1}\mathbf{x} = \frac{1}{2} + 1 = \frac{3}{2}$, so
+    \[(G + \mathbf{x}\mathbf{x}^\top)^{-1} = \begin{pmatrix} \frac{1}{2} & 0 \\ 0 & \frac{1}{4} \end{pmatrix} - \frac{1}{5/2}\begin{pmatrix} \frac{1}{4} & \frac{1}{4} \\ \frac{1}{4} & \frac{1}{4} \end{pmatrix} = \begin{pmatrix} \frac{2}{5} & -\frac{1}{10} \\ -\frac{1}{10} & \frac{3}{20} \end{pmatrix},\]
+    and $\det(G + \mathbf{x}\mathbf{x}^\top) = (1 + \frac{3}{2}) \cdot 8 = 20$. Check directly: $G + \mathbf{x}\mathbf{x}^\top = \begin{pmatrix} 3 & 2 \\ 2 & 8 \end{pmatrix}$ has determinant $24 - 4 = 20$ and inverse $\frac{1}{20}\begin{pmatrix} 8 & -2 \\ -2 & 3 \end{pmatrix}$, the same matrix.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{loglogaxis}[width=8cm, height=5.2cm, xlabel={matrix size $n$}, ylabel={operations}, legend pos=north west, legend style={font=\footnotesize}, grid=major, grid style={gray!20}]
+            \addplot[blue!70!black, very thick, domain=10:10000, samples=30] {2/3*x^3};
+            \addlegendentry{new inversion, $\approx \frac{2}{3}n^3$}
+            \addplot[orange!85!black, very thick, domain=10:10000, samples=30] {4*x^2};
+            \addlegendentry{Sherman--Morrison, $\approx 4n^2$}
+        \end{loglogaxis}
+    \end{tikzpicture}
+    \caption{The cost of a new inverse after a rank-one change, if the old inverse is known. For $n = 10\,000$, the update is about $1700$ times cheaper.}
+    \label{fig:sm-cost}
+\end{figure}
+
+\whyml{Online and recursive least squares update the solution with every new data point in $O(n^2)$ instead of $O(n^3)$ (Figure~\ref{fig:sm-cost}). Woodbury turns the inversion of an $n \times n$ matrix $\lambda I + X^\top X$ (with $n$ features) into an inversion of an $N \times N$ matrix (with $N$ data points), which is the basis of kernel ridge regression and Gaussian process regression when $N \ll n$. The determinant lemma gives cheap log-determinants of low-rank-plus-diagonal covariance matrices, and of the Jacobians of some normalizing flows.}
+
+\mistakes{Forgetting the denominator $1 + \mathbf{v}^\top A^{-1}\mathbf{u}$, or writing $1 - \ldots$ there. Applying the formula when $1 + \mathbf{v}^\top A^{-1}\mathbf{u} = 0$: then $A + \mathbf{u}\mathbf{v}^\top$ is not invertible, as the determinant lemma shows.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:sm1} Use Sherman--Morrison to invert $I + \mathbf{u}\mathbf{u}^\top$ for a unit vector $\mathbf{u}$. What are its eigenvalues?
+    \item\label{q:sm2} For which $t$ is $I_3 + t\,\mathbf{1}\mathbf{1}^\top$ not invertible, where $\mathbf{1} = (1, 1, 1)^\top$?
+\end{enumerate}

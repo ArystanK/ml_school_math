@@ -27,7 +27,6 @@ CHAPTERS = [
     ("Lecture3/lecture3.tex", "L3-", "lecture3.tex"),
     ("Lecture4/lecture4.tex", "L4-", "lecture4.tex"),
     ("Lecture3/appendix_topology.tex", "A-", "appendix_topology.tex"),
-    ("Lecture4/appendix_measure.tex", "B-", "appendix_measure.tex"),
 ]
 PREFIXES = tuple(prefix for _, prefix, _ in CHAPTERS)
 
@@ -43,43 +42,20 @@ REWORDING = {
         ("(see the appendix to Lecture~3)", "(Section~\\ref{A-sec:lie-groups})"),
     ],
     "Lecture3/lecture3.tex": [
-        ("(by the proposition on coercive functions in the separate appendix on topology, differential topology and functional analysis)",
-         "(by Proposition~\\ref{A-prop:coercive})"),
         ("Lecture~4 proves that SGD converges", "Theorem~\\ref{L4-thm:sgd} proves that SGD converges"),
-        ("(this is proved in the separate appendix on topology, differential topology and functional analysis)",
-         "(Theorem~\\ref{A-thm:extreme-value})"),
-        ("Its proof, which uses the mean value theorem in each coordinate, is given in the separate appendix on topology, differential topology and functional analysis.",
-         "Its proof, which uses the mean value theorem in each coordinate, is given in Proposition~\\ref{A-prop:C1}."),
-        ("The first part is proved in the separate appendix on topology, differential topology and functional analysis, with the implicit function theorem.",
-         "The first part is Theorem~\\ref{A-thm:kkt-proof}, which is proved with the implicit function theorem."),
-        ("(see the separate appendix on topology, differential topology and functional analysis)",
-         "(Corollary~\\ref{A-cor:parameter-integrals})"),
         ("the separate appendix on topology, differential topology and functional analysis",
          "Appendix~\\ref{A-chapter} on topology, differential topology and functional analysis"),
         ("The separate appendix carries out this proof.",
          "Theorem~\\ref{A-thm:picard-lindelof} carries out this proof."),
-        ("the Fubini--Tonelli theorem in the appendix to Lecture~4",
-         "the Fubini--Tonelli theorem, Theorem~\\ref{B-thm:fubini-tonelli}"),
-        ("the appendix to Lecture~4 proves this with the dominated convergence theorem",
-         "Example~\\ref{B-ex:escaping-mass} proves this with the dominated convergence theorem"),
+        ("the Fubini--Tonelli theorem of Lecture~4",
+         "the Fubini--Tonelli theorem, Theorem~\\ref{L4-thm:fubini-tonelli}"),
+        ("Lecture~4 proves this with the dominated convergence theorem",
+         "Example~\\ref{L4-ex:escaping-mass} proves this with the dominated convergence theorem"),
     ],
     "Lecture4/lecture4.tex": [
-        ("(This is the Banach fixed-point theorem of the appendix to Lecture~3, for the maximum norm.)",
-         "(This is the Banach fixed-point theorem, Theorem~\\ref{A-thm:banach}, for the maximum norm.)"),
-        ("(by the proposition on uniform continuity in the appendix to Lecture~3)",
-         "(by Proposition~\\ref{A-prop:uniform-continuity})"),
-        ("the likelihood ratio test in the appendix to this lecture",
-         "the likelihood ratio test of Example~\\ref{B-ex:martingales}"),
-        ("The appendix to this lecture", "Appendix~\\ref{B-chapter}"),
-        ("the appendix to this lecture", "Appendix~\\ref{B-chapter}"),
+        ("the appendix to Lecture~3", "Appendix~\\ref{A-chapter}"),
     ],
     "Lecture3/appendix_topology.tex": [
-        ("the appendix to Lecture~4", "Appendix~\\ref{B-chapter}"),
-    ],
-    "Lecture4/appendix_measure.tex": [
-        ("the appendix to Lecture~3 proves it with the Riesz representation theorem",
-         "Theorem~\\ref{A-thm:radon-nikodym-proof} proves it with the Riesz representation theorem"),
-        ("the appendix to Lecture~3", "Appendix~\\ref{A-chapter}"),
     ],
 }
 

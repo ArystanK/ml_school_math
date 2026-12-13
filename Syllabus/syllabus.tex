@@ -1,6 +1,9 @@
 \documentclass[11pt]{article}
 
-% Course syllabus: 11 lectures of 3 hours, a 90-minute midterm after Lecture 6 and a 90-minute final after Lecture 11
+% Course syllabus: 11 lectures of 3 hours, a 2-hour midterm after Lecture 6 and a 3-hour final after Lecture 11.
+% Revised 2026-11-30: probability and statistics move to Mathematics for Machine Learning II (second semester);
+% Lectures 7-8 cover the skipped parts of Lectures 1-2 of the notes, Lectures 9-11 Lecture 3, which now contains
+% the topology (metric spaces, compactness, implicit function theorem, submanifolds) and Stokes' theorem.
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -33,9 +36,9 @@
 
 \section*{About the course}
 
-This course gives you the mathematics behind modern machine learning: linear algebra, multivariable calculus and optimization, probability, and statistics. It is the foundation for the courses that follow it, on machine learning, deep learning and reinforcement learning, and every topic is chosen because one of them uses it. We prove the main results, because understanding why a method works is what lets you adapt it when it does not; and we compute, by hand and with NumPy, because that is how the ideas become tools.
+This course gives you the mathematics behind modern machine learning: linear algebra, analytic geometry, multivariable calculus and optimization, and an introduction to topology. Probability and statistics follow in the second semester, in \emph{Mathematics for Machine Learning~II}, which builds on this course. It is the foundation for the courses that follow it, on machine learning, deep learning and reinforcement learning, and every topic is chosen because one of them uses it. We prove the main results, because understanding why a method works is what lets you adapt it when it does not; and we compute, by hand and with NumPy, because that is how the ideas become tools.
 
-\textbf{Format.} $11$ lectures of $3$ hours, a $90$-minute midterm exam after Lecture~6, and a $90$-minute final exam after Lecture~11: $36$ hours in total. The lectures explain the main ideas and prove the key theorems; the remaining proofs, extra examples and some sections are left for reading in the notes, as indicated below.
+\textbf{Format.} $11$ lectures of $3$ hours, a $2$-hour midterm exam after Lecture~6, and a $3$-hour final exam after Lecture~11. The lectures explain the main ideas and prove the key theorems; the remaining proofs, extra examples and some sections are left for reading in the notes, as indicated below.
 
 \textbf{Prerequisites.} Calculus of one variable (derivatives, integrals, Taylor expansions), comfort with algebraic manipulations, and basic Python. No previous course in linear algebra or probability is required: both are developed from the definitions.
 
@@ -46,18 +49,18 @@ This course gives you the mathematics behind modern machine learning: linear alg
     \item Read and write tensor computations in Einstein notation and \texttt{np.einsum}, as in deep learning code.
     \item Compute gradients, Jacobians and Hessians of functions of vectors and matrices, and derive backpropagation with the chain rule.
     \item Derive gradient descent, explain its convergence and its dependence on the condition number, and solve constrained problems with Lagrange multipliers and the KKT conditions.
-    \item Model uncertainty with random variables, multivariate Gaussians, Markov chains and Markov decision processes, and use the limit theorems and concentration inequalities to say how much data is enough.
-    \item Fit models by maximum likelihood and by Bayesian inference, quantify uncertainty with standard errors, confidence intervals and tests, and recognize when these tools fail.
-    \item Connect loss functions, regularizers and training procedures of machine learning to the mathematics behind them: cross-entropy and KL divergence, priors, the ELBO, and the Bellman equations.
+    \item Use projections, rotations, graph Laplacians and the SVD in least squares, spectral clustering, low-rank approximation and PCA.
+    \item Work with vector fields, multiple integrals, changes of variables and the divergence theorem, the tools behind normalizing flows and score matching.
+    \item Use the language of metric and topological spaces (open sets, continuity, compactness) on which measure-theoretic probability and learning theory are built in the second semester.
 \end{itemize}
 
 \section*{Materials}
 
 \begin{itemize}
-    \item \textbf{Lecture notes} 1--4: Linear Algebra; Analytic Geometry; Vector Calculus and Optimization; Probability and Statistics. Each lecture ends with key takeaways, exercises and programming exercises. All four, with the two appendices, are also available as one book. The section numbers below refer to the notes ($\S$4.8 is Section~8 of Lecture~4) and are the same in the book.
+    \item \textbf{Lecture notes} 1--4: Linear Algebra; Analytic Geometry; Vector Calculus and Optimization; Probability and Statistics. Each lecture ends with key takeaways, exercises and programming exercises. All four, with the appendix, are also available as one book. The section numbers below refer to the notes ($\S$3.8 is Section~8 of Lecture~3) and are the same in the book. This semester uses Lectures 1--3; Appendix~A continues the topology of Lecture~3, and Lecture~4 (probability and statistics, with their measure-theoretic foundations) belongs to the second semester.
     \item \textbf{Practice problems} for each lecture, grouped by the sections of the notes, with a separate file of answers and hints. Problems marked \emph{Mandatory} cover the core skills; do them before the next lecture.
     \item \textbf{Exercises and programming exercises} at the end of each lecture, the programming exercises in Python with NumPy. They are the homework of the course.
-    \item \textbf{Appendices} for further reading: A.~Topology, Differential Topology and Functional Analysis (after Lecture~3), and B.~Measure-Theoretic Probability (after Lecture~4).
+    \item \textbf{Appendix}: Topology, Differential Topology and Functional Analysis (after Lecture~3), which continues the topology of Lecture~3.
     \item \textbf{Sample exams} with solutions, in the format of the midterm and the final, and \textbf{approximate cheatsheets}: the cheatsheets handed out with the exams are shorter selections from them.
 \end{itemize}
 
@@ -68,8 +71,8 @@ This course gives you the mathematics behind modern machine learning: linear alg
     \toprule
     Component & What it consists of & Weight \\
     \midrule
-    Homework & The exercises and programming exercises marked \emph{Homework} at the end of the lecture notes: $66$ exercises and $16$ programming exercises, listed under each lecture below & $60\%$ \\
-    Exams & The midterm and the final exam, $90$ minutes each: five problems and a bonus problem & $40\%$ \\
+    Homework & The exercises and programming exercises marked \emph{Homework} at the end of the lecture notes: $65$ exercises and $15$ programming exercises, listed under each lecture below & $60\%$ \\
+    Exams & The midterm ($2$ hours) and the final exam ($3$ hours): short conceptual questions, five problems and a bonus problem & $40\%$ \\
     \midrule
     \textbf{To pass} & \multicolumn{2}{l}{\textbf{at least $70\%$ of the total}} \\
     \bottomrule
@@ -90,17 +93,17 @@ The practice problems are not graded: they come with answers, so that you can ch
     3 & Linear Algebra I: determinants and matrix decompositions & $\S$1.6.5--1.6.6 \\
     4 & Linear Algebra I: rank, duality and quotient spaces & $\S$1.7--1.9 \\
     5 & Linear Algebra I: eigenvalues and tensors & $\S$1.10--1.11 \\
-    6 & Linear Algebra II: geometry, spectral theorem, SVD and PCA & $\S$2.1--2.8, 2.10, 2.11 \\
+    6 & Linear Algebra II: geometry, the spectral theorem and the SVD & $\S$2.1--2.5, 2.7, 2.10, 2.11.1--2.11.2 \\
     \midrule
-    \multicolumn{2}{@{}l}{\textbf{Midterm exam} ($90$ minutes): Lectures 1--6} & \\
+    \multicolumn{2}{@{}l}{\textbf{Midterm exam} ($2$ hours): Lectures 1--6} & \\
     \midrule
-    7 & Calculus I: derivatives, the chain rule and backpropagation & $\S$3.1--3.8, 3.15.2 \\
-    8 & Calculus II and Optimization & $\S$3.9--3.12 \\
-    9 & Probability I--II: random variables, joint distributions and Gaussians & $\S$4.1--4.6 \\
-    10 & Probability III: limit theorems, Markov chains and information & $\S$4.7, 4.8.1--4.8.2, 4.13, 3.14.3 \\
-    11 & Statistical Inference: estimation, testing and Bayesian inference & $\S$4.9, 4.10, 4.12.1--4.12.3, 4.14.1--4.14.2 \\
+    7 & Midterm review; Linear Algebra I: block matrices, duality, convolutions & $\S$1.6.6, 1.8.4--1.8.5, 1.9.4, 1.10.6 \\
+    8 & Linear Algebra II: projections, rotations, graphs, the SVD at work & $\S$2.6, 2.8, 2.9, 2.10.1, 2.11.3--2.11.6 \\
+    9 & Topology, continuity and differentiability; Calculus I & $\S$3.1--3.8, 3.16.2 \\
+    10 & Calculus II and Optimization & $\S$3.9--3.12 \\
+    11 & Vector Calculus and Stokes' Theorem & $\S$3.13--3.15 \\
     \midrule
-    \multicolumn{2}{@{}l}{\textbf{Final exam} ($90$ minutes): Lectures 7--11} & \\
+    \multicolumn{2}{@{}l}{\textbf{Final exam} ($3$ hours): Lectures 7--11} & \\
     \bottomrule
 \end{tabularx}
 \end{center}
@@ -123,17 +126,17 @@ For each lecture: what we cover in class, what to read on your own, the practice
 
 \lecture{3}{Linear Algebra I --- Determinants and Matrix Decompositions}{Lecture 1, $\S$1.6.5--1.6.6}
 \block{In class.} The trace and $\tr(AB) = \tr(BA)$. The determinant: cofactor expansion, row operations, the product rule, invertibility, and its geometric meaning as the factor by which areas and volumes change. The cofactor formula for the inverse.
-\block{Self-study.} $\S$1.6.6: block matrices and the Schur complement; the LU decomposition; the Woodbury identity, the Sherman--Morrison formula and the determinant lemma.
+\block{Self-study.} $\S$1.6.6: block matrices and the Schur complement; the LU decomposition; the Woodbury identity, the Sherman--Morrison formula and the determinant lemma (covered in class in Lecture~7).
 \block{Practice.} Practice 1, section 6 (trace, determinants, block matrices).
 \block{Homework.} Lecture 1, Exercises 12, 13, 14, 15, 17 and 18; Programming Exercise P16.
-\block{Used in.} Gaussian densities and their conditionals (Lecture 9); Jacobian determinants of normalizing flows (DL); cheap updates of inverses in online and Bayesian learning.
+\block{Used in.} Gaussian densities and their conditionals (second semester); Jacobian determinants of normalizing flows (DL); cheap updates of inverses in online and Bayesian learning.
 
 \lecture{4}{Linear Algebra I --- Rank, Duality and Quotient Spaces}{Lecture 1, $\S$1.7--1.9}
 \block{In class.} Null space, column space and rank; the rank--nullity theorem. Dual spaces, dual bases and the dual map (the transpose); the double dual. Cosets and quotient spaces.
-\block{Self-study.} Annihilators and the solvability of linear systems (Fredholm) in $\S$1.8.4; the isomorphism theorems and the dimension formula in $\S$1.9.3.
+\block{Self-study.} The isomorphism theorems and the dimension formula in $\S$1.9.3. (Annihilators and Fredholm, $\S$1.8.4, the double dual, $\S$1.8.5, and quotients and duality, $\S$1.9.4, are covered in class in Lecture~7.)
 \block{Practice.} Practice 1, sections 7--9.
 \block{Homework.} Lecture 1, Exercises 28, 29, 30, 31, 32 and 34; Programming Exercise P12.
-\block{Used in.} Gradients are linear functionals (Lectures 7--8); identifiability and rank deficiency in regression (ML); tensors (Lecture 5).
+\block{Used in.} Gradients are linear functionals (Lectures 9--10); identifiability and rank deficiency in regression (ML); tensors (Lecture 5).
 
 \lecture{5}{Linear Algebra I --- Eigenvalues and Tensors}{Lecture 1, $\S$1.10--1.11}
 \block{In class.} Eigenvalues, eigenvectors and eigenspaces; the characteristic polynomial, and trace and determinant as the sum and the product of the eigenvalues. Diagonalization, algebraic and geometric multiplicities, the Cayley--Hamilton theorem and the minimal polynomial. Powers of matrices. Circulant matrices: the discrete Fourier transform diagonalizes convolutions. Tensors: the tensor product and its universal property, arrays of coordinates, multilinear forms, linear maps as tensors, the trace as a contraction, Einstein notation and \texttt{np.einsum}, tensor rank, and how tensors change under a change of basis.
@@ -141,61 +144,59 @@ For each lecture: what we cover in class, what to read on your own, the practice
 \block{Homework.} Lecture 1, Exercises 19, 24, 25, 41, 42 and 44; Programming Exercise P15.
 \block{Used in.} Convolutional networks (DL); attention scores and batched computations in PyTorch, written as \texttt{einsum} (DL); exploding and vanishing gradients in recurrent networks, Markov chains and ARIMA models, which are all governed by powers of a matrix (DL, RL, ML).
 
-\lecture{6}{Linear Algebra II --- Geometry, the Spectral Theorem, SVD and PCA}{Lecture 2, $\S$2.1--2.8, 2.10, 2.11}
-\block{In class.} Norms and inner products (quickly); symmetric positive definite matrices and the Cholesky decomposition; orthonormal bases, Gram--Schmidt and QR; orthogonal complements and the four fundamental subspaces. Orthogonal projections, least squares and linear regression, distances to hyperplanes. The spectral theorem, the Rayleigh quotient and Courant--Fischer. The singular value decomposition and its geometry, matrix norms, the Eckart--Young theorem, the pseudo-inverse, the condition number, and principal component analysis.
-\block{Self-study.} $\S$2.9 Rotations; $\S$2.10.1 the graph Laplacian and spectral clustering.
-\block{Practice.} Practice 2, all sections except 9 (Rotations).
+\lecture{6}{Linear Algebra II --- Geometry, the Spectral Theorem and the SVD}{Lecture 2, $\S$2.1--2.5, 2.7, 2.10, 2.11.1--2.11.2}
+\block{In class.} Norms and inner products (quickly); symmetric positive definite matrices and the Cholesky decomposition; orthonormal bases, Gram--Schmidt and QR; inner products of functions. The spectral theorem, the Rayleigh quotient and Courant--Fischer. The singular value decomposition and its geometry. (The rest of Lecture~2 of the notes follows in Lecture~8.)
+\block{Practice.} Practice 2, sections 1--5, 7 and 10.
 \block{Homework.} Lecture 2, Exercises 7, 9, 14, 17, 22 and 25; Programming Exercises P10 and P11.
 \block{Used in.} Linear regression (ML); PCA, t-SNE and UMAP (ML); spectral clustering (ML); low-rank fine-tuning such as LoRA (DL); conditioning and optimizers (DL).
 
 
 \subsection*{Midterm exam}
-$90$ minutes, after Lecture~6, on Lectures~1--2 (Lecture 1 and Lecture 2). Five open-ended problems of 20 points each (computations and short proofs), and a bonus problem for up to 10 extra points; the exam score is capped at 100. The midterm cheatsheet, with the definitions and theorems, is handed out with the exam; it is a shorter selection from the approximate midterm cheatsheet; no other notes and no calculators.
+$2$ hours, after Lecture~6, on Lectures~1--6. Part~A: short conceptual questions ($20$ points); Part~B: five problems, computations and short proofs ($80$ points); and a bonus problem for up to $10$ extra points. The exam score is capped at $100$. The midterm cheatsheet, with the definitions and theorems, is handed out with the exam; it is a shorter selection from the approximate midterm cheatsheet; no other notes and no calculators.
 
-\lecture{7}{Calculus I --- Derivatives, the Chain Rule and Backpropagation}{Lecture 3, $\S$3.1--3.8 and $\S$3.15.2}
-\block{In class.} Functions of several variables, limits and continuity; derivatives of one variable and Taylor polynomials (review). Partial derivatives, gradients, differentiability, directional derivatives and steepest ascent. Jacobians and the multivariable chain rule. Gradients with respect to matrices and Jacobi's formula for the determinant. Automatic differentiation: forward and reverse mode, computation graphs, backpropagation in a neural network, and vanishing gradients. Hessians and Taylor's theorem in several variables. Ordinary differential equations: gradient flow, and gradient descent as Euler's method.
-\block{Self-study.} $\S$3.13--3.14 vector fields and multiple integrals; $\S$3.15.1 linear systems of ODEs; $\S$3.16 flows and densities.
-\block{Practice.} Practice 3, sections 1--8, and the gradient flow problems of section 15.
-\block{Homework.} Lecture 3, Exercises 4, 8, 10, 11, 13 and 37; Programming Exercises P4 and P6.
-\block{Used in.} The derivation of backpropagation, autograd in PyTorch, and the analysis of vanishing and exploding gradients (DL).
+\lecture{7}{Midterm Review; Linear Algebra I --- Block Matrices, Duality and Convolutions}{Lecture 1, $\S$1.6.6, 1.8.4--1.8.5, 1.9.4, 1.10.6}
+\block{In class.} The midterm and the sample midterm, problem by problem: how to start, what to write, how to check. Then the parts of Lecture~1 that were self-study or covered briefly: block matrices and the Schur complement; the LU decomposition as Gaussian elimination; the Woodbury identity, the Sherman--Morrison formula and the determinant lemma. Annihilators and the Fredholm alternative (certificates of unsolvability); the double dual. Quotients and duality, and logits as cosets. Convolutions and circulant matrices.
+\block{Practice.} Practice 1, the problems of sections 6, 8, 9 and 10 on these topics.
+\block{Homework.} Lecture 1, Exercises 16, 27 and 33; Programming Exercises P13 and P17.
+\block{Used in.} Recursive least squares, Kalman filters and kernel methods (Woodbury); the Gaussian conditionals of the second semester (Schur complement); duality in optimization (Lecture 10); the softmax function (DL); convolutional networks (DL).
 
-\lecture{8}{Calculus II and Optimization}{Lecture 3, $\S$3.9--3.12}
-\block{In class.} Critical points and the second-order test. Gradient descent, derived for the mean squared error; $L$-smooth functions, the descent lemma and line search; the behavior on quadratic functions and the role of the condition number; momentum and Newton's method. Convexity, strong convexity and the convergence rates of gradient descent; subgradients, the proximal gradient method and the lasso. Constrained optimization: Lagrange multipliers, the KKT conditions, duality and convex conjugates.
+\lecture{8}{Linear Algebra II --- Projections, Rotations, Graphs and the SVD at Work}{Lecture 2, $\S$2.6, 2.8, 2.9, 2.10.1, 2.11.3--2.11.6}
+\block{In class.} Orthogonal complements and the four fundamental subspaces; hyperplanes and linear classifiers. Orthogonal projections, the normal equations, least squares and linear regression, distances to hyperplanes. Rotations: the group $\mathrm{SO}(n)$, rotations of the plane and of space (axis and angle, Euler angles), Givens rotations. The graph Laplacian, connected components, the ratio cut and spectral clustering. Matrix norms and the Eckart--Young theorem, the pseudo-inverse and minimum-norm solutions, the condition number, and principal component analysis.
+\block{Practice.} Practice 2, sections 6, 8, 9, 10 and 11.
+\block{Homework.} Lecture 2, Exercises 8, 11, 15, 21 and 24; Programming Exercise P12.
+\block{Used in.} Linear regression (ML); PCA, t-SNE, UMAP and spectral clustering (ML); low-rank fine-tuning such as LoRA, rotary position embeddings and graph neural networks (DL); conditioning and optimizers (DL).
+
+\lecture{9}{Topology, Continuity and Differentiability --- Calculus I}{Lecture 3, $\S$3.1--3.8 and $\S$3.16.2}
+\block{In class.} Metric spaces, open and closed sets, convergence; continuity through open sets; topological spaces and homeomorphisms; compactness, the Heine--Borel theorem and the extreme value theorem; all norms on $\mathbb{R}^n$ are equivalent. Functions of several variables, limits and continuity; derivatives of one variable, the mean value theorem and Taylor polynomials. Partial derivatives, gradients and differentiability, with continuous partial derivatives as a sufficient condition; directional derivatives and steepest ascent. Jacobians and the multivariable chain rule. Gradients with respect to matrices and Jacobi's formula for the determinant. Automatic differentiation: forward and reverse mode, computation graphs, backpropagation in a neural network, and vanishing gradients. Hessians and Taylor's theorem in several variables. Ordinary differential equations: gradient flow, and gradient descent as Euler's method.
+\block{Self-study.} $\S$3.16.1 linear systems of ODEs.
+\block{Practice.} Practice 3, sections 1--8, and the gradient flow problems of section 16.
+\block{Homework.} Lecture 3, Exercises 4, 8, 10, 11, 13, 37, 40 and 42; Programming Exercises P4 and P6.
+\block{Used in.} The derivation of backpropagation, autograd in PyTorch, and the analysis of vanishing and exploding gradients (DL); measure-theoretic probability, covering numbers and generalization bounds, which rest on metric spaces and compactness (second semester).
+
+\lecture{10}{Calculus II and Optimization}{Lecture 3, $\S$3.9--3.12}
+\block{In class.} Critical points and the second-order test; coercive functions and the existence of minimizers. Gradient descent, derived for the mean squared error; $L$-smooth functions, the descent lemma and line search; the behavior on quadratic functions and the role of the condition number; momentum and Newton's method. Convexity, strong convexity and the convergence rates of gradient descent; subgradients, the proximal gradient method and the lasso. Constrained optimization: the Banach fixed-point theorem, the inverse and implicit function theorems, submanifolds and their tangent spaces; Lagrange multipliers and the KKT conditions, with proofs; duality and convex conjugates.
 \block{Practice.} Practice 3, sections 9--12.
-\block{Homework.} Lecture 3, Exercises 15, 17, 20, 23, 25 and 27; Programming Exercises P7 and P15.
-\block{Used in.} Gradient descent and SGD for linear and logistic regression (ML); L1 and L2 regularization as equivalent constrained problems (ML); momentum, RMSProp and Adam (DL); trust regions in TRPO (RL).
+\block{Homework.} Lecture 3, Exercises 15, 17, 20, 23, 25, 27 and 44; Programming Exercises P7 and P15.
+\block{Used in.} Gradient descent and SGD for linear and logistic regression (ML); L1 and L2 regularization as equivalent constrained problems (ML); momentum, RMSProp and Adam (DL); trust regions in TRPO (RL); implicit differentiation and deep equilibrium models (DL); Kantorovich duality in optimal transport (second semester).
 
-\lecture{9}{Probability I--II --- Random Variables, Joint Distributions and Gaussians}{Lecture 4, $\S$4.1--4.6}
-\block{In class.} Probability spaces, conditional probability, Bayes' theorem and independence. Random variables and their distributions (Bernoulli, binomial, geometric, Poisson, uniform, exponential, Gaussian), quantile functions and inverse transform sampling. Expectation and variance, tail sums, the inequalities of Markov, Chebyshev and Jensen. Joint, marginal and conditional distributions; covariance and correlation; the variance of a neural network layer and the Xavier and He initializations; conditional expectation and the law of total variance; conditional independence and graphical models; moment generating functions and Chernoff bounds. Random vectors and covariance matrices. The multivariate Gaussian, its marginals and conditionals, and the reparameterization trick.
-\block{Practice.} Practice 4, sections 1--6.
-\block{Homework.} Lecture 4, Exercises 3, 5, 8, 10, 14 and 16; Programming Exercise P2.
-\block{Used in.} Weight initialization and batch normalization (DL); naive Bayes and probabilistic classifiers (ML); variational autoencoders (DL); Gaussian processes (Lecture 11).
-
-\lecture{10}{Probability III --- Limit Theorems, Markov Chains and Information}{Lecture 4, $\S$4.7, 4.8, 4.13, and Lecture 3, $\S$3.14.3}
-\block{In class.} The law of large numbers, the central limit theorem and Hoeffding's inequality; convergence in distribution and the delta method. Monte Carlo methods and importance sampling; the score-function (REINFORCE) estimator of gradients of expectations. Markov chains, stationary distributions and convergence; the Metropolis algorithm. Markov reward and decision processes: the Bellman equations, policy evaluation and value iteration. Entropy, cross-entropy, the KL divergence and mutual information.
-\block{Self-study.} The proofs of the limit theorems and of Hoeffding's inequality, and Slutsky's theorem ($\S$4.7.1); rejection sampling ($\S$4.7.2); the convergence of stochastic gradient descent ($\S$4.7.3); Gibbs sampling ($\S$4.8.1); $\S$4.8.3 stationary time series and autoregressive models, which the ML course develops further; $\S$4.15 stochastic differential equations, Langevin dynamics and diffusion models.
-\block{Practice.} Practice 4, sections 7, 8 and 13 (the problems on time series are optional).
-\block{Homework.} Lecture 4, Exercises 18, 19, 20, 22, 25 and 48; Programming Exercises P12 and P22.
-\block{Used in.} MDPs, Bellman equations, Q-learning (RL); UCB and MCTS via Hoeffding (RL); policy gradients via the score function (RL); off-policy learning and PPO via importance sampling (RL); MCMC in PyMC (ML); the cross-entropy loss, the KL terms of VAEs and RLHF, and contrastive learning (DL, RL).
-
-\lecture{11}{Statistical Inference --- Estimation, Testing and Bayesian Inference}{Lecture 4, $\S$4.9, 4.10, 4.12, 4.14}
-\block{In class.} Estimators, bias, variance and the mean squared error; the method of moments; maximum likelihood (Bernoulli, Gaussian, linear and logistic regression as maximum likelihood); consistency, Fisher information and the Cram\'er--Rao bound (without proof); confidence intervals. Hypothesis tests, p-values and power; $t$-tests, and standard errors and $t$-tests for regression coefficients (the results and an example). Bayesian inference: priors, posteriors and conjugate priors, MAP estimation as regularization, and Bayesian linear regression. The evidence lower bound and the EM algorithm for Gaussian mixtures.
-\block{Self-study.} $\S$4.9.4 sufficiency and Rao--Blackwell; $\S$4.9.6 exponential families and generalized linear models; $\S$4.9.8 nonparametric estimation; $\S$4.9.9 survival analysis and censored data; the Neyman--Pearson lemma and $\chi^2$-tests in $\S$4.10; the proofs in $\S$4.10.1, the Gauss--Markov theorem and heteroscedasticity; $\S$4.10.2 multiple testing; $\S$4.10.3 the bootstrap and permutation tests; $\S$4.11 cross-validation, classification metrics, generalization bounds and A/B testing; $\S$4.12.4 Gaussian processes; $\S$4.14.3--4.14.5 $k$-means, probabilistic PCA and variational autoencoders. The ML course returns to GLMs, survival analysis, heteroscedasticity, cross-validation and classification metrics.
-\block{Practice.} Practice 4, sections 9, 10, 12 and 14 (the problems on survival analysis and heteroscedasticity are optional).
-\block{Homework.} Lecture 4, Exercises 28, 29, 36, 38, 45 and 49; Programming Exercises P5 and P8.
-\block{Used in.} Logistic regression, confidence intervals and $t$-tests (ML); Bayesian regularization and PyMC (ML); Thompson sampling (RL); clustering with Gaussian mixtures (ML); the ELBO of VAEs (DL).
+\lecture{11}{Vector Calculus and Stokes' Theorem}{Lecture 3, $\S$3.13--3.15}
+\block{In class.} Vector fields, divergence, curl and the Laplacian; gradient fields and potentials. Multiple integrals: Fubini's theorem, the change of variables formula with the Jacobian determinant, and differentiation under the integral sign. Line integrals, Green's theorem, the divergence theorem, and integration by parts in several variables. Differential forms: alternating forms and the wedge product, the exterior derivative (which contains the gradient, the curl and the divergence), pullbacks and integrals of forms; manifolds with boundary and orientations; Stokes' theorem, proved for cubes and stated for manifolds, which contains all the integral theorems above.
+\block{Self-study.} $\S$3.17 flows, volumes and densities. Appendix A continues the topology of Lecture~3: connectedness, Lie groups, optimization on manifolds, Morse theory, and closed and exact forms.
+\block{Practice.} Practice 3, sections 13--15.
+\block{Homework.} Lecture 3, Exercises 30, 33, 35, 51, 53 and 54; Programming Exercise P12.
+\block{Used in.} Normalizing flows and the change of variables (DL); score matching and diffusion models, which rest on integration by parts, measure-theoretic probability, and topological data analysis (second semester).
 
 \subsection*{Final exam}
-$90$ minutes, after Lecture~11, on Lectures~7--11, using the linear algebra of Lectures~1--6 where needed. Five open-ended problems of 20 points each (computations and short proofs), and a bonus problem for up to 10 extra points; the exam score is capped at 100. The final cheatsheet is handed out with the exam; it is a shorter selection from the approximate final cheatsheet; no other notes and no calculators (the problems give the numerical values you need).
+$3$ hours, after Lecture~11, on Lectures~7--11. Part~A: short conceptual questions ($20$ points); Part~B: five problems, computations and short proofs ($80$ points); and a bonus problem for up to $10$ extra points. The exam score is capped at $100$. The final cheatsheet is handed out with the exam; it is a shorter selection from the approximate final cheatsheet; no other notes and no calculators (the problems give the numerical values you need).
 
 \section*{How to work in this course}
 
 \begin{itemize}
     \item \textbf{Before a lecture,} skim the sections of the notes listed for it.
     \item \textbf{After a lecture,} reread the sections, do the mandatory practice problems of the matching sections, and check your answers with the answer file only after you have tried. Then do as many of the other problems as you can; problems marked with a star are harder or more surprising.
-    \item \textbf{Homework} consists of the exercises and the programming exercises marked \emph{Homework} at the end of the lecture notes, six exercises and one or two programming exercises per lecture (listed above), and makes up $60\%$ of the grade. The other exercises are optional practice. Start on the homework right after each lecture rather than before a deadline. In the programming exercises, implement the methods yourself with NumPy, and use library functions only to check your results.
-    \item \textbf{Self-study sections} are part of the course material and complete the picture. The follow-up courses come back to several of them (time series, survival analysis, GLMs, heteroscedasticity, cross-validation, classification metrics, A/B testing, the bootstrap).
-    \item \textbf{The appendices} are for students who want the rigorous foundations: Appendix~A proves the results of Lecture~3 that need topology (the inverse and implicit function theorems, the existence of solutions of ODEs) and introduces manifolds, differential forms, Hilbert spaces and kernel methods; Appendix~B builds probability on measure theory.
+    \item \textbf{Homework} consists of the exercises and the programming exercises marked \emph{Homework} at the end of the lecture notes, three to eight exercises and one or two programming exercises per lecture (listed above), and makes up $60\%$ of the grade. The other exercises are optional practice. Start on the homework right after each lecture rather than before a deadline. In the programming exercises, implement the methods yourself with NumPy, and use library functions only to check your results.
+    \item \textbf{Self-study sections} are part of the course material and complete the picture.
+    \item \textbf{Appendix~A} continues the topology of Lecture~3 (connectedness, Lie groups, optimization on manifolds, Morse theory, de Rham cohomology), proves the existence of solutions of ODEs, and introduces Hilbert spaces and kernel methods. \textbf{Lecture~4} is the material of the second semester: it builds probability on measure theory from the first definition on, develops concentration of measure and statistics, and continues with the research topics of the second semester.
 \end{itemize}
 
 \end{document}

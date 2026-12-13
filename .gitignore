@@ -76,6 +76,12 @@ Lecture3/practice3_answers.log
 Lecture3/practice3_answers.out
 Lecture3/practice3_answers.fdb_latexmk
 Lecture3/practice3_answers.synctex.gz
+Lecture3/homework3.aux
+Lecture3/homework3.fls
+Lecture3/homework3.log
+Lecture3/homework3.out
+Lecture3/homework3.fdb_latexmk
+Lecture3/homework3.synctex.gz
 Lecture3/appendix_topology.aux
 Lecture3/appendix_topology.log
 Lecture3/appendix_topology.out
@@ -90,13 +96,6 @@ Lecture4/lecture4.toc
 Lecture4/lecture4.fdb_latexmk
 Lecture4/lecture4.fls
 Lecture4/lecture4.synctex.gz
-Lecture4/appendix_measure.aux
-Lecture4/appendix_measure.log
-Lecture4/appendix_measure.out
-Lecture4/appendix_measure.toc
-Lecture4/appendix_measure.fdb_latexmk
-Lecture4/appendix_measure.fls
-Lecture4/appendix_measure.synctex.gz
 Lecture4/practice4.aux
 Lecture4/practice4.fls
 Lecture4/practice4.log
@@ -173,3 +172,21 @@ Slides/*.synctex.gz
 Slides/*.nav
 Slides/*.snm
 Slides/*.toc
+
+# Midterm review deck: it contains the REAL midterm (never commit or share it)
+Slides/midterm_review.*
+
+# Homework submissions and graded feedback: they contain student names (never commit or share them)
+Homework/
+
+# Instructor-only notes on the second semester: they quote exam statistics (never commit or share them)
+Syllabus/MfML_II_suggested_syllabus.*
+
+# Companion notes on the missed topics and tensors: build artifacts
+Supplements/missed_topics_and_tensors.aux
+Supplements/missed_topics_and_tensors.fls
+Supplements/missed_topics_and_tensors.log
+Supplements/missed_topics_and_tensors.out
+Supplements/missed_topics_and_tensors.fdb_latexmk
+Supplements/missed_topics_and_tensors.synctex.gz
+Supplements/missed_topics_and_tensors.toc

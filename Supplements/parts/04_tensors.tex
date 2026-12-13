@@ -1,0 +1,263 @@
+% Part I, section 6: tensors (L1 1.11).
+
+\section{Tensors (L1 \S1.11)}\label{sec:tensors}
+
+\keyidea{Matrices describe linear maps; tensors describe \emph{multilinear} maps, which are linear in each of several inputs separately. There are three ways to look at a tensor, and it helps to switch between them: (1) an array of numbers with several indices, like the weights $W_{kij}$ of a layer; (2) an element of a tensor product space $V \otimes W$, built from ``pure tensors'' $v \otimes w$; (3) a multilinear map. The array depends on a choice of bases; the abstract views explain how the array changes when the bases change.}
+
+\subsection{Tensors as arrays: the shapes of data}
+
+In machine learning, ``tensor'' usually just means a multi-dimensional array, and the number of indices is its \emph{order}:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
+    \hline
+    order & example & shape \\
+    \hline
+    $0$ & a loss value & a number \\
+    $1$ & a data point with $d$ features, a bias vector & $d$ \\
+    $2$ & a weight matrix, a grayscale image & $m \times n$, $H \times W$ \\
+    $3$ & a color image, a batch of sequences of embeddings & $H \times W \times 3$, $N \times L \times d$ \\
+    $4$ & a batch of color images, a convolution kernel & $N \times 3 \times H \times W$ \\
+    \hline
+\end{tabular}
+\end{center}
+Mathematics adds one thing to this picture: a tensor is attached to vector spaces, and its array of coordinates depends on bases, in a definite way (Section~\ref{subsec:tensor-basis}).
+
+\subsection{The outer product and pure tensors}
+
+For $\mathbf{u} \in \mathbb{R}^m$ and $\mathbf{v} \in \mathbb{R}^n$, the \emph{outer product} (or tensor product) is the $m \times n$ array
+\[\mathbf{u} \otimes \mathbf{v} = \mathbf{u}\mathbf{v}^\top, \qquad (\mathbf{u} \otimes \mathbf{v})_{ij} = u_iv_j.\]
+Each entry is a product of one entry of $\mathbf{u}$ and one entry of $\mathbf{v}$ (Figure~\ref{fig:outer}). A tensor of this form is called \emph{pure} (or of rank one).
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=0.75cm, y=0.75cm]
+        % v on top
+        \foreach \v [count=\j from 0] in {3,1,2} {
+            \fill[orange!20] (1.4+\j,1.6) rectangle ++(1,0.8);
+            \draw (1.4+\j,1.6) rectangle ++(1,0.8);
+            \node at (1.9+\j,2) {$\v$};
+        }
+        \node[left] at (1.3,2) {$\mathbf{v}^\top$};
+        % u on the left
+        \foreach \u [count=\i from 0] in {1,2} {
+            \fill[blue!15] (0,1-\i) rectangle ++(0.8,-1);
+            \draw (0,1-\i) rectangle ++(0.8,-1);
+            \node at (0.4,0.5-\i) {$\u$};
+        }
+        \node[above] at (0.4,1.05) {$\mathbf{u}$};
+        % product
+        \foreach \u [count=\i from 0] in {1,2} {
+            \foreach \v [count=\j from 0] in {3,1,2} {
+                \pgfmathtruncatemacro{\p}{\u*\v}
+                \pgfmathsetmacro{\shade}{8*\p}
+                \fill[violet!\shade] (1.4+\j,1-\i) rectangle ++(1,-1);
+                \draw (1.4+\j,1-\i) rectangle ++(1,-1);
+                \node at (1.9+\j,0.5-\i) {$\p$};
+            }
+        }
+        \node[right] at (4.6,0) {$= \mathbf{u} \otimes \mathbf{v} = \mathbf{u}\mathbf{v}^\top$};
+    \end{tikzpicture}
+    \caption{The outer product of $\mathbf{u} = (1, 2)^\top$ and $\mathbf{v} = (3, 1, 2)^\top$: entry $(i, j)$ is $u_iv_j$. Every row is a multiple of $\mathbf{v}^\top$ and every column a multiple of $\mathbf{u}$, so a pure tensor has matrix rank $1$.}
+    \label{fig:outer}
+\end{figure}
+
+The outer product is \emph{bilinear}: it is linear in each factor when the other is fixed,
+\[(\mathbf{u}_1 + \mathbf{u}_2) \otimes \mathbf{v} = \mathbf{u}_1 \otimes \mathbf{v} + \mathbf{u}_2 \otimes \mathbf{v}, \qquad (c\mathbf{u}) \otimes \mathbf{v} = c(\mathbf{u} \otimes \mathbf{v}) = \mathbf{u} \otimes (c\mathbf{v}),\]
+and the same in the second factor. But it is \emph{not} linear in the pair: $(2\mathbf{u}) \otimes (2\mathbf{v}) = 4(\mathbf{u} \otimes \mathbf{v})$, not $2(\mathbf{u} \otimes \mathbf{v})$.
+
+\begin{example}\label{ex:pure}
+    Pure or not?
+    \begin{enumerate}
+        \item $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix} \otimes \begin{pmatrix} 1 \\ 2 \end{pmatrix}$ is pure.
+        \item The identity $I_2 = \mathbf{e}_1 \otimes \mathbf{e}_1 + \mathbf{e}_2 \otimes \mathbf{e}_2$ is \emph{not} pure: a pure $2 \times 2$ tensor $\mathbf{u}\mathbf{v}^\top$ has determinant $u_1v_1u_2v_2 - u_1v_2u_2v_1 = 0$, but $\det I_2 = 1$. So $I_2$ needs two pure tensors; its tensor rank is $2$.
+        \item The order matters: $\mathbf{v} \otimes \mathbf{u} = \mathbf{v}\mathbf{u}^\top = (\mathbf{u} \otimes \mathbf{v})^\top$, which is $3 \times 2$ in Figure~\ref{fig:outer}.
+    \end{enumerate}
+\end{example}
+
+\subsection{The tensor product space and the universal property}
+
+The space $V \otimes W$ consists of all finite sums of pure tensors, $\sum_r v_r \otimes w_r$, computed with the bilinearity rules above. (The notes construct it as formal linear combinations of pairs $(v, w)$, modulo exactly these rules.) If $b_1, \ldots, b_m$ is a basis of $V$ and $c_1, \ldots, c_n$ is a basis of $W$, then the $mn$ tensors $b_i \otimes c_j$ form a basis of $V \otimes W$, so
+\[\dim(V \otimes W) = \dim V \cdot \dim W, \qquad t = \sum_{i, j} T_{ij}\,b_i \otimes c_j.\]
+The array $(T_{ij})$ is the coordinate array of $t$. For $V = \mathbb{R}^m$ and $W = \mathbb{R}^n$ with the standard bases, $\mathbf{e}_i \otimes \mathbf{e}_j$ is the matrix with a single $1$ in position $(i, j)$, so $\mathbb{R}^m \otimes \mathbb{R}^n$ is just $\mathbb{R}^{m \times n}$.
+
+Why build a new space? Because of the \emph{universal property}: bilinear maps on $V \times W$ are the same as linear maps on $V \otimes W$. Every bilinear $\beta: V \times W \to \mathbb{R}$ is $\beta(v, w) = \tilde\beta(v \otimes w)$ for exactly one linear $\tilde\beta$.
+
+\begin{example}[A bilinear model is linear in outer-product features]\label{ex:bilinear-model}
+    A recommender system predicts the rating of a user with features $\mathbf{x} \in \mathbb{R}^m$ for an item with features $\mathbf{z} \in \mathbb{R}^n$ by the bilinear form
+    \[\beta(\mathbf{x}, \mathbf{z}) = \mathbf{x}^\top M\mathbf{z} = \sum_{i, j} M_{ij}x_iz_j = \ip{M}{\mathbf{x} \otimes \mathbf{z}}_F.\]
+    It is bilinear in $(\mathbf{x}, \mathbf{z})$, but \emph{linear} in the outer product $\mathbf{x} \otimes \mathbf{z}$, with the weights $M_{ij}$. So fitting $M$ is ordinary linear regression with the $mn$ ``interaction features'' $x_iz_j$. This is the universal property at work.
+\end{example}
+
+\subsection{Tensors of higher order}
+
+In the same way, $\mathbf{u} \otimes \mathbf{v} \otimes \mathbf{w}$ is the three-index array with the entries $u_iv_jw_k$, and $\mathbb{R}^m \otimes \mathbb{R}^n \otimes \mathbb{R}^p$ is the space of $m \times n \times p$ arrays.
+
+\begin{example}\label{ex:order3}
+    For $\mathbf{u} = (1, 1)^\top$, $\mathbf{v} = (1, 2)^\top$ and $\mathbf{w} = (1, -1)^\top$, the tensor $T = \mathbf{u} \otimes \mathbf{v} \otimes \mathbf{w}$ has the two slices
+    \[T_{::1} = w_1\,\mathbf{u}\mathbf{v}^\top = \begin{pmatrix} 1 & 2 \\ 1 & 2 \end{pmatrix}, \qquad T_{::2} = w_2\,\mathbf{u}\mathbf{v}^\top = \begin{pmatrix} -1 & -2 \\ -1 & -2 \end{pmatrix}.\]
+    In a pure tensor, all slices are multiples of one pure matrix (Figure~\ref{fig:cube}).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1cm, y=1cm]
+        % back slice (k = 2), shifted up and right
+        \begin{scope}[shift={(0.9,0.7)}]
+            \foreach \i/\j/\val in {0/0/-1, 0/1/-2, 1/0/-1, 1/1/-2} {
+                \fill[red!18] (\j,-\i) rectangle ++(1,-1);
+                \draw (\j,-\i) rectangle ++(1,-1);
+                \node at (\j+0.5,-\i-0.5) {$\val$};
+            }
+            \node[right] at (2.05,-0.2) {$k = 2$};
+        \end{scope}
+        % front slice (k = 1)
+        \foreach \i/\j/\val in {0/0/1, 0/1/2, 1/0/1, 1/1/2} {
+            \fill[blue!15] (\j,-\i) rectangle ++(1,-1);
+            \draw (\j,-\i) rectangle ++(1,-1);
+            \node at (\j+0.5,-\i-0.5) {$\val$};
+        }
+        \node[below] at (1,-2.05) {$k = 1$};
+        \draw[dashed, gray] (0,0) -- (0.9,0.7); \draw[dashed, gray] (2,0) -- (2.9,0.7); \draw[dashed, gray] (2,-2) -- (2.9,-1.3);
+        \draw[->] (-0.5,-0.2) -- (-0.5,-1.8) node[midway, left] {$i$};
+        \draw[->] (0.1,0.35) -- (1.9,0.35) node[midway, above] {$j$};
+        \draw[->] (2.35,-2.1) -- (3.1,-1.5) node[midway, below right] {$k$};
+    \end{tikzpicture}
+    \caption{The $2 \times 2 \times 2$ tensor $\mathbf{u} \otimes \mathbf{v} \otimes \mathbf{w}$ of Example~\ref{ex:order3}, drawn as two slices. The back slice is $-1$ times the front slice, because $w_2 = -w_1$.}
+    \label{fig:cube}
+\end{figure}
+
+\subsection{Linear maps and multilinear forms are tensors}
+
+Many familiar objects are tensors in disguise. A linear map $A: V \to W$ is an element of $W \otimes V^*$: the pure tensor $w \otimes \varphi$ is the rank-one map $x \mapsto \varphi(x)\,w$, whose matrix is the outer product of a column and a row. A bilinear form is an element of $V^* \otimes V^*$. In general, an element of $V^{\otimes p} \otimes (V^*)^{\otimes q}$ is a tensor of \emph{type $(p, q)$}: $p$ ``vector'' indices and $q$ ``covector'' indices.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
+    \hline
+    type & object & examples in machine learning \\
+    \hline
+    $(1, 0)$ & vector & a data point, a parameter vector \\
+    $(0, 1)$ & covector (linear functional) & a gradient $Df(\mathbf{x})$, a linear score $\mathbf{w}^\top\mathbf{x}$ \\
+    $(1, 1)$ & linear map & the weight matrix of a layer \\
+    $(0, 2)$ & bilinear form & an inner product, a Hessian \\
+    $(2, 0)$ & & a covariance matrix $\mathbb{E}[\mathbf{x}\mathbf{x}^\top]$ \\
+    $(1, 2)$ & bilinear map $V \times V \to V$ & a bilinear layer $z_k = W_{kij}x_iy_j$ \\
+    \hline
+\end{tabular}
+\end{center}
+A linear map and a bilinear form are both stored as square arrays, but they are different tensors: they change differently under a change of basis (Section~\ref{subsec:tensor-basis}).
+
+\subsection{Contractions and Einstein notation}
+
+A \emph{contraction} pairs a vector index with a covector index and sums over it. The basic one is $V \otimes V^* \to \mathbb{R}$, $v \otimes \varphi \mapsto \varphi(v)$; for a linear map (type $(1, 1)$), it is the trace. In coordinates, every contraction is a sum over a repeated index, and \emph{Einstein notation} drops the summation sign: an index that appears twice is summed, an index that appears once is free and labels the entries of the result.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lll}
+    \hline
+    operation & Einstein notation & free indices \\
+    \hline
+    $A\mathbf{x}$ & $A_{ij}x_j$ & $i$ \\
+    $\mathbf{x}^\top\mathbf{y}$ & $x_iy_i$ & none (a number) \\
+    $AB$ & $A_{ij}B_{jk}$ & $i, k$ \\
+    $\tr(A)$ & $A_{ii}$ & none \\
+    $\mathbf{x}^\top A\mathbf{y}$ & $x_iA_{ij}y_j$ & none \\
+    bilinear layer & $z_k = W_{kij}x_iy_j$ & $k$ \\
+    \hline
+\end{tabular}
+\end{center}
+Figure~\ref{fig:networks} draws these as \emph{tensor network diagrams}: a tensor is a node with one leg per index, and connecting two legs means summing over that index. The free legs of a diagram are the indices of the result.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[node distance=0.9cm, every node/.style={font=\small},
+        t/.style={circle, draw, fill=blue!15, minimum size=6.5mm, inner sep=0pt},
+        leg/.style={thick}]
+        % A x
+        \node[t] (A1) at (0,0) {$A$}; \node[t] (x1) at (1.2,0) {$\mathbf{x}$};
+        \draw[leg] (A1) -- node[above] {$j$} (x1); \draw[leg] (A1) -- node[above] {$i$} ++(-0.9,0);
+        \node at (0.15,-0.8) {$A\mathbf{x}$: one free leg};
+        % AB
+        \begin{scope}[xshift=4.3cm]
+            \node[t] (A2) at (0,0) {$A$}; \node[t] (B2) at (1.2,0) {$B$};
+            \draw[leg] (A2) -- node[above] {$j$} (B2); \draw[leg] (A2) -- node[above] {$i$} ++(-0.9,0); \draw[leg] (B2) -- node[above] {$k$} ++(0.9,0);
+            \node at (0.6,-0.8) {$AB$: two free legs};
+        \end{scope}
+        % trace
+        \begin{scope}[xshift=8.6cm]
+            \node[t] (A3) at (0,0) {$A$};
+            \draw[leg] (A3.west) .. controls +(-0.9,0.9) and +(0.9,0.9) .. node[above] {$i$} (A3.east);
+            \node at (0,-0.8) {$\tr A$: a loop};
+        \end{scope}
+        % x^T A y
+        \begin{scope}[yshift=-2.1cm]
+            \node[t] (x4) at (0,0) {$\mathbf{x}$}; \node[t] (A4) at (1.2,0) {$A$}; \node[t] (y4) at (2.4,0) {$\mathbf{y}$};
+            \draw[leg] (x4) -- node[above] {$i$} (A4); \draw[leg] (A4) -- node[above] {$j$} (y4);
+            \node at (1.2,-0.8) {$\mathbf{x}^\top A\mathbf{y}$: no free legs};
+        \end{scope}
+        % bilinear layer
+        \begin{scope}[xshift=5.6cm, yshift=-2.1cm]
+            \node[t] (W5) at (0,0) {$W$}; \node[t] (x5) at (-1.1,-0.55) {$\mathbf{x}$}; \node[t] (y5) at (1.1,-0.55) {$\mathbf{y}$};
+            \draw[leg] (W5) -- node[above left] {$i$} (x5); \draw[leg] (W5) -- node[above right] {$j$} (y5); \draw[leg] (W5) -- node[right] {$k$} ++(0,0.9);
+            \node at (0,-1.25) {$W_{kij}x_iy_j$: one free leg};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Tensor network diagrams. Each node is a tensor with one leg per index; a leg joining two nodes is a summed index; the free legs are the indices of the result. A vector has one leg, a matrix two, the bilinear layer $W$ three.}
+    \label{fig:networks}
+\end{figure}
+
+Two rules keep Einstein notation honest: an index may appear at most twice in a product, and both sides of an equation must have the same free indices. The notation also shows the \emph{cost}: computing a contraction directly needs one multiplication for every combination of all the indices involved, so the order of contractions matters.
+
+\begin{example}[The order of contractions]
+    Let $A$ be $10 \times 1000$, $B$ be $1000 \times 1000$, and $\mathbf{c}$ a vector in $\mathbb{R}^{1000}$. Computing $A_{ij}B_{jk}c_k$ as $(AB)\mathbf{c}$ costs $10 \cdot 1000 \cdot 1000 + 10 \cdot 1000 = 10\,010\,000$ multiplications; as $A(B\mathbf{c})$ it costs $1000 \cdot 1000 + 10 \cdot 1000 = 1\,010\,000$, ten times fewer. Reverse-mode automatic differentiation (backpropagation) is the same idea: it multiplies the Jacobians of a network in the cheap order.
+\end{example}
+
+\subsection{Tensor rank and low-rank layers}
+
+The \emph{tensor rank} of $t$ is the smallest number of pure tensors with sum $t$. For order $2$, it is the matrix rank (by the SVD, every matrix of rank $r$ is a sum of $r$ outer products). For order $3$ and more, rank is much harder to compute, but low-rank tensors are still very useful, because they need few parameters.
+
+\begin{example}[A low-rank bilinear layer]\label{ex:low-rank-layer}
+    A bilinear layer $z_k = W_{kij}x_iy_j$ with $\mathbf{x}, \mathbf{y} \in \mathbb{R}^{100}$ and $\mathbf{z} \in \mathbb{R}^{10}$ has $10 \cdot 100 \cdot 100 = 100\,000$ weights. If $W = \sum_{r=1}^{5}\mathbf{a}_r \otimes \mathbf{b}_r \otimes \mathbf{c}_r$ has rank $5$, then $W_{kij} = \sum_r (a_r)_k(b_r)_i(c_r)_j$ and
+    \[\mathbf{z} = \sum_{r=1}^{5}(\mathbf{b}_r^\top\mathbf{x})(\mathbf{c}_r^\top\mathbf{y})\,\mathbf{a}_r,\]
+    which needs only $5(10 + 100 + 100) = 1050$ weights, and about as many multiplications. The same idea, for matrices, is low-rank fine-tuning (LoRA): a weight update $\Delta W = BA$ of rank $r$.
+\end{example}
+
+\subsection{Change of basis: vectors and covectors change in opposite ways}\label{subsec:tensor-basis}
+
+Let the new basis vectors be the columns of an invertible matrix $P$ (in old coordinates). Then:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lll}
+    \hline
+    object & type & new coordinates \\
+    \hline
+    vector & $(1, 0)$ & $\mathbf{x}' = P^{-1}\mathbf{x}$ \\
+    covector (row) & $(0, 1)$ & $\varphi' = \varphi P$ \\
+    linear map & $(1, 1)$ & $A' = P^{-1}AP$ \\
+    bilinear form & $(0, 2)$ & $B' = P^\top BP$ \\
+    \hline
+\end{tabular}
+\end{center}
+The rule behind the table: every vector index changes with $P^{-1}$, every covector index with $P$. Numbers obtained by a full contraction, like $\varphi(\mathbf{x})$, do not change at all.
+
+\begin{example}[Changing units]\label{ex:units}
+    Measure the first feature in units twice as large: the new basis is $\mathbf{e}_1' = 2\mathbf{e}_1$, $\mathbf{e}_2' = \mathbf{e}_2$, so $P = \diag(2, 1)$.
+    \begin{itemize}
+        \item The vector $\mathbf{x} = (2, 3)^\top$ gets the coordinates $\mathbf{x}' = P^{-1}\mathbf{x} = (1, 3)^\top$: the number in front of the bigger unit is smaller.
+        \item The covector $\varphi = (1, 1)$ becomes $\varphi' = \varphi P = (2, 1)$: the coefficient of the bigger unit is bigger. The value does not change: $\varphi(\mathbf{x}) = 2 + 3 = 5 = 2 \cdot 1 + 1 \cdot 3$.
+        \item The linear map $A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$ becomes $A' = P^{-1}AP = \begin{pmatrix} 2 & \frac{1}{2} \\ 0 & 3 \end{pmatrix}$. Its trace $5$, determinant $6$ and eigenvalues $2, 3$ do not change.
+        \item The bilinear form $B = I$ (the dot product) becomes $B' = P^\top BP = \begin{pmatrix} 4 & 0 \\ 0 & 1 \end{pmatrix}$. Its trace changes from $2$ to $5$, and its determinant from $1$ to $4 = (\det P)^2$.
+    \end{itemize}
+    So the trace, the determinant and the eigenvalues are properties of a linear map, but \emph{not} of a bilinear form: for a bilinear form, they depend on the basis. (Only the signs of the eigenvalues, i.e., whether the form is positive definite, are independent of the basis.)
+\end{example}
+
+\whyml{A gradient is a covector, while the parameters are a vector. Under a rescaling $\boldsymbol\theta' = P^{-1}\boldsymbol\theta$ of the parameters, the gradient changes to $\mathbf{g}' = P^\top\mathbf{g}$, so the gradient step $\boldsymbol\theta' - \eta\mathbf{g}'$ is not the old step $P^{-1}(\boldsymbol\theta - \eta\mathbf{g})$ in new coordinates, unless $P$ is orthogonal. This is why gradient descent depends on the units and the scaling of the features, and why preconditioners (Adam, natural gradient) are used. Einstein notation is the language of \texttt{einsum} in NumPy and PyTorch, attention scores $S_{bij} = Q_{bic}K_{bjc}$, and tensor networks; low-rank tensors compress layers and embeddings.}
+
+\mistakes{Treating every matrix as a pure tensor (only rank-one matrices are). Writing $\mathbf{u} \otimes \mathbf{v}$ as $\mathbf{u}^\top\mathbf{v}$ (that is the inner product, a number). Using one index three times, or ending with different free indices on the two sides of an equation. Transforming a bilinear form like a linear map, or using its trace or determinant as if they did not depend on the basis.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:ten1} Is $\begin{pmatrix} 2 & 4 \\ 3 & 6 \end{pmatrix}$ a pure tensor? If so, write it as $\mathbf{u} \otimes \mathbf{v}$.
+    \item\label{q:ten2} Write $A^\top\mathbf{x}$ and $\tr(A^\top B)$ in Einstein notation, and give their free indices.
+    \item\label{q:ten3} With $P = \diag(2, 1)$ as in Example~\ref{ex:units}, how do the identity map $I$ and the dot product (the bilinear form $I$) change?
+    \item\label{q:ten4} How many multiplications does $x_iA_{ij}y_j$ need for an $n \times n$ matrix $A$ if it is computed as $\mathbf{x}^\top(A\mathbf{y})$?
+\end{enumerate}

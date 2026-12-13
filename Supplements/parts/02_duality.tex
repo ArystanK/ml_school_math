@@ -1,0 +1,126 @@
+% Part I, sections 3-4: annihilators, Fredholm, double dual (L1 1.8.4-1.8.5); quotients and duality (L1 1.9.4).
+
+\section{Annihilators, the Fredholm Alternative and the Double Dual (L1 \S1.8.4--1.8.5)}\label{sec:fredholm}
+
+\keyidea{To show that a system $A\mathbf{x} = \mathbf{b}$ \emph{has} a solution, you show a solution. To show that it has \emph{no} solution, you show a \emph{certificate}: a combination of the equations whose left-hand sides cancel to $0$ but whose right-hand sides do not. The Fredholm alternative says that such a certificate always exists when there is no solution.}
+
+\subsection{Annihilators}
+
+Recall that a linear functional on $\mathbb{R}^m$ is a map $\mathbf{z} \mapsto \mathbf{y}\mathbf{z}$ for a row vector $\mathbf{y}$, and that $V^*$ is the space of linear functionals on $V$.
+
+\begin{definition}
+    The \emph{annihilator} of a subspace $U \subseteq V$ is $U^\circ = \{\varphi \in V^* : \varphi(u) = 0 \text{ for all } u \in U\}$, the functionals that ``do not see'' $U$. Its dimension is $\dim U^\circ = \dim V - \dim U$.
+\end{definition}
+
+For example, the annihilator of the plane $U = \{\mathbf{z} \in \mathbb{R}^3 : z_3 = 0\}$ consists of the functionals $\mathbf{z} \mapsto cz_3$: a one-dimensional space, as $3 - 2 = 1$ predicts. For $U = \col(A)$, a row vector $\mathbf{y}$ annihilates every column of $A$ if and only if $\mathbf{y}A = \mathbf{0}$: the annihilator of the column space is the left null space.
+
+\subsection{The Fredholm alternative}
+
+\begin{theorem}[Fredholm alternative]
+    For $A \in \mathbb{R}^{m \times n}$ and $\mathbf{b} \in \mathbb{R}^m$, exactly one of the following holds:
+    \begin{enumerate}
+        \item $A\mathbf{x} = \mathbf{b}$ has a solution;
+        \item there is a row vector $\mathbf{y}$ with $\mathbf{y}A = \mathbf{0}$ and $\mathbf{y}\mathbf{b} \neq 0$.
+    \end{enumerate}
+\end{theorem}
+
+Both cannot hold, because $A\mathbf{x} = \mathbf{b}$ would give $\mathbf{y}\mathbf{b} = \mathbf{y}A\mathbf{x} = 0$. The content of the theorem is that one of them always holds: the column space is exactly the set of vectors that all annihilating functionals send to $0$, i.e., $\col(A) = (\col(A)^\circ)^\circ$, which follows from counting dimensions. Geometrically (Figure~\ref{fig:fredholm}), $\mathbf{y}^\top$ is a normal vector of the column space, and $\mathbf{b}$ is in the column space exactly when it is orthogonal to all such normals.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.1, >=Stealth]
+        \fill[blue!10] (-2,-0.6) -- (2.2,-0.6) -- (3.2,0.9) -- (-1,0.9) -- cycle;
+        \draw[blue!60!black] (-2,-0.6) -- (2.2,-0.6) -- (3.2,0.9) -- (-1,0.9) -- cycle;
+        \node[blue!60!black] at (2.3,0.6) {$\col(A)$};
+        \draw[->, very thick, red!70!black] (0,0) -- (0,1.9) node[above] {$\mathbf{y}^\top$ (normal: $\mathbf{y}A = \mathbf{0}$)};
+        \draw[->, very thick] (0,0) -- (1.6,1.3) node[right] {$\mathbf{b}$: $\mathbf{y}\mathbf{b} \neq 0$, no solution};
+        \draw[->, very thick, green!45!black] (0,0) -- (-1.4,0.35) node[left] {$\mathbf{b}'$: $\mathbf{y}\mathbf{b}' = 0$};
+        \fill (0,0) circle (1.3pt);
+    \end{tikzpicture}
+    \caption{The Fredholm alternative for $A \in \mathbb{R}^{3 \times 2}$ of rank $2$. The column space is a plane, and its annihilator is spanned by one row vector $\mathbf{y}$, a normal of the plane. A right-hand side in the plane ($\mathbf{b}'$) has $\mathbf{y}\mathbf{b}' = 0$ and the system is solvable; a right-hand side off the plane ($\mathbf{b}$) has $\mathbf{y}\mathbf{b} \neq 0$, and $\mathbf{y}$ is a certificate that there is no solution.}
+    \label{fig:fredholm}
+\end{figure}
+
+\begin{example}\label{ex:fredholm}
+    Let
+    \[A = \begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 2 & 3 \end{pmatrix}.\]
+    The third row is the sum of the first two, so $\mathbf{y} = (1, 1, -1)$ satisfies $\mathbf{y}A = (1 + 1 - 2, \ 1 + 2 - 3) = (0, 0)$. Since $\rank A = 2$, the left null space has dimension $3 - 2 = 1$, and $\mathbf{y}$ spans it. So $A\mathbf{x} = \mathbf{b}$ is solvable if and only if $\mathbf{y}\mathbf{b} = b_1 + b_2 - b_3 = 0$.
+    \begin{itemize}
+        \item $\mathbf{b} = (1, 1, 2)^\top$: $\mathbf{y}\mathbf{b} = 0$, and indeed $\mathbf{x} = (1, 0)^\top$ is a solution.
+        \item $\mathbf{b} = (1, 1, 3)^\top$: $\mathbf{y}\mathbf{b} = -1 \neq 0$, so there is no solution. The certificate says: add equations 1 and 2 and subtract equation 3. The left-hand sides give $(x_1 + x_2) + (x_1 + 2x_2) - (2x_1 + 3x_2) = 0$, the right-hand sides give $1 + 1 - 3 = -1$, so $0 = -1$.
+    \end{itemize}
+\end{example}
+
+\subsection{The double dual}
+
+Every vector $v \in V$ defines a linear functional on $V^*$: evaluation at $v$, $\iota(v)(\varphi) = \varphi(v)$. So $\iota(v) \in V^{**}$, and $\iota: V \to V^{**}$ is linear and injective (if $\varphi(v) = 0$ for every $\varphi$, then $v = 0$). For finite-dimensional $V$, $\dim V^{**} = \dim V^* = \dim V$, so $\iota$ is an isomorphism. Unlike the isomorphism $V \cong V^*$ given by a dual basis, $\iota$ needs no choice of basis: it is \emph{natural}. In practice, this is why we may identify $V^{**}$ with $V$ and say that ``a vector is determined by the values of all functionals on it'', like a data point that is determined by all its feature values.
+
+\whyml{The Fredholm alternative is the linear-algebra version of the duality theory of optimization (Farkas' lemma, linear programming duality, the KKT conditions): infeasibility is proved by a certificate built from the constraints. In data analysis, $\mathbf{y}\mathbf{b} \neq 0$ is a consistency check: if the targets violate a linear relation that the features satisfy, no exact linear model exists, and least squares must be used.}
+
+\mistakes{Looking for $\mathbf{y}$ with $A\mathbf{y} = \mathbf{0}$ (the null space) instead of $\mathbf{y}A = \mathbf{0}$ (the left null space). Concluding ``no solution'' from a single $\mathbf{y}$ with $\mathbf{y}\mathbf{b} = 0$: a solution exists only if \emph{every} annihilating $\mathbf{y}$ gives $0$.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:fred1} Give a certificate that the system $x_1 + 2x_2 = 1$, $2x_1 + 4x_2 = 3$ has no solution.
+    \item\label{q:fred2} What is the dimension of the annihilator of a line in $\mathbb{R}^4$?
+\end{enumerate}
+
+\section{Quotients and Duality: Logits as Cosets (L1 \S1.9.4)}\label{sec:quotients}
+
+\keyidea{A quotient space $V/U$ forgets the directions in $U$: two vectors become the same if they differ by an element of $U$. The softmax function forgets exactly one direction, the constant vector $\mathbf{1}$, so it is really a function on the quotient $\mathbb{R}^K/\Span\{\mathbf{1}\}$. The linear functions that survive on the quotient are those that vanish on $U$: the annihilator.}
+
+\subsection{Cosets and the quotient}
+
+For a subspace $U \subseteq V$, the \emph{coset} of $v$ is $v + U = \{v + u : u \in U\}$, a copy of $U$ shifted by $v$. Two cosets are equal, $v + U = w + U$, exactly when $v - w \in U$. The quotient space $V/U$ is the set of all cosets, with $(v + U) + (w + U) = (v + w) + U$ and $c(v + U) = cv + U$; its dimension is $\dim V - \dim U$.
+
+\begin{example}\label{ex:cosets}
+    In $V = \mathbb{R}^2$ with $U = \Span\{(1, 1)^\top\}$, the cosets are the lines parallel to the diagonal (Figure~\ref{fig:cosets}). The coset of $\mathbf{z}$ is determined by the number $z_1 - z_2$: the points $(2, 0)$, $(3, 1)$ and $(0, -2)$ lie on the same line, since $z_1 - z_2 = 2$ for all three. So $\mathbb{R}^2/U$ is one-dimensional, with the coordinate $z_1 - z_2$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.8, >=Stealth]
+        \begin{scope}
+            \clip (-3.2,-3.2) rectangle (3.2,3.2);
+            \foreach \c/\col in {-3/blue!90!black, -2/blue!75!black, -1/blue!55!black, 0/gray, 1/red!55!black, 2/red!75!black, 3/red!90!black}
+                \draw[thick, \col] (-4+\c,-4) -- (4+\c,4);
+        \end{scope}
+        \draw[->, gray] (-3.3,0) -- (3.5,0) node[right] {$z_1$};
+        \draw[->, gray] (0,-3.3) -- (0,3.5) node[above] {$z_2$};
+        \foreach \p in {(2,0), (3,1), (0,-2)} \fill \p circle (2pt);
+        \node[below right, font=\scriptsize] at (2,0) {$(2, 0)$};
+        \node[right, font=\scriptsize] at (3,1) {$(3, 1)$};
+        \node[left, font=\scriptsize] at (0,-2) {$(0, -2)$};
+        \draw[->, very thick] (0,0) -- (1,1) node[above left] {$\mathbf{1}$};
+        \node[red!75!black, font=\scriptsize, align=left] at (5.4,-1.6) {$z_1 - z_2 = 2$:\\ $p_1 = \sigma(2) \approx 0.88$};
+        \node[blue!75!black, font=\scriptsize, align=left] at (-5.2,1.6) {$z_1 - z_2 = -2$:\\ $p_1 = \sigma(-2) \approx 0.12$};
+    \end{tikzpicture}
+    \caption{The cosets of $U = \Span\{\mathbf{1}\}$ in $\mathbb{R}^2$ are the lines parallel to $\mathbf{1} = (1, 1)^\top$, one for each value of $z_1 - z_2$. For two logits, the softmax probability $p_1 = \sigma(z_1 - z_2)$ is constant on each line (red: $p_1 > \frac{1}{2}$, gray: $p_1 = \frac{1}{2}$, blue: $p_1 < \frac{1}{2}$).}
+    \label{fig:cosets}
+\end{figure}
+
+\subsection{Logits are cosets}
+
+A classifier with $K$ classes produces logits $\mathbf{z} \in \mathbb{R}^K$ and probabilities $\mathbf{p} = \softmax(\mathbf{z})$, $p_i = e^{z_i}/\sum_j e^{z_j}$. Adding a constant $c$ to all logits multiplies the numerator and the denominator by $e^c$:
+\[\softmax(\mathbf{z} + c\mathbf{1}) = \softmax(\mathbf{z}).\]
+So softmax only depends on the coset $\mathbf{z} + \Span\{\mathbf{1}\}$: it is a well-defined function on the $(K - 1)$-dimensional quotient $\mathbb{R}^K/\Span\{\mathbf{1}\}$. For $K = 2$, $p_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \sigma(z_1 - z_2)$ depends only on the coordinate $z_1 - z_2$ of Example~\ref{ex:cosets}: this is why binary classification needs only one logit.
+
+\begin{example}
+    $\mathbf{z} = (2, 1, 0)^\top$ and $\mathbf{z} + 5\cdot\mathbf{1} = (7, 6, 5)^\top$ both give $\mathbf{p} \approx (0.665, 0.245, 0.090)^\top$. (Software uses this freedom: it subtracts $\max_i z_i$ before exponentiating, to avoid overflow.)
+\end{example}
+
+\subsection{Duality: which linear functions survive on the quotient?}
+
+A linear functional $\varphi$ on $V$ defines a functional on $V/U$ by $\varphi(v + U) = \varphi(v)$ if and only if this does not depend on the representative $v$, i.e., if and only if $\varphi$ vanishes on $U$. So the functionals on the quotient are exactly the annihilator:
+\[(V/U)^* \cong U^\circ.\]
+For logits, $U^\circ$ consists of the functionals $\mathbf{z} \mapsto \mathbf{a}^\top\mathbf{z}$ with $a_1 + \cdots + a_K = 0$, the \emph{contrasts}. The most important ones are the differences $z_i - z_j = \log\frac{p_i}{p_j}$, the log-odds between two classes. In the example above, $z_1 - z_2 = 1$ and $\frac{p_1}{p_2} = \frac{0.665}{0.245} \approx 2.718 = e$. The individual logits $z_i$ are \emph{not} functions on the quotient, and they have no meaning on their own; only contrasts do.
+
+\whyml{The same quotient appears whenever a model has a symmetry: logits up to a constant, energies of a Boltzmann distribution up to a constant, word embeddings up to rotations. Recognizing the quotient tells you which quantities are meaningful (contrasts, log-odds) and why some parameters are not identifiable without extra constraints.}
+
+\mistakes{Saying that $\mathbb{R}^K/\Span\{\mathbf{1}\}$ is a subspace of $\mathbb{R}^K$: its elements are cosets (lines), not vectors of $\mathbb{R}^K$. It is isomorphic to a subspace (for example $\{\mathbf{z} : \sum_i z_i = 0\}$), but the isomorphism is a choice.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:quot1} Are $(1, 4, 2)$ and $(0, 3, 1)$ in the same coset of $\Span\{\mathbf{1}\}$ in $\mathbb{R}^3$? Do they give the same softmax probabilities?
+    \item\label{q:quot2} Is $\mathbf{z} \mapsto z_1 + z_2 - 2z_3$ a well-defined function of the probabilities $\softmax(\mathbf{z})$? Is $\mathbf{z} \mapsto z_1 + z_2$?
+\end{enumerate}

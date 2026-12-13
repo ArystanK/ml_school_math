@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+
+% Companion notes: the topics of Lectures 1-2 that were self-study or covered briefly (sessions 7-8 of the
+% syllabus), and tensors, with more examples, figures and explanations. The parts are in parts/*.tex.
+% Every number is checked with code.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Missed Topics and Tensors\\[0.3em] \large A Companion to Lectures 1 and 2}
+\author{Math for Machine Learning}
+\date{}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\Null}{null}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\circulant}{circ}
+\DeclareMathOperator{\softmax}{softmax}
+
+% Shaded boxes: the key idea of a section, why it matters in machine learning, and common mistakes.
+\newcommand{\shadedbox}[3]{\par\medskip\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{#2} #3}}\par\medskip}
+\newcommand{\keyidea}[1]{\shadedbox{blue!7}{The idea.}{#1}}
+\newcommand{\whyml}[1]{\shadedbox{green!7}{Why it matters in machine learning.}{#1}}
+\newcommand{\mistakes}[1]{\shadedbox{red!6}{Common mistakes.}{#1}}
+% Questions to check understanding, with answers at the end.
+\newcommand{\checkyourself}{\par\medskip\noindent\textbf{Check yourself.}}
+
+\setlist[enumerate]{itemsep=0.2em}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\section*{How to use these notes}
+\addcontentsline{toc}{section}{How to use these notes}
+
+These notes revisit the parts of Lectures~1 and~2 that were self-study or covered only briefly in class (Lectures~7 and~8 of the syllabus), and the tensors of Lecture~1, Section~11. They do not replace the lecture notes: the definitions and theorems are the same, and the notes contain the complete proofs. Here, we go slower, with more worked examples, more pictures, and more explanation of what the results mean and where they are used.
+
+Each section starts with \emph{the idea} in a few sentences, then works through examples with small numbers that you can check by hand, and ends with \emph{why it matters in machine learning}, \emph{common mistakes} and a few questions to \emph{check yourself}, with answers at the end. The section numbers of the lecture notes are given in each title, e.g., ``(L1 \S1.6.6)'' is Section~1.6.6 of Lecture~1.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{8.2cm}l}
+    \hline
+    Section here & Topic & Lecture notes \\
+    \hline
+    1--2 & Block matrices, the LU decomposition, low-rank updates & L1 \S1.6.6 \\
+    3 & Annihilators, the Fredholm alternative, the double dual & L1 \S1.8.4--1.8.5 \\
+    4 & Quotients and duality, logits as cosets & L1 \S1.9.4 \\
+    5 & Convolutions and circulant matrices & L1 \S1.10.6 \\
+    6 & Tensors & L1 \S1.11 \\
+    7 & Orthogonal complements, hyperplanes and classifiers & L2 \S2.6 \\
+    8 & Orthogonal projections and least squares & L2 \S2.8 \\
+    9 & Rotations & L2 \S2.9 \\
+    10 & The graph Laplacian and spectral clustering & L2 \S2.10.1 \\
+    11 & The SVD at work: norms, low rank, pseudo-inverse, conditioning, PCA & L2 \S2.11.3--2.11.6 \\
+    \hline
+\end{tabular}
+\end{center}
+
+\part*{Part I. Lecture 1}
+\addcontentsline{toc}{part}{Part I. Lecture 1}
+\input{parts/01_block}
+\input{parts/02_duality}
+\input{parts/03_convolution}
+\input{parts/04_tensors}
+
+\part*{Part II. Lecture 2}
+\addcontentsline{toc}{part}{Part II. Lecture 2}
+\input{parts/05_geometry}
+\input{parts/06_spectral}
+
+\input{parts/07_answers}
+
+\end{document}

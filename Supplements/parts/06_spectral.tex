@@ -1,0 +1,157 @@
+% Part II, sections 10-11: the graph Laplacian (L2 2.10.1); the SVD at work (L2 2.11.3-2.11.6).
+
+\section{The Graph Laplacian and Spectral Clustering (L2 \S2.10.1)}\label{sec:laplacian-here}
+
+\keyidea{A graph with weights $w_{ij}$ on its edges defines a symmetric matrix $L = D - W$, the Laplacian, whose quadratic form $\mathbf{x}^\top L\mathbf{x} = \sum_{\text{edges}} w_{ij}(x_i - x_j)^2$ measures how much a function $\mathbf{x}$ on the vertices changes across edges. Functions that are constant on connected pieces have $\mathbf{x}^\top L\mathbf{x} = 0$; functions that are \emph{almost} constant on clusters have small values. So the eigenvectors of the smallest eigenvalues reveal the clusters.}
+
+\subsection{The Laplacian and its quadratic form}
+
+For a graph with vertices $1, \ldots, n$ and symmetric weights $w_{ij} \geq 0$ ($w_{ij} = 0$ if there is no edge), let $W = (w_{ij})$, let $d_i = \sum_j w_{ij}$ be the degree of vertex $i$, and $D = \diag(d_1, \ldots, d_n)$. The Laplacian $L = D - W$ satisfies
+\[\mathbf{x}^\top L\mathbf{x} = \sum_{i < j} w_{ij}(x_i - x_j)^2 \geq 0.\]
+So $L$ is symmetric positive semidefinite, and its eigenvalues are $0 = \lambda_1 \leq \lambda_2 \leq \cdots \leq \lambda_n$; $L\mathbf{1} = \mathbf{0}$ since every row sums to $0$. The multiplicity of the eigenvalue $0$ is the number of connected components: $\mathbf{x}^\top L\mathbf{x} = 0$ forces $x_i = x_j$ along every edge, so $\mathbf{x}$ is constant on each component.
+
+\subsection{Spectral clustering}
+
+To split a connected graph into two clusters, we want a function $\mathbf{x}$ that is roughly $+1$ on one cluster and $-1$ on the other, with few edges in between, i.e., a small $\mathbf{x}^\top L\mathbf{x}$, but not the useless constant $\mathbf{x}$. Relaxing ``$\pm 1$'' to ``any vector orthogonal to $\mathbf{1}$ with norm $1$'' turns this into the Rayleigh quotient problem of the spectral theorem: the minimizer is an eigenvector for $\lambda_2$, the \emph{Fiedler vector}. Spectral clustering splits the vertices by the signs of its entries.
+
+\begin{example}\label{ex:two-triangles}
+    Two triangles $\{1, 2, 3\}$ and $\{4, 5, 6\}$, joined by the single edge $\{3, 4\}$, all weights $1$ (Figure~\ref{fig:two-triangles}). The degrees are $2, 2, 3, 3, 2, 2$. The eigenvalues of $L$ are
+    \[0, \quad \tfrac{5 - \sqrt{17}}{2} \approx 0.438, \quad 3, \quad 3, \quad 3, \quad \tfrac{5 + \sqrt{17}}{2} \approx 4.562,\]
+    and the Fiedler vector is approximately $(0.465, 0.465, 0.261, -0.261, -0.465, -0.465)^\top$. Its signs give the clusters $\{1, 2, 3\}$ and $\{4, 5, 6\}$, cutting only the bridge. The vertices $3$ and $4$ at the bridge have the smallest absolute values: they are the least certain. For the indicator-like $\mathbf{x} = (1, 1, 1, -1, -1, -1)^\top$, only the bridge contributes: $\mathbf{x}^\top L\mathbf{x} = (1 - (-1))^2 = 4$, while $\norm{\mathbf{x}}^2 = 6$, so the Rayleigh quotient is $\frac{2}{3}$, close to $\lambda_2 \approx 0.438$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[v/.style={circle, draw, thick, minimum size=9mm, inner sep=0pt, font=\small}]
+        \node[v, fill=red!35] (1) at (0,1) {$1$};
+        \node[v, fill=red!35] (2) at (0,-1) {$2$};
+        \node[v, fill=red!15] (3) at (1.6,0) {$3$};
+        \node[v, fill=blue!15] (4) at (3.4,0) {$4$};
+        \node[v, fill=blue!35] (5) at (5,1) {$5$};
+        \node[v, fill=blue!35] (6) at (5,-1) {$6$};
+        \draw[thick] (1) -- (2) -- (3) -- (1); \draw[thick] (4) -- (5) -- (6) -- (4);
+        \draw[thick, dashed] (3) -- node[above] {bridge} (4);
+        \node[red!60!black, font=\scriptsize] at (-0.8,1) {$0.465$}; \node[red!60!black, font=\scriptsize] at (-0.8,-1) {$0.465$};
+        \node[red!60!black, font=\scriptsize] at (1.6,-0.75) {$0.261$}; \node[blue!60!black, font=\scriptsize] at (3.4,-0.75) {$-0.261$};
+        \node[blue!60!black, font=\scriptsize] at (5.85,1) {$-0.465$}; \node[blue!60!black, font=\scriptsize] at (5.85,-1) {$-0.465$};
+    \end{tikzpicture}
+    \caption{Two triangles joined by a bridge, colored by the sign of the Fiedler vector (red positive, blue negative; the numbers are its entries). Spectral clustering cuts the bridge.}
+    \label{fig:two-triangles}
+\end{figure}
+
+\whyml{Spectral clustering finds clusters that are not round blobs (where $k$-means fails), by first building a similarity graph of the data points. Graph Laplacians are also the starting point of graph neural networks (convolutions on graphs are polynomials in $L$), of Laplacian eigenmaps for dimensionality reduction, and of semi-supervised learning, where $\mathbf{x}^\top L\mathbf{x}$ is a penalty that makes predictions vary smoothly over the graph.}
+
+\mistakes{Taking the eigenvector of the \emph{largest} eigenvalue (it oscillates the most). Taking the eigenvector of $\lambda_1 = 0$ (it is constant and carries no information).}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:lap1} Write down the Laplacian of the path $1 - 2 - 3$ (weights $1$), and check that $L\mathbf{1} = \mathbf{0}$.
+    \item\label{q:lap2} A graph has the Laplacian eigenvalues $0, 0, 0, 1.5, 2, 4$. How many connected components does it have?
+\end{enumerate}
+
+\section{The SVD at Work (L2 \S2.11.3--2.11.6)}\label{sec:svd-work}
+
+\keyidea{The singular value decomposition $A = U\Sigma V^\top = \sum_i \sigma_i\mathbf{u}_i\mathbf{v}_i^\top$ says that every matrix maps the unit sphere to an ellipsoid, with semi-axes $\sigma_1 \geq \sigma_2 \geq \cdots$. Almost everything else follows: the size of a matrix (norms), its best low-rank approximations (Eckart--Young), the best answer to an unsolvable or underdetermined system (the pseudo-inverse), how sensitive a system is to errors (the condition number), and the directions of largest variance in data (PCA).}
+
+\subsection{Matrix norms and the geometry of the SVD}
+
+The spectral norm $\norm{A}_2 = \max_{\mathbf{x} \neq \mathbf{0}}\frac{\norm{A\mathbf{x}}}{\norm{\mathbf{x}}}$ is the largest stretch, and it equals $\sigma_1$; the Frobenius norm $\norm{A}_F = \sqrt{\sum_{ij}A_{ij}^2}$ equals $\sqrt{\sigma_1^2 + \sigma_2^2 + \cdots}$.
+
+\begin{example}\label{ex:svd-norms}
+    Let $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$. Then $A^\top A = \begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}$ has the eigenvalues $45$ (eigenvector $(1, 1)^\top$) and $5$ (eigenvector $(1, -1)^\top$), so $\sigma_1 = \sqrt{45} = 3\sqrt5 \approx 6.71$ and $\sigma_2 = \sqrt5 \approx 2.24$. Hence $\norm{A}_2 = 3\sqrt5$, and $\norm{A}_F^2 = 9 + 16 + 25 = 50 = 45 + 5$. The unit circle is mapped to an ellipse with semi-axes $6.71$ and $2.24$ (Figure~\ref{fig:svd-ellipse}).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=7cm, height=7cm, axis equal, xmin=-7.5, xmax=7.5, ymin=-7.5, ymax=7.5, axis lines=middle, xtick=\empty, ytick=\empty]
+            \addplot[gray, thick, domain=0:360, samples=100] ({cos(x)}, {sin(x)});
+            \addplot[blue!70!black, very thick, domain=0:360, samples=150] ({3*cos(x)}, {4*cos(x) + 5*sin(x)});
+            \addplot[->, red!70!black, very thick] coordinates {(0,0) (2.121,6.364)};
+            \addplot[->, orange!85!black, very thick] coordinates {(0,0) (2.121,-0.707)};
+            \node[red!70!black, font=\small] at (axis cs:4.3,6.6) {$\sigma_1\mathbf{u}_1$};
+            \node[orange!85!black, font=\small] at (axis cs:3.9,-1.4) {$\sigma_2\mathbf{u}_2$};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The matrix $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$ maps the unit circle (gray) to an ellipse (blue). Its semi-axes are $\sigma_1\mathbf{u}_1$ and $\sigma_2\mathbf{u}_2$, with $\sigma_1 = 3\sqrt5$, $\sigma_2 = \sqrt5$, $\mathbf{u}_1 = \frac{1}{\sqrt{10}}(1, 3)^\top$ and $\mathbf{u}_2 = \frac{1}{\sqrt{10}}(3, -1)^\top$; they are the images of $\mathbf{v}_1 = \frac{1}{\sqrt2}(1, 1)^\top$ and $\mathbf{v}_2 = \frac{1}{\sqrt2}(1, -1)^\top$.}
+    \label{fig:svd-ellipse}
+\end{figure}
+
+\subsection{The best low-rank approximation}
+
+\begin{theorem}[Eckart--Young]
+    $A_k = \sum_{i \leq k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top$ is a best approximation of $A$ of rank at most $k$, in both norms: $\norm{A - A_k}_2 = \sigma_{k+1}$ and $\norm{A - A_k}_F^2 = \sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots$.
+\end{theorem}
+
+\begin{example}
+    For the matrix of Example~\ref{ex:svd-norms}, $\mathbf{u}_1 = A\mathbf{v}_1/\sigma_1 = \frac{1}{\sqrt{10}}(1, 3)^\top$, and
+    \[A_1 = \sigma_1\mathbf{u}_1\mathbf{v}_1^\top = 3\sqrt5 \cdot \frac{1}{\sqrt{20}}\begin{pmatrix} 1 & 1 \\ 3 & 3 \end{pmatrix} = \begin{pmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{pmatrix}, \qquad A - A_1 = \begin{pmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{pmatrix}.\]
+    The error has $\norm{A - A_1}_F^2 = 2.25 + 2.25 + 0.25 + 0.25 = 5 = \sigma_2^2$, as the theorem says, and no matrix of rank one is closer to $A$.
+\end{example}
+
+\subsection{The pseudo-inverse}
+
+If $A = U\Sigma V^\top$ has rank $r$, its pseudo-inverse is $A^+ = V\Sigma^+U^\top$, where $\Sigma^+$ inverts the nonzero singular values and keeps the zeros. For every $\mathbf{b}$, $\mathbf{x}^+ = A^+\mathbf{b}$ is the least squares solution with the smallest norm: among all minimizers of $\norm{A\mathbf{x} - \mathbf{b}}$, it is the one in the row space.
+
+\begin{example}
+    $B = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} = 2\,\mathbf{u}\mathbf{u}^\top$ with $\mathbf{u} = \frac{1}{\sqrt2}(1, 1)^\top$ has rank $1$ and $B^+ = \frac{1}{2}\mathbf{u}\mathbf{u}^\top = \frac{1}{4}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$. The system $B\mathbf{x} = (2, 2)^\top$ has the solutions $x_1 + x_2 = 2$, i.e., $(1, 1)^\top + t(1, -1)^\top$, and $B^+(2, 2)^\top = (1, 1)^\top$ is the one with the smallest norm (orthogonal to the null space direction $(1, -1)$).
+\end{example}
+
+\subsection{The condition number}
+
+For an invertible $A$, the condition number $\kappa(A) = \frac{\sigma_1}{\sigma_n}$ bounds how much relative errors in $\mathbf{b}$ can grow in the solution of $A\mathbf{x} = \mathbf{b}$:
+\[\frac{\norm{\Delta\mathbf{x}}}{\norm{\mathbf{x}}} \leq \kappa(A)\frac{\norm{\Delta\mathbf{b}}}{\norm{\mathbf{b}}}.\]
+
+\begin{example}
+    $K = \begin{pmatrix} 1 & 1 \\ 1 & 1.001 \end{pmatrix}$ has $\kappa(K) \approx 4002$. The system $K\mathbf{x} = (2, 2.001)^\top$ has the solution $(1, 1)^\top$, but $K\mathbf{x} = (2, 2.002)^\top$ has the solution $(0, 2)^\top$: a change of $0.001$ in one entry of $\mathbf{b}$ moves the solution by $\sqrt2$. Geometrically, the two equations are almost parallel lines, and a tiny shift of one line moves their intersection far (Figure~\ref{fig:conditioning}).
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=8cm, height=5.5cm, xmin=-1, xmax=3, ymin=-0.5, ymax=3, axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xtick={0,1,2}, ytick={1,2}]
+            \addplot[blue!70!black, very thick, domain=-1:3] {2 - x};
+            \addplot[red!70!black, very thick, domain=-1:3] {(2.2 - x)/1.2};
+            \addplot[red!70!black, very thick, dashed, domain=-1:3] {(2.4 - x)/1.2};
+            \addplot[only marks, mark=*, mark size=2.5pt] coordinates {(1,1) (0,2)};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{An ill-conditioned system, exaggerated: the lines $x_1 + x_2 = 2$ (blue) and $x_1 + 1.2x_2 = 2.2$ (red) meet at $(1, 1)$. Shifting the red line to $x_1 + 1.2x_2 = 2.4$ (dashed) moves the intersection to $(0, 2)$. The more parallel the lines, the larger $\kappa$ and the larger the jump.}
+    \label{fig:conditioning}
+\end{figure}
+
+\subsection{Principal component analysis}
+
+For centered data $X \in \mathbb{R}^{N \times d}$ (the rows are data points with mean $\mathbf{0}$), the covariance matrix is $S = \frac{1}{N}X^\top X$. Its eigenvectors $\mathbf{q}_1, \mathbf{q}_2, \ldots$ (the \emph{principal components}) are the directions of largest variance, and its eigenvalues $\lambda_1 \geq \lambda_2 \geq \cdots$ are the variances in these directions. In terms of the SVD $X = U\Sigma V^\top$: $\mathbf{q}_i = \mathbf{v}_i$ and $\lambda_i = \sigma_i^2/N$. Projecting the data onto the first $k$ components is the best $k$-dimensional approximation (Eckart--Young), and the fraction of variance it keeps is $\frac{\lambda_1 + \cdots + \lambda_k}{\lambda_1 + \cdots + \lambda_d}$.
+
+\begin{example}\label{ex:pca}
+    The $40$ centered points of Figure~\ref{fig:pca} have the covariance matrix
+    \[S \approx \begin{pmatrix} 3.547 & 1.601 \\ 1.601 & 1.247 \end{pmatrix}, \qquad \lambda_1 \approx 4.368, \quad \lambda_2 \approx 0.426, \quad \mathbf{q}_1 \approx \begin{pmatrix} 0.890 \\ 0.456 \end{pmatrix}.\]
+    The first principal component explains $4.368/4.794 \approx 91\%$ of the variance: projecting the points onto the red line loses only $9\%$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=8.5cm, height=6cm, axis equal, xmin=-5.5, xmax=5.5, ymin=-3, ymax=3, grid=major, grid style={gray!20}]
+            \addplot[only marks, mark=*, mark size=1.6pt, gray] coordinates {(3.64,0.19) (0.83,0.12) (-0.68,-0.40) (-3.39,-1.77) (-1.39,1.62) (0.50,0.10) (-0.38,-0.55) (-1.72,-1.04) (0.94,0.40) (1.76,0.83) (0.15,1.20) (1.05,0.27) (-0.21,0.34) (3.46,1.63) (-0.32,0.60) (-1.43,-0.82) (1.63,1.29) (0.26,0.67) (-4.79,-1.62) (-1.56,-1.81) (0.58,0.85) (-0.67,-0.97) (0.15,0.13) (2.54,1.86) (0.44,1.05) (-0.25,-0.66) (1.12,1.04) (-0.27,-0.57) (0.50,-1.34) (1.30,1.07) (-2.73,-1.24) (-1.57,-0.19) (-3.42,-2.24) (1.33,1.53) (-3.63,-2.06) (0.67,0.01) (2.86,0.72) (0.72,-0.26) (2.54,1.34) (-0.54,-1.34)};
+            \addplot[red!70!black, very thick, domain=-5:5] {0.512*x};
+            \addplot[->, red!70!black, ultra thick] coordinates {(0,0) (3.72,1.906)};
+            \addplot[->, orange!85!black, ultra thick] coordinates {(0,0) (-0.595,1.162)};
+            \node[red!70!black, font=\small] at (axis cs:4.2,2.6) {$2\sqrt{\lambda_1}\,\mathbf{q}_1$};
+            \node[orange!85!black, font=\small] at (axis cs:-1.4,1.9) {$2\sqrt{\lambda_2}\,\mathbf{q}_2$};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Principal component analysis of $40$ centered points. The arrows are the principal components, scaled by twice the standard deviation in their direction; the red line is the best one-dimensional approximation of the data.}
+    \label{fig:pca}
+\end{figure}
+
+\whyml{Low-rank approximation compresses weight matrices and embeddings, and LoRA fine-tunes large models with low-rank updates. The pseudo-inverse gives the minimum-norm solution, which is also where gradient descent started at $\mathbf{0}$ converges for underdetermined least squares (implicit regularization). The condition number explains slow training (Lecture~3: gradient descent needs about $\kappa$ times more steps) and why feature standardization helps. PCA is the first tool for visualizing and compressing data.}
+
+\mistakes{Taking the eigenvalues of $A$ instead of the square roots of the eigenvalues of $A^\top A$ as singular values (they differ unless $A$ is symmetric positive semidefinite). Forgetting to center the data before PCA. Computing $\mathbf{u}_i$ independently of $\mathbf{v}_i$: the signs must match, $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$.}
+
+\checkyourself
+\begin{enumerate}[label=\arabic{section}.\arabic*]
+    \item\label{q:svd1} What are the singular values, $\norm{A}_2$, $\norm{A}_F$ and $\kappa(A)$ for $A = \diag(4, -2)$?
+    \item\label{q:svd2} Data in $\mathbb{R}^3$ have the covariance eigenvalues $6, 3, 1$. Which fraction of the variance do the first two principal components keep?
+\end{enumerate}

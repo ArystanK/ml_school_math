@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 
-% Solutions of the final exam
+% Solutions of the sample final exam (public).
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -13,95 +13,114 @@
 \usepackage{xcolor}
 
 \title{Sample Final Exam --- Solutions}
-\author{Lectures 3--4: Vector Calculus, Optimization, Probability and Statistics}
+\author{Linear Algebra, Analytic Geometry, Topology and Derivatives}
 \date{}
 
 \newcommand{\norm}[1]{\lVert #1 \rVert}
-\newcommand{\E}{\mathbb{E}}
 
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\diag}{diag}
-\DeclareMathOperator{\Var}{Var}
-\DeclareMathOperator{\Cov}{Cov}
-\DeclareMathOperator{\Corr}{Corr}
-\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\softmax}{softmax}
+
+\setlist[enumerate]{itemsep=0.3em}
 
 \begin{document}
 
 \maketitle
 
-\section*{Problem \ref{pr:fin-logistic}}
+\section*{Part A}
 
+\subsection*{C1. Open, closed and compact sets}
 \begin{enumerate}[label=(\alph*)]
-    \item For one data point, the chain rule along $\mathbf{w} \mapsto z = \mathbf{w}^\top\mathbf{x}_i \mapsto p_i = \sigma(z) \mapsto \ell_i$ gives $\frac{d\ell_i}{dz} = \big(-\frac{y_i}{p_i} + \frac{1 - y_i}{1 - p_i}\big)p_i(1 - p_i) = p_i - y_i$, so $\nabla\ell_i(\mathbf{w}) = (p_i - y_i)\mathbf{x}_i$. Averaging and adding $\nabla\frac{\lambda}{2}\norm{\mathbf{w}}^2 = \lambda\mathbf{w}$ gives $\nabla J = \frac{1}{N}\sum_i(p_i - y_i)\mathbf{x}_i + \lambda\mathbf{w} = \frac{1}{N}X^\top(\mathbf{p} - \mathbf{y}) + \lambda\mathbf{w}$. The Jacobian of $(\sigma(\mathbf{w}^\top\mathbf{x}_i) - y_i)\mathbf{x}_i$ is $\mathbf{x}_i\,\sigma'(\mathbf{w}^\top\mathbf{x}_i)\mathbf{x}_i^\top = p_i(1 - p_i)\mathbf{x}_i\mathbf{x}_i^\top$, so $\nabla^2 J = \frac{1}{N}\sum_i p_i(1 - p_i)\mathbf{x}_i\mathbf{x}_i^\top + \lambda I = \frac{1}{N}X^\top DX + \lambda I$.
-    \item For a unit vector $\mathbf{v}$, $\mathbf{v}^\top\nabla^2 J(\mathbf{w})\mathbf{v} = \frac{1}{N}\sum_i p_i(1 - p_i)(\mathbf{x}_i^\top\mathbf{v})^2 + \lambda$. Since $0 < p_i(1 - p_i) \leq \frac{1}{4}$,
-    \[\lambda \leq \mathbf{v}^\top\nabla^2 J(\mathbf{w})\mathbf{v} \leq \frac{1}{4N}\norm{X\mathbf{v}}^2 + \lambda \leq \frac{\norm{X}_2^2}{4N} + \lambda = L.\]
-    By the Rayleigh quotient, all eigenvalues of the (symmetric) Hessian lie in $[\lambda, L]$. All Hessian eigenvalues $\geq \lambda$ means that $J$ is $\lambda$-strongly convex, and $\norm{\nabla^2 J}_2 \leq L$ everywhere means that $J$ is $L$-smooth. A strongly convex function has exactly one minimizer.
-    \item $X^\top X = 4I_2$, so $\norm{X}_2^2 = \lambda_{\max}(X^\top X) = 4$, and with $N = 4$: $L = \frac{4}{16} + 0.05 = 0.3$, $\mu = \lambda = 0.05$, $\frac{\mu}{L} = \frac{1}{6}$. By the convergence rate for strongly convex functions,
-    \[J(\mathbf{w}_k) - J^* \leq \Big(1 - \frac{1}{6}\Big)^k(J(\mathbf{w}_0) - J^*) \leq e^{-k/6}(J(\mathbf{w}_0) - J^*),\]
-    which is at most $10^{-6}(J(\mathbf{w}_0) - J^*)$ if $k \geq 6 \cdot 6\log 10 \approx 82.9$. So $k = 83$ steps suffice. (With $\log\frac{6}{5}$ instead of $\frac{1}{6}$, $76$ steps suffice.)
-    \item Each term of $J$ is positive, since $p_i \in (0, 1)$, so $J(\mathbf{w}) > 0$ for every $\mathbf{w}$. Along $\mathbf{w} = t\mathbf{u}$ with $t \to \infty$: if $y_i = 1$, then $t\mathbf{u}^\top\mathbf{x}_i \to \infty$, so $p_i \to 1$ and $-\log p_i \to 0$; if $y_i = 0$, then $p_i \to 0$ and $-\log(1 - p_i) \to 0$. Hence $\inf J = 0$, which is not attained, and $J$ has no minimizer. (Regularization with $\lambda > 0$ fixes this, by part (b).)
+    \item $I_1 = [0, 1)$ is neither open (no interval around $0$ lies in $I_1$) nor closed ($1 - \frac{1}{k} \in I_1$ converges to $1 \notin I_1$), so it is not compact. $I_2 = [0, \infty)$ is closed (its complement $(-\infty, 0)$ is open) but not open, and it is unbounded, so it is not compact. $I_3$ is closed: the only limit of a convergent sequence of its points that is not one of the points $\frac{1}{k}$ is $0 \in I_3$; it is bounded, so it is compact (Heine--Borel); it is not open.
+    \item On $I_1$, $x^2 < 1$, but $x^2 \to 1$ as $x \to 1$: the supremum $1$ is not attained, so there is no largest value ($I_1$ is not compact). On the compact interval $[0, 1]$, the extreme value theorem applies, and the largest value is $1$, at $x = 1$.
 \end{enumerate}
 
-\section*{Problem \ref{pr:fin-matrix-calculus}}
-
+\subsection*{C2. Orthogonal projections}
 \begin{enumerate}[label=(\alph*)]
-    \item $F_{ij} = X_{ir}B_{rj}$, so $\frac{\partial F_{ij}}{\partial X_{kl}} = \delta_{ik}B_{lj}$. By the chain rule, $(\nabla_X L)_{kl} = G_{ij}\frac{\partial F_{ij}}{\partial X_{kl}} = G_{ij}\delta_{ik}B_{lj} = G_{kj}B_{lj} = (GB^\top)_{kl}$. As a contraction: \texttt{np.einsum("ij,ijkl->kl", G, DF)}. (In practice, one computes \texttt{G @ B.T} and never forms the $mpmn$ entries of \texttt{DF}.)
-    \item By Jacobi's formula, $\nabla\log\det\Sigma = \Sigma^{-\top} = \Sigma^{-1}$ ($\det\Sigma > 0$). By the formula $\nabla_X\tr(AX^{-1}) = -X^{-\top}A^\top X^{-\top}$ with $A = S$, $\nabla\tr(S\Sigma^{-1}) = -\Sigma^{-1}S\Sigma^{-1}$ (all matrices symmetric). So
-    \[\nabla\varphi(\Sigma) = \Sigma^{-1} - \Sigma^{-1}S\Sigma^{-1} = \Sigma^{-1}(\Sigma - S)\Sigma^{-1},\]
-    which is $0$ if and only if $\Sigma = S$, since $\Sigma^{-1}$ is invertible.
-    \item $M = S^{-1/2}\Sigma S^{-1/2}$ is symmetric positive definite, with eigenvalues $m_1, \ldots, m_d > 0$. Then $\log\det\Sigma = \log\det S + \sum_i\log m_i$ and $\tr(S\Sigma^{-1}) = \tr(S^{1/2}M^{-1}S^{-1/2}) = \tr(M^{-1}) = \sum_i\frac{1}{m_i}$, while $\varphi(S) = \log\det S + d$. Hence
-    \[\varphi(\Sigma) - \varphi(S) = \sum_{i=1}^d\big(t_i - 1 - \log t_i\big), \qquad t_i = \frac{1}{m_i}.\]
-    The function $h(t) = t - 1 - \log t$ is convex on $(0, \infty)$ with $h'(1) = 0$, so $h \geq h(1) = 0$, with equality only at $t = 1$. So $\varphi(\Sigma) \geq \varphi(S)$, with equality only if $M = I$, i.e., $\Sigma = S$.
-    For the Gaussian, $-\ell(\boldsymbol{\mu}, \Sigma) = \frac{N}{2}\log\det\Sigma + \frac{1}{2}\sum_i(\mathbf{x}_i - \boldsymbol{\mu})^\top\Sigma^{-1}(\mathbf{x}_i - \boldsymbol{\mu}) + \frac{Nd}{2}\log(2\pi)$. At $\boldsymbol{\mu} = \bar{\mathbf{x}}$, the sum is $\tr\big(\Sigma^{-1}\sum_i(\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\top\big) = N\tr(S\Sigma^{-1})$, so $-\ell = \frac{N}{2}\varphi(\Sigma) + \text{const}$, which is minimized exactly by $\Sigma = S$.
+    \item $P\mathbf{w} = \mathbf{w}$ for $\mathbf{w} \in W$ and $P\mathbf{n} = \mathbf{0}$ for $\mathbf{n} \in W^\perp$, so the eigenvalues are $1$ (eigenspace $W$, of dimension $2$) and $0$ (eigenspace $W^\perp$, of dimension $1$). $P\mathbf{x}$ already lies in $W$, so projecting it again does not change it: $P^2 = P$.
+    \item Every $\mathbf{x}$ is $P\mathbf{x} + (\mathbf{x} - P\mathbf{x})$ with $\mathbf{x} - P\mathbf{x} \in W^\perp$, so the projection onto $W^\perp$ is $I - P$. The rank of $P$ is $\dim W = 2$.
 \end{enumerate}
 
-\section*{Problem \ref{pr:fin-gaussian}}
-
+\subsection*{C3. Condition numbers and the pseudo-inverse}
 \begin{enumerate}[label=(\alph*)]
-    \item $\Corr(X, Y) = \frac{3}{2 \cdot 3} = \frac{1}{2}$; $\Var(2X - Y) = (2, -1)\Sigma(2, -1)^\top = 16 + 9 - 12 = 13$.
-    \item By the conditioning formula, $Y \mid X = x \sim \mathcal{N}\big(\frac{3}{4}x, \ 9 - \frac{3 \cdot 3}{4}\big) = \mathcal{N}\big(\frac{3}{4}x, \frac{27}{4}\big)$.
-    \item $\E[\Var(Y \mid X)] = \frac{27}{4}$ (the conditional variance does not depend on $x$); $\Var(\E[Y \mid X]) = \Var(\frac{3}{4}X) = \frac{9}{16} \cdot 4 = \frac{9}{4}$; the sum is $9 = \Var(Y)$.
-    \item $(X, Y - \frac{3}{4}X)^\top = A(X, Y)^\top$ with the invertible $A = \begin{pmatrix} 1 & 0 \\ -\frac{3}{4} & 1 \end{pmatrix}$, so it is Gaussian with the covariance matrix $A\Sigma A^\top$, whose off-diagonal entry is $\Cov(X, Y - \frac{3}{4}X) = 3 - \frac{3}{4} \cdot 4 = 0$. A Gaussian vector with a diagonal (block diagonal) covariance matrix has independent components.
-    \item $L = \begin{pmatrix} 2 & 0 \\ \frac{3}{2} & \frac{3\sqrt 3}{2} \end{pmatrix}$: $L_{11}^2 = 4$, $L_{21}L_{11} = 3$, $L_{21}^2 + L_{22}^2 = 9$. For $\mathbf{Z} \sim \mathcal{N}(\mathbf{0}, I_2)$, $L\mathbf{Z} \sim \mathcal{N}(\mathbf{0}, LL^\top) = \mathcal{N}(\mathbf{0}, \Sigma)$, i.e., $X = 2Z_1$ and $Y = \frac{3}{2}Z_1 + \frac{3\sqrt 3}{2}Z_2$.
+    \item The singular values of $A$ are $10$ and $\frac{1}{10}$, so $\kappa(A) = \frac{10}{1/10} = 100$. The relative error of $\mathbf{x}$ is at most $\kappa(A) = 100$ times the relative error of $\mathbf{b}$.
+    \item $B^+ = \diag(\frac{1}{2}, 0)$ (invert the nonzero singular values), and $B^+\mathbf{b} = (2, 0)^\top$: the second equation $0 = 3$ cannot be satisfied, and among all least squares solutions $(2, x_2)$, the one with the smallest norm has $x_2 = 0$.
 \end{enumerate}
 
-\section*{Problem \ref{pr:fin-estimation}}
-
+\subsection*{C4. Metrics and homeomorphisms}
 \begin{enumerate}[label=(\alph*)]
-    \item $\ell(\lambda) = N\log\lambda - \lambda\sum_i x_i$, $\ell'(\lambda) = \frac{N}{\lambda} - \sum_i x_i = 0$ gives $\hat\lambda = \frac{N}{\sum_i x_i} = \frac{1}{\bar x}$, a maximum since $\ell'' = -\frac{N}{\lambda^2} < 0$.
-    \item $\log p(x \mid \lambda) = \log\lambda - \lambda x$; the score is $\frac{1}{\lambda} - x$ (mean $0$, since $\E[X] = \frac{1}{\lambda}$), and $-\frac{\partial^2}{\partial\lambda^2}\log p = \frac{1}{\lambda^2}$, so $I(\lambda) = \frac{1}{\lambda^2}$ (also $= \Var(X)$). Cram\'er--Rao: $\Var(\tilde\lambda) \geq \frac{1}{NI(\lambda)} = \frac{\lambda^2}{N}$ for unbiased $\tilde\lambda$.
-    \item CLT: $\sqrt{N}(\bar X - \frac{1}{\lambda}) \to \mathcal{N}(0, \frac{1}{\lambda^2})$. With $g(t) = \frac{1}{t}$, $g'(\frac{1}{\lambda}) = -\lambda^2$, the delta method gives $\sqrt{N}(\hat\lambda - \lambda) \to \mathcal{N}\big(0, \lambda^4 \cdot \frac{1}{\lambda^2}\big) = \mathcal{N}(0, \lambda^2)$. The asymptotic variance $\lambda^2 = \frac{1}{I(\lambda)}$ is the Cram\'er--Rao bound: the MLE is asymptotically efficient. ($\hat\lambda$ itself is biased: $\E[\hat\lambda] = \frac{N}{N - 1}\lambda$.)
-    \item Posterior $\propto \lambda^{a-1}e^{-b\lambda} \cdot \lambda^Ne^{-\lambda\sum_i x_i} = \lambda^{a + N - 1}e^{-(b + \sum_i x_i)\lambda}$: Gamma with the shape $a + N$ and the rate $b + \sum_i x_i$. Posterior mean $\frac{a + N}{b + \sum_i x_i}$, MAP $\frac{a + N - 1}{b + \sum_i x_i}$. Numbers: $\hat\lambda = \frac{10}{4} = 2.5$, posterior mean $\frac{12}{5} = 2.4$, MAP $\frac{11}{5} = 2.2$. The prior mean $\frac{a}{b} = 2$ is below $\hat\lambda$, so both Bayesian estimates are pulled from the MLE towards it; the Gamma posterior is skewed to the right, so its mode lies below its mean. As $N \to \infty$, all three agree.
+    \item Yes. $d \geq 0$ with $d(x, y) = 0$ only for $x = y$, and $d$ is symmetric. For the triangle inequality $d(x, z) \leq d(x, y) + d(y, z)$: if $x = z$, the left side is $0$. If $y = x$ or $y = z$, both sides are equal. Otherwise, the right side is $|x - y| + |y - z| + 2 \geq |x - z| + 1$.
+    \item $\sigma$ is continuous, strictly increasing, with $\sigma(t) \to 0$ as $t \to -\infty$ and $\sigma(t) \to 1$ as $t \to \infty$, so it is a bijection $\mathbb{R} \to (0, 1)$. Solving $p = \frac{1}{1 + e^{-t}}$ gives the inverse $t = \log\frac{p}{1 - p}$ (the logit), which is continuous on $(0, 1)$. So yes: the bounded interval $(0, 1)$ is homeomorphic to the unbounded set $\mathbb{R}$; boundedness is not a topological property.
 \end{enumerate}
 
-\section*{Problem \ref{pr:fin-concentration-kl}}
-
+\subsection*{C5. Gradients and linear approximation}
 \begin{enumerate}[label=(\alph*)]
-    \item $\hat p$ is the mean of $N$ i.i.d.\ Bernoulli$(p)$ variables, with $\Var(\hat p) = \frac{p(1 - p)}{N} \leq \frac{1}{4N}$.
-    \begin{enumerate}[label=(\roman*)]
-        \item Chebyshev: $P(|\hat p - p| \geq 0.05) \leq \frac{1}{4N \cdot 0.0025} = \frac{100}{N} \leq 0.05$ if $N \geq 2000$.
-        \item Hoeffding (values in $[0, 1]$): $2e^{-2N \cdot 0.0025} \leq 0.05 \iff N \geq \frac{\log 40}{0.005} \approx 737.8$, so $N = 738$ suffices.
-        \item $\hat p \approx \mathcal{N}(p, \frac{p(1 - p)}{N})$; we need $1.96\sqrt{p(1 - p)/N} \leq 0.05$, worst at $p = \frac{1}{2}$: $N \geq \frac{3.84 \cdot 0.25}{0.0025} \approx 384$ (385 with $1.96^2 = 3.8416$). The CLT is a statement about the limit $N \to \infty$ and gives no bound on the approximation error for a fixed $N$ (which is large for $p$ near $0$ or $1$), so this $N$ is not guaranteed to work; (i) and (ii) are guarantees.
-    \end{enumerate}
-    \item $\KL(p \,\|\, q) = \log\frac{2}{1} + \frac{1 + (0 - 1)^2}{2 \cdot 4} - \frac{1}{2} \approx 0.693 + 0.25 - 0.5 = 0.443$. $\KL(q \,\|\, p) = \log\frac{1}{2} + \frac{4 + 1}{2} - \frac{1}{2} \approx -0.693 + 2 = 1.307$. The second is larger: $\KL(q \,\|\, p) = \E_q[\log\frac{q}{p}]$ averages over samples of the wide $q$, which often land in the tails of the narrow $p$, where $\log\frac{q}{p}$ is large (it grows like $\frac{x^2}{2}$). In $\KL(p \,\|\, q)$, the wide $q$ covers all the mass of $p$, and the ratio stays moderate. KL divergence is not symmetric.
+    \item $\nabla f = (2xy, x^2)^\top$, so $\nabla f(1, 2) = (4, 1)^\top$, and $f(1.1, 1.9) \approx f(1, 2) + 4 \cdot 0.1 + 1 \cdot (-0.1) = 2 + 0.4 - 0.1 = 2.3$ (exactly $1.21 \cdot 1.9 = 2.299$).
+    \item $D_{\mathbf{v}}f(1, 2) = \frac{1}{5}(4 \cdot 3 + 1 \cdot 4) = 3.2$. The largest rate is $\norm{\nabla f(1, 2)} = \sqrt{17} \approx 4.12$, in the direction $\frac{1}{\sqrt{17}}(4, 1)^\top$.
 \end{enumerate}
 
-\section*{Problem \ref{pr:fin-kkt} (bonus)}
+\section*{Part B}
 
+\subsection*{Problem \ref{pr:sfin-block}}
 \begin{enumerate}[label=(\alph*)]
-    \item $g_1 = x_1 + x_2 - 1$, $g_2 = -x_2$. KKT: stationarity $2(x_1 - 3) + \mu_1 = 0$ and $2(x_2 - 1) + \mu_1 - \mu_2 = 0$; feasibility $g_1, g_2 \leq 0$; $\mu_1, \mu_2 \geq 0$; $\mu_1g_1 = \mu_2g_2 = 0$. Check the active sets:
-    \begin{itemize}
-        \item none active: $\mathbf{x} = (3, 1)$, infeasible ($g_1 = 3$);
-        \item only $g_1$ active: $x_1 - 3 = x_2 - 1$ and $x_1 + x_2 = 1$ give $(\frac{3}{2}, -\frac{1}{2})$, infeasible ($x_2 < 0$);
-        \item only $g_2$ active: $x_1 = 3$, $x_2 = 0$, infeasible ($g_1 = 2$);
-        \item both active: $\mathbf{x}^* = (1, 0)$, $\mu_1 = 4$, $\mu_2 = 2(0 - 1) + 4 = 2$, both $\geq 0$.
-    \end{itemize}
-    So the minimum is at $(1, 0)$, with $f = 5$, $\mu_1 = 4$, $\mu_2 = 2$.
-    \item $f$ is convex (Hessian $2I$) and $g_1, g_2$ are affine, hence convex. By the converse part of the KKT theorem, every KKT point is a global minimum. (Geometrically: $(1, 0)$ is the point of the feasible region closest to $(3, 1)$.)
-    \item With $g(\mathbf{x}) = 1 - \mathbf{a}^\top\mathbf{x} \leq 0$, $\mathcal{L}(\mathbf{x}, \mu) = \frac{1}{2}\norm{\mathbf{x}}^2 + \mu(1 - \mathbf{a}^\top\mathbf{x})$. It is convex in $\mathbf{x}$, minimized where $\mathbf{x} - \mu\mathbf{a} = \mathbf{0}$, so
-    \[d(\mu) = \frac{\mu^2}{2}\norm{\mathbf{a}}^2 + \mu - \mu^2\norm{\mathbf{a}}^2 = \mu - \frac{\mu^2}{2}\norm{\mathbf{a}}^2.\]
-    This is maximized over $\mu \geq 0$ at $\mu^* = \frac{1}{\norm{\mathbf{a}}^2}$, with $d^* = \frac{1}{2\norm{\mathbf{a}}^2}$. The primal problem asks for the point of the half-space closest to $\mathbf{0}$; it lies on the hyperplane $\mathbf{a}^\top\mathbf{x} = 1$, at the distance $\frac{|0 - 1|}{\norm{\mathbf{a}}}$ (Lecture~2), so $p^* = \frac{1}{2\norm{\mathbf{a}}^2} = d^*$, attained at $\mathbf{x}^* = \mu^*\mathbf{a} = \frac{\mathbf{a}}{\norm{\mathbf{a}}^2}$.
+    \item Row 2 $-$ $2 \cdot$ row 1 gives $(0, 1, 1)$; row 3 needs no change in the first step (its first entry is $0$); then row 3 $-$ $3 \cdot$ row 2 gives $(0, 0, 1)$. So
+    \[L = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 3 & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{pmatrix}, \qquad \det(A) = 1 \cdot 1 \cdot 1 = 1.\]
+    $L\mathbf{y} = \mathbf{b}$: $y_1 = 1$, $y_2 = 3 - 2 = 1$, $y_3 = 7 - 3 = 4$. $U\mathbf{x} = \mathbf{y}$: $x_3 = 4$, $x_2 = 1 - 4 = -3$, $x_1 = 1 - 2 \cdot (-3) = 7$. So $\mathbf{x} = (7, -3, 4)^\top$; check: $A\mathbf{x} = (7 - 6, \ 14 - 15 + 4, \ -9 + 16)^\top = (1, 3, 7)^\top$.
+    \item $L\mathbf{y} = \mathbf{e}_3$ gives $\mathbf{y} = (0, 0, 1)^\top$, and $U\mathbf{z} = \mathbf{y}$ gives $z_3 = 1$, $z_2 = -1$, $z_1 = 2$: $A^{-1}\mathbf{e}_3 = (2, -1, 1)^\top$. Check: $A(2, -1, 1)^\top = (2 - 2, \ 4 - 5 + 1, \ -3 + 4)^\top = (0, 0, 1)^\top$. Each new right-hand side costs one forward and one back substitution, about $n^2$ operations each, instead of the about $\frac{2}{3}n^3$ of a new decomposition.
+    \item $\mathbf{u}^\top\mathbf{u} = 3$, so $(I + \mathbf{u}\mathbf{u}^\top)^{-1} = I - \frac{1}{4}\mathbf{u}\mathbf{u}^\top$ (the matrix with $\frac{3}{4}$ on the diagonal and $-\frac{1}{4}$ elsewhere), and $\det(I + \mathbf{u}\mathbf{u}^\top) = 1 + \mathbf{u}^\top\mathbf{u} = 4$. Then $\mathbf{x} = (4, 0, 0)^\top - \frac{1}{4} \cdot 4\,\mathbf{u} = (3, -1, -1)^\top$. Check: $(I + \mathbf{u}\mathbf{u}^\top)\mathbf{x} = \mathbf{x} + (\mathbf{u}^\top\mathbf{x})\mathbf{u} = (3, -1, -1)^\top + 1 \cdot (1, 1, 1)^\top = (4, 0, 0)^\top$.
+    \item $(\lambda I + \mathbf{x}\mathbf{x}^\top)\frac{\mathbf{x}}{\lambda + \mathbf{x}^\top\mathbf{x}} = \frac{\lambda\mathbf{x} + \mathbf{x}(\mathbf{x}^\top\mathbf{x})}{\lambda + \mathbf{x}^\top\mathbf{x}} = \mathbf{x}$. The matrix $\lambda I + \mathbf{x}\mathbf{x}^\top$ is invertible (its eigenvalues are $\lambda$ and $\lambda + \norm{\mathbf{x}}^2 > 0$), so multiplying by its inverse gives the claim.
+\end{enumerate}
+
+\subsection*{Problem \ref{pr:sfin-convolution}}
+\begin{enumerate}[label=(\alph*)]
+    \item $C_{jk} = c_{j - k}$:
+    \[C = \begin{pmatrix} 2 & 1 & 0 & 1 \\ 1 & 2 & 1 & 0 \\ 0 & 1 & 2 & 1 \\ 1 & 0 & 1 & 2 \end{pmatrix}.\]
+    $\hat c_m = 2 + \omega^{-m} + \omega^{-3m} = 2 + i^{-m} + i^{m} = 2 + 2\cos\frac{\pi m}{2}$, so $(\hat c_0, \hat c_1, \hat c_2, \hat c_3) = (4, 2, 0, 2)$.
+    \item $C\mathbf{f}_0 = 4\mathbf{f}_0$ (every row sums to $4$); $C\mathbf{f}_2 = \mathbf{0}$ (each entry is $\pm(2 - 1 - 1)$); $C\mathbf{g} = (2, 0, -2, 0)^\top = 2\mathbf{g}$ and $C\mathbf{h} = (0, 2, 0, -2)^\top = 2\mathbf{h}$. The eigenvalues are $4, 0, 2, 2$, so $\rank C = 3$, the null space is $\Span\{\mathbf{f}_2\}$, and $C$ is not invertible: the convolution destroys the fastest oscillation.
+    \item The four vectors are pairwise orthogonal, so the coefficient of $\mathbf{v}$ is $\frac{\mathbf{x}^\top\mathbf{v}}{\mathbf{v}^\top\mathbf{v}}$. $\mathbf{x} = 2\mathbf{f}_0 + \mathbf{f}_2$, so $C\mathbf{x} = 2 \cdot 4\mathbf{f}_0 + 0 = (8, 8, 8, 8)^\top$. $\mathbf{y} = \mathbf{f}_0 + \mathbf{f}_2 + 2\mathbf{g}$ (check: $(1 + 1 + 2, \ 1 - 1, \ 1 + 1 - 2, \ 1 - 1) = (4, 0, 0, 0)$), so $C\mathbf{y} = 4\mathbf{f}_0 + 0 + 2 \cdot 2\mathbf{g} = (8, 4, 0, 4)^\top$. Directly, $C\mathbf{y}$ is $4$ times the first column of $C$: $(8, 4, 0, 4)^\top$.
+    \item $\hat c_m = a + 2\cos\frac{\pi m}{2}$: the eigenvalues are $a + 2$, $a$, $a - 2$, $a$ (for $m = 0, 1, 2, 3$), with the same eigenvectors as in (b). The convolution is invertible if and only if no eigenvalue is $0$, i.e., $a \notin \{-2, 0, 2\}$.
+\end{enumerate}
+
+\subsection*{Problem \ref{pr:sfin-lsq}}
+\begin{enumerate}[label=(\alph*)]
+    \item $X = \begin{pmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 3 \end{pmatrix}^\top$, $\mathbf{y} = (1, 2, 2, 4)^\top$, $X^\top X = \begin{pmatrix} 4 & 6 \\ 6 & 14 \end{pmatrix}$ and $X^\top\mathbf{y} = (9, 18)^\top$. With $\det(X^\top X) = 20$,
+    \[\mathbf{w} = \frac{1}{20}\begin{pmatrix} 14 & -6 \\ -6 & 4 \end{pmatrix}\begin{pmatrix} 9 \\ 18 \end{pmatrix} = \frac{1}{20}\begin{pmatrix} 18 \\ 18 \end{pmatrix} = \begin{pmatrix} 0.9 \\ 0.9 \end{pmatrix}:\]
+    the line is $y = 0.9 + 0.9t$.
+    \item $X\mathbf{w} = (0.9, 1.8, 2.7, 3.6)^\top$ and $\mathbf{r} = (0.1, 0.2, -0.7, 0.4)^\top$. $X^\top\mathbf{r} = (0.1 + 0.2 - 0.7 + 0.4, \ 0.2 - 1.4 + 1.2)^\top = (0, 0)^\top$: the residual is orthogonal to both columns, hence to $\col(X)$, so $X\mathbf{w}$ is the orthogonal projection of $\mathbf{y}$ onto $\col(X)$.
+    \item The distance is $\norm{\mathbf{r}} = \sqrt{0.01 + 0.04 + 0.49 + 0.16} = \sqrt{0.7} \approx 0.84$. The prediction at $t = 4$ is $0.9 + 3.6 = 4.5$.
+    \item $R(3, 4)^\top = (3\cos\theta - 4\sin\theta, \ 3\sin\theta + 4\cos\theta)^\top = (5, 0)^\top$. The second entry gives $\tan\theta = -\frac{4}{3}$, and the first one $\cos\theta = \frac{3}{5}$, $\sin\theta = -\frac{4}{5}$:
+    \[R = \frac{1}{5}\begin{pmatrix} 3 & 4 \\ -4 & 3 \end{pmatrix}.\]
+    Check: $R(3, 4)^\top = \frac{1}{5}(9 + 16, -12 + 12)^\top = (5, 0)^\top$, $R^\top R = \frac{1}{25}\begin{pmatrix} 25 & 0 \\ 0 & 25 \end{pmatrix} = I$ and $\det R = \frac{9 + 16}{25} = 1$.
+\end{enumerate}
+
+\subsection*{Problem \ref{pr:sfin-derivatives}}
+\begin{enumerate}[label=(\alph*)]
+    \item $\sigma(x) = (1 + e^{-x})^{-1}$ gives $\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)(1 - \sigma(x))$, since $1 - \sigma(x) = \frac{e^{-x}}{1 + e^{-x}}$. Then $\sigma'' = \sigma'(1 - \sigma) - \sigma\sigma' = \sigma'(1 - 2\sigma)$, and $\sigma''(0) = \frac{1}{4}(1 - 1) = 0$. With $\sigma(0) = \frac{1}{2}$ and $\sigma'(0) = \frac{1}{4}$, $T_2(x) = \frac{1}{2} + \frac{x}{4}$, and $\sigma(0.2) \approx 0.55$ (exactly $0.5498\ldots$).
+    \item $\nabla f(x, y) = \frac{1}{1 + x^2 + y^2}(2x, 2y)^\top$, so $\nabla f(1, 1) = (\frac{2}{3}, \frac{2}{3})^\top$. The fastest increase is in the direction $\frac{1}{\sqrt2}(1, 1)^\top$, at the rate $\norm{\nabla f(1, 1)} = \frac{2\sqrt2}{3} \approx 0.94$. The rate is $0$ in the directions $\pm\frac{1}{\sqrt2}(1, -1)^\top$, orthogonal to the gradient; they are tangent to the level set $\{x^2 + y^2 = 2\}$, the circle through $(1, 1)$.
+    \item $DF(x, y) = \begin{pmatrix} 1 & -2y \\ 2y & 2x \end{pmatrix}$, $DF(1, 1) = \begin{pmatrix} 1 & -2 \\ 2 & 2 \end{pmatrix}$, and $\det DF(1, 1) = 2 + 4 = 6$: small areas near $(1, 1)$ are multiplied by about $6$. $F(1.1, 0.9) \approx F(1, 1) + DF(1, 1)(0.1, -0.1)^\top = (0, 2)^\top + (0.3, 0)^\top = (0.3, 2)^\top$; exactly, $F(1.1, 0.9) = (1.1 - 0.81, \ 1.98)^\top = (0.29, 1.98)^\top$.
+    \item $\mathbf{x}(0) = (1, 1)^\top$ and $\mathbf{x}'(t) = (1, -1)^\top$, so $\frac{d}{dt}F(\mathbf{x}(t))\big|_{t = 0} = DF(1, 1)(1, -1)^\top = (1 + 2, \ 2 - 2)^\top = (3, 0)^\top$. Directly: $F(\mathbf{x}(t)) = \big(1 + t - (1 - t)^2, \ 2(1 + t)(1 - t)\big) = (3t - t^2, \ 2 - 2t^2)$, with the derivative $(3 - 2t, -4t)$, which is $(3, 0)$ at $t = 0$.
+\end{enumerate}
+
+\subsection*{Problem \ref{pr:sfin-topology}}
+\begin{enumerate}[label=(\alph*)]
+    \item $B_\infty((1, 1)^\top, 1) = \{\mathbf{x} : |x_1 - 1| < 1, \ |x_2 - 1| < 1\}$ is the open square $(0, 2) \times (0, 2)$. $\max_i|x_i|^2 \leq x_1^2 + x_2^2 \leq 2\max_i|x_i|^2$ gives $\norm{\mathbf{x}}_\infty \leq \norm{\mathbf{x}} \leq \sqrt2\norm{\mathbf{x}}_\infty$. Hence $B_2(\mathbf{a}, r) \subseteq B_\infty(\mathbf{a}, r)$ and $B_\infty(\mathbf{a}, \frac{r}{\sqrt2}) \subseteq B_2(\mathbf{a}, r)$: every ball of one norm around a point contains a ball of the other norm around the same point, so a set is open for one norm if and only if it is open for the other.
+    \item $f$ is a polynomial, hence continuous. $\{xy > 1\} = f^{-1}\big((1, \infty)\big)$ is open, and $\{xy = 1\} = f^{-1}(\{1\})$ is closed. $K$ is the intersection of the closed sets $f^{-1}([1, \infty))$, $\{0 \leq x \leq 2\}$ and $\{0 \leq y \leq 2\}$, so it is closed, and it is bounded; by Heine--Borel, it is compact. $\{xy \geq 1\}$ is closed but unbounded (it contains $(t, \frac{1}{t})$ for all $t > 0$), so it is not compact.
+    \item The disk is closed and bounded, hence compact, and $g$ is continuous, so $g$ attains a maximum (extreme value theorem). By Cauchy--Schwarz, $x - y = (1, -1)^\top(x, y) \leq \sqrt2\sqrt{x^2 + y^2} \leq \sqrt2 \cdot \sqrt2 = 2$, with equality at $(1, -1)$: the maximum is $2$. On the open disk, $x - y < 2$, but $g(t, -t) = 2t \to 2$ as $t \to 1$: there is no largest value.
+    \item $\mathbf{x}_1 = (0, 1)$, $\mathbf{x}_2 = (-1, \frac{1}{2})$, $\mathbf{x}_3 = (0, \frac{1}{3})$, $\mathbf{x}_4 = (1, \frac{1}{4})$. The first coordinate cycles through $0, -1, 0, 1$, so the sequence does not converge. The subsequences with $k$ odd, $k = 4m + 2$ and $k = 4m$ converge to $(0, 0)$, $(-1, 0)$ and $(1, 0)$, and every convergent subsequence has one of these three limits. The sequence is bounded, so the Bolzano--Weierstrass theorem guarantees a convergent subsequence.
+\end{enumerate}
+
+\subsection*{Problem \ref{pr:sfin-bonus}}
+\begin{enumerate}[label=(\alph*)]
+    \item The degrees are $1, \frac{7}{4}, \frac{7}{4}, 1$, so
+    \[L = \begin{pmatrix} 1 & -1 & 0 & 0 \\ -1 & \frac{7}{4} & -\frac{3}{4} & 0 \\ 0 & -\frac{3}{4} & \frac{7}{4} & -1 \\ 0 & 0 & -1 & 1 \end{pmatrix}.\]
+    Every row sums to $0$, so $L\mathbf{1} = \mathbf{0}$. For $\mathbf{v} = (2, 1, -1, -2)^\top$: $L\mathbf{v} = (1, \frac{1}{2}, -\frac{1}{2}, -1)^\top$, so $\mathbf{v}^\top L\mathbf{v} = 2 + \frac{1}{2} + \frac{1}{2} + 2 = 5$, and $\sum w_{ij}(v_i - v_j)^2 = 1 \cdot 1^2 + \frac{3}{4} \cdot 2^2 + 1 \cdot 1^2 = 5$.
+    \item $L(a, b, b, a)^\top = (a - b, \ -a + b, \ -a + b, \ a - b)^\top$, of the same form with $(a, b) \mapsto (a - b, -a + b)$, i.e., the matrix $\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, with the eigenvalues $0$ and $2$. $L(a, b, -b, -a)^\top = \big(a - b, \ -a + \frac{5}{2}b, \ a - \frac{5}{2}b, \ -a + b\big)^\top$, of the same form with the matrix $\begin{pmatrix} 1 & -1 \\ -1 & \frac{5}{2} \end{pmatrix}$, with trace $\frac{7}{2}$ and determinant $\frac{3}{2}$, so the eigenvalues $\frac{1}{2}$ and $3$. The eigenvalues of $L$ are $0, \frac{1}{2}, 2, 3$.
+    \item For $\lambda = \frac{1}{2}$: $a - b = \frac{1}{2}a$ gives $b = \frac{a}{2}$, so $\mathbf{v} = (2, 1, -1, -2)^\top$ (and indeed $L\mathbf{v} = \frac{1}{2}\mathbf{v}$ by (a)). The signs split the vertices into $\{1, 2\}$ and $\{3, 4\}$: the weak edge $\{2, 3\}$ is cut.
+    \item For $\varepsilon = 0$, $L$ is block diagonal with two blocks $\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, so its eigenvalues are $0, 0, 2, 2$. The eigenvalue $0$ has multiplicity $2$, the number of connected components $\{1, 2\}$ and $\{3, 4\}$; the indicator vectors of the components span its eigenspace.
 \end{enumerate}
 
 \end{document}
