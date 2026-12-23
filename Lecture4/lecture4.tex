@@ -1619,7 +1619,7 @@ Squares of Gaussians, such as the terms of a squared norm $\norm{\mathbf{g}}^2 =
     (1) By Chernoff, $P(X - \E X \geq t) \leq \exp(-\lambda t + \lambda^2\nu^2/2)$ for $0 < \lambda \leq \frac{1}{\alpha}$. If $\frac{t}{\nu^2} \leq \frac{1}{\alpha}$, take $\lambda = \frac{t}{\nu^2}$, which gives $e^{-t^2/(2\nu^2)}$. Otherwise $t > \frac{\nu^2}{\alpha}$; take $\lambda = \frac{1}{\alpha}$, which gives $\exp(-\frac{t}{\alpha} + \frac{\nu^2}{2\alpha^2}) \leq \exp(-\frac{t}{2\alpha})$. (2) As in Proposition~\ref{prop:sub-gaussian}, for $|\lambda| \leq \frac{1}{\max_i\alpha_i}$. (3) For $\lambda < \frac{1}{2}$, $\E[e^{\lambda g^2}] = \frac{1}{\sqrt{1 - 2\lambda}}$, so $\E[e^{\lambda(g^2 - 1)}] = \frac{e^{-\lambda}}{\sqrt{1 - 2\lambda}}$, and one checks (by comparing Taylor expansions of the logarithms) that this is at most $e^{2\lambda^2}$ for $|\lambda| \leq \frac{1}{4}$.
 \end{proof}
 
-When the summands are bounded and have a small variance, Hoeffding's inequality, which only uses the range, is far from sharp. Bernstein's inequality uses the variance.
+When the summands are bounded and have a small variance, Hoeffding's inequality, which only uses the interval $[a, b]$ containing the values, is far from sharp. Bernstein's inequality uses the variance.
 
 \begin{theorem}[Bernstein's inequality]\label{thm:bernstein}
     Let $X_1, \ldots, X_n$ be independent with $\E X_i = 0$, $|X_i| \leq M$ and $\sum_i \E[X_i^2] = v$. Then for all $t \geq 0$,
