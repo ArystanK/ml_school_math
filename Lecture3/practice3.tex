@@ -28,6 +28,7 @@
 \DeclareMathOperator{\curl}{curl}
 \DeclareMathOperator{\softmax}{softmax}
 \DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\vol}{vol}
 
 \begin{document}
 
@@ -676,6 +677,132 @@
     \end{enumerate}
 \end{problem}
 
+\section{The Riemann Integral}
+
+\begin{problem}\label{pr:riemann-sums}
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $P_N$ be the partition of $[0, 1]$ into $N$ intervals of length $\frac{1}{N}$. Use $\sum_{k=1}^N k^3 = \frac{N^2(N + 1)^2}{4}$ to compute the lower and upper sums $L(f, P_N)$ and $U(f, P_N)$ of $f(x) = x^3$, and show that $\int_0^1 x^3\, dx = \frac{1}{4}$.
+        \item Let $f$ be Riemann integrable on $[a, b]$, and let $g$ agree with $f$ except at one point $c$. Show that $g$ is Riemann integrable with the same integral. (Hint: compare $U(g, P)$ with $U(f, P)$.) So changing a function at finitely many points does not change its integral.
+        \item Write each limit as an integral, and evaluate it:
+        \[\lim_{n \to \infty}\frac{1}{n}\sum_{k=1}^n \sqrt{\frac{k}{n}}, \qquad \lim_{n \to \infty}\sum_{k=1}^n \frac{n}{n^2 + k^2}, \qquad \lim_{n \to \infty}\sum_{k=1}^n \frac{1}{n + k}, \qquad \lim_{n \to \infty}\frac{1}{n}\sum_{k=1}^n \sin\frac{k\pi}{n}.\]
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:ftc}
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the derivatives of $F(x) = \int_0^{x^2} \cos(t^2)\, dt$ and $G(x) = \int_x^{2x} e^{-t^2}\, dt$.
+        \item Let $f$ be continuous with $\int_0^x f(t)\, dt = x^2\sin(\pi x)$ for all $x$. Compute $f(\frac{1}{2})$ and $f(1)$.
+        \item Find the local maxima and minima of $F(x) = \int_0^x (t - 1)(t - 3)e^{-t^2}\, dt$.
+        \item What is wrong with the computation $\int_{-1}^1 \frac{dx}{x^2} = \big[-\frac{1}{x}\big]_{-1}^1 = -2$?
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:substitution}
+    Compute with a substitution:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_0^1 x(1 + x^2)^5\, dx$;
+        \item $\displaystyle\int_1^e \frac{(\log x)^2}{x}\, dx$;
+        \item $\displaystyle\int_0^{\pi/2} \frac{\cos x}{1 + \sin^2 x}\, dx$;
+        \item $\displaystyle\int_0^1 \frac{x}{1 + x^4}\, dx$;
+        \item $\displaystyle\int_e^{e^2} \frac{dx}{x\log x}$;
+        \item $\displaystyle\int_0^{\pi/2} \sin x\, e^{\cos x}\, dx$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:by-parts}
+    Compute by integration by parts:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_0^\pi x\sin x\, dx$;
+        \item $\displaystyle\int_1^e x^2\log x\, dx$;
+        \item $\displaystyle\int_0^1 \arctan x\, dx$ (Hint: integrate $1 \cdot \arctan x$);
+        \item $\displaystyle\int_0^{\pi/2} e^{2x}\cos x\, dx$ (Hint: integrate by parts twice, and solve for the integral);
+        \item $\displaystyle\int_1^e (\log x)^2\, dx$;
+        \item $\displaystyle\int_0^\pi x^2\cos x\, dx$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:partial-fractions}
+    Compute with partial fractions:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_2^3 \frac{dx}{x^2 - 1}$;
+        \item $\displaystyle\int_0^1 \frac{x + 3}{(x + 1)(x + 2)}\, dx$;
+        \item $\displaystyle\int_1^2 \frac{dx}{x^2(x + 1)}$;
+        \item $\displaystyle\int_0^1 \frac{dx}{x^2 + 2x + 5}$ (Hint: complete the square);
+        \item $\displaystyle\int_0^1 \frac{x^3 + x + 1}{x^2 + 1}\, dx$ (Hint: divide the polynomials first);
+        \item $\displaystyle\int_1^\infty \frac{dx}{x(x^2 + 1)}$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:trig-sub}
+    Compute with a trigonometric or hyperbolic substitution:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_0^3 \sqrt{9 - x^2}\, dx$, and explain the result geometrically;
+        \item $\displaystyle\int_0^1 \frac{x^2}{\sqrt{4 - x^2}}\, dx$;
+        \item $\displaystyle\int_0^1 \frac{dx}{(1 + x^2)^2}$;
+        \item $\displaystyle\int_0^1 \sqrt{1 + x^2}\, dx$;
+        \item $\displaystyle\int_2^4 \frac{dx}{x\sqrt{x^2 - 4}}$;
+        \item $\displaystyle\int_0^2 \sqrt{4x - x^2}\, dx$ (Hint: complete the square first).
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:trig-integrals}
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $\int_0^{\pi/2} \sin^2 x\cos^2 x\, dx$ and $\int_0^{\pi/2} \sin^3 x\cos^2 x\, dx$.
+        \item Let $m, n \geq 1$ be integers. Show that $\int_0^{2\pi} \sin(mx)\sin(nx)\, dx$ is $\pi$ for $m = n$ and $0$ for $m \neq n$, and that $\int_0^{2\pi} \sin(mx)\cos(nx)\, dx = 0$. (Hint: write the products as sums.) These relations are the basis of Fourier series.
+        \item (The Weierstrass substitution.) Let $t = \tan\frac{x}{2}$. Show that $\sin x = \frac{2t}{1 + t^2}$, $\cos x = \frac{1 - t^2}{1 + t^2}$ and $dx = \frac{2\, dt}{1 + t^2}$, and use this to compute $\int_0^{\pi/2} \frac{dx}{2 + \cos x}$.
+        \item Show that $\frac{d}{dx}\log(\sec x + \tan x) = \sec x$, where $\sec x = \frac{1}{\cos x}$, and compute $\int_0^{\pi/4} \sec x\, dx$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:improper}
+    Decide whether the improper integrals converge, and compute those that do:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_0^\infty e^{-3x}\, dx$;
+        \item $\displaystyle\int_1^\infty \frac{dx}{x^{1.01}}$;
+        \item $\displaystyle\int_0^1 \log x\, dx$;
+        \item $\displaystyle\int_0^1 \frac{dx}{\sqrt{x(1 - x)}}$ (Hint: $x = \sin^2\theta$);
+        \item $\displaystyle\int_{-\infty}^\infty \frac{dx}{1 + x^2}$;
+        \item $\displaystyle\int_0^\infty \frac{dx}{e^x + e^{-x}}$;
+        \item $\displaystyle\int_0^\infty x^3e^{-x^2}\, dx$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:comparison}
+    Decide which of the integrals converge, by comparison with integrals that you know, without computing them:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_1^\infty \frac{\sin^2 x}{x^2}\, dx$;
+        \item $\displaystyle\int_1^\infty \frac{dx}{\sqrt{x^3 + 1}}$;
+        \item $\displaystyle\int_0^1 \frac{dx}{e^x - 1}$;
+        \item $\displaystyle\int_0^{\pi/2} \frac{dx}{\sqrt{\sin x}}$ (Hint: $\sin x \geq \frac{2x}{\pi}$ on $[0, \frac{\pi}{2}]$, by concavity);
+        \item $\displaystyle\int_0^\infty x^{10}e^{-x}\, dx$ (and compute this one with the Gamma function);
+        \item $\displaystyle\int_2^\infty \frac{dx}{\log x}$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:symmetry}
+    Use symmetries and substitutions such as $x \mapsto -x$, $x \mapsto \frac{\pi}{2} - x$ and $x \mapsto \pi - x$ to compute:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_{-1}^1 \big(x^5\cos x + \sqrt{1 - x^2}\big)\, dx$;
+        \item $\displaystyle\int_0^{\pi/2} \frac{\sin x}{\sin x + \cos x}\, dx$;
+        \item $\displaystyle\int_0^{\pi/2} \frac{dx}{1 + (\tan x)^{\sqrt{2}}}$;
+        \item $\displaystyle\int_0^\pi \frac{x\sin x}{1 + \cos^2 x}\, dx$;
+        \item $\displaystyle\int_0^{\pi/2} \log(\sin x)\, dx$. (Show that it converges and equals $\int_0^{\pi/2} \log(\cos x)\, dx$, and add the two, using $\sin x\cos x = \frac{1}{2}\sin 2x$.)
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:mixed}
+    Choose a method, and compute:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\int_0^3 |x^2 - 1|\, dx$;
+        \item $\displaystyle\int_0^1 e^{\sqrt{x}}\, dx$;
+        \item $\displaystyle\int_0^1 x\arctan x\, dx$;
+        \item $\displaystyle\int_0^{\log 2} \sqrt{e^x - 1}\, dx$;
+        \item $\displaystyle\int_1^2 \frac{\log x}{x^2}\, dx$;
+        \item $\displaystyle\int_0^1 \frac{dx}{1 + e^x}$;
+        \item $\displaystyle\int_1^4 \frac{dx}{\sqrt{x}(1 + \sqrt{x})}$.
+    \end{enumerate}
+\end{problem}
+
 \section{Multiple Integrals and the Divergence Theorem}
 
 \begin{problem}[\mandatory]\label{pr:fubini-practice}
@@ -736,6 +863,171 @@
         \item Show that $\Div F = 0$.
         \item Show that the flux of $F$ out of every sphere $\norm{\mathbf{x}} = R$ is $4\pi$. (The sphere has the area $4\pi R^2$.)
         \item Why does this not contradict the divergence theorem? What is the flux out of the region between two spheres around the origin?
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:polar-drill}
+    Compute in polar coordinates:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\iint_D e^{-(x^2 + y^2)}\, dx\, dy$ for the disk $D$ of radius $3$ around the origin;
+        \item $\iint_A \sqrt{x^2 + y^2}\, dx\, dy$ for the annulus $A = \{(x, y) : 1 \leq x^2 + y^2 \leq 9\}$;
+        \item $\iint_D x^2\, dx\, dy$ for the unit disk $D$ (Hint: by symmetry, it equals $\iint_D y^2\, dx\, dy$);
+        \item $\iint_H y\, dx\, dy$ for the upper half $H = \{(x, y) : x^2 + y^2 \leq 1, \ y \geq 0\}$ of the unit disk, and the center of mass of $H$;
+        \item the area enclosed by the cardioid $r = 1 + \cos\varphi$, $0 \leq \varphi \leq 2\pi$;
+        \item $\displaystyle\iint_{\mathbb{R}^2} \frac{dx\, dy}{(1 + x^2 + y^2)^2}$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:spherical}
+    Use spherical coordinates $(r\sin\theta\cos\varphi, \, r\sin\theta\sin\varphi, \, r\cos\theta)$, with the Jacobian determinant $r^2\sin\theta$, to compute:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\int_B \norm{\mathbf{x}}^2\, d\mathbf{x}$ for the unit ball $B$ in $\mathbb{R}^3$, and the average of $\norm{\mathbf{x}}^2$ over $B$;
+        \item the volume of the ``ice cream cone'' $\{(x, y, z) : x^2 + y^2 + z^2 \leq 1, \ z \geq \sqrt{x^2 + y^2}\}$;
+        \item $\int_{\mathbb{R}^3} e^{-\norm{\mathbf{x}}^2}\, d\mathbf{x}$. Compare the result with the product of three one-dimensional Gaussian integrals.
+    \end{enumerate}
+\end{problem}
+
+\section{Measure and the Lebesgue Integral}
+
+\begin{problem}[\mandatory]\label{pr:sigma-algebras}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that every $\sigma$-algebra contains $\emptyset$, and that it is closed under countable intersections and under differences $A \setminus B$.
+        \item Let $\Omega = \{1, 2, 3, 4\}$. List the elements of the $\sigma$-algebra generated by $\{1\}$ and $\{2\}$. Which partition of $\Omega$ does it come from?
+        \item Is the union of two $\sigma$-algebras on the same set always a $\sigma$-algebra? Prove it, or give a counterexample.
+        \item Show that the Borel $\sigma$-algebra of $\mathbb{R}$ is generated by the compact intervals $[a, b]$ with rational endpoints $a < b$. (Hint: every open subset of $\mathbb{R}$ is a union of open intervals with rational endpoints.)
+        \item Show that every countable subset of $\mathbb{R}$, every closed subset, and the set of irrational numbers are Borel sets.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:measure-props}
+    Let $(\Omega, \mathcal{F}, \mu)$ be a measure space.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $\mu(A \cup B) + \mu(A \cap B) = \mu(A) + \mu(B)$ for all measurable sets $A$ and $B$.
+        \item Continuity from above needs a set of finite measure: find Borel sets $A_1 \supseteq A_2 \supseteq \cdots$ in $\mathbb{R}$ with $\lambda(A_k) = \infty$ for all $k$ and $\bigcap_k A_k = \emptyset$.
+        \item (The Borel--Cantelli lemma.) Let $A_1, A_2, \ldots$ be measurable with $\sum_k \mu(A_k) < \infty$. Show that the set of points that lie in infinitely many $A_k$, which is $\bigcap_{n \geq 1}\bigcup_{k \geq n} A_k$, has measure $0$.
+        \item Show that for almost every $x \in [0, 1]$, the inequality $\big|x - \frac{p}{q}\big| < \frac{1}{q^3}$ has only finitely many solutions with integers $p$ and $q \geq 1$. (Hint: let $A_q$ be the set of $x \in [0, 1]$ for which there is such a $p$. Show that $\lambda(A_q) \leq \frac{2(q + 1)}{q^3}$, and apply (c).)
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:null-sets}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that every countable subset of $\mathbb{R}$ has Lebesgue measure $0$, and that a countable union of null sets is a null set.
+        \item Let $q_1, q_2, \ldots$ be an enumeration of the rational numbers, and let $\varepsilon > 0$. Show that $U = \bigcup_k (q_k - \varepsilon2^{-k}, \, q_k + \varepsilon2^{-k})$ is an open set that contains all rational numbers, with $\lambda(U) \leq 2\varepsilon$. Why is $U \neq \mathbb{R}$, although every real number is a limit of rational numbers?
+        \item Let $f$ and $g$ be continuous functions on $\mathbb{R}$ with $f = g$ almost everywhere with respect to $\lambda$. Show that $f = g$ everywhere. Does this also hold for the Dirac measure $\delta_0$ instead of $\lambda$?
+        \item Let $f$ be integrable with $\int_A f\, d\mu = 0$ for every measurable set $A$. Show that $f = 0$ almost everywhere.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:cantor}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $\frac{1}{4}$ lies in the Cantor set, although it is not an endpoint of any of the intervals that remain after finitely many steps of the construction. (Hint: write $\frac{1}{4}$ in base $3$.)
+        \item (A fat Cantor set.) Start with $[0, 1]$, and in step $k = 1, 2, \ldots$, remove an open interval of length $4^{-k}$ from the middle of each of the $2^{k-1}$ closed intervals that remain. Show that this is possible, since the remaining intervals before step $k$ have the length $\frac{2^{k-1} + 1}{2^{2k-1}} > 4^{-k}$, and that the set $F$ that remains in the end is closed, contains no interval and has $\lambda(F) = \frac{1}{2}$.
+        \item Show that for every partition $P$ of $[0, 1]$, $L(\mathbf{1}_F, P) = 0$ and $U(\mathbf{1}_F, P) \geq \frac{1}{2}$. So $\mathbf{1}_F$ is not Riemann integrable, while its Lebesgue integral is $\frac{1}{2}$. Where is $\mathbf{1}_F$ discontinuous?
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:borel-sets}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that every closed set $F \subseteq \mathbb{R}^n$ is a $G_\delta$ set, i.e., a countable intersection of open sets, and that every open set is an $F_\sigma$ set, i.e., a countable union of closed sets. (Hint: $\{\mathbf{x} : d(\mathbf{x}, F) < \frac{1}{m}\}$, where $d(\mathbf{x}, F) = \inf_{\mathbf{y} \in F}\norm{\mathbf{x} - \mathbf{y}}$.)
+        \item For $x \in [0, 1)$, let $d_j(x) = \lfloor 10^jx\rfloor - 10\lfloor 10^{j-1}x\rfloor$ be its $j$-th decimal digit. Show that the set $A$ of the numbers $x \in [0, 1)$ none of whose digits is $7$ is a Borel set, and that $\lambda(A) = 0$.
+        \item Show that the set of the numbers $x \in [0, 1)$ with only finitely many digits $7$ is a null set. (Hint: it is a countable union of scaled and translated copies of $A$.) So almost every number has infinitely many digits $7$.
+        \item Let $f: \mathbb{R} \to \mathbb{R}$ be any function, and let $\omega(x) = \inf_{\delta > 0}\sup\{|f(y) - f(z)| : |y - x| < \delta, \ |z - x| < \delta\}$ be its oscillation at $x$. Show that the sets $\{x : \omega(x) < \frac{1}{m}\}$ are open, and conclude that the set of points at which $f$ is continuous is a $G_\delta$ set.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:outer-measure}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show from the definition of the Lebesgue outer measure $\lambda^*$ that $\lambda^*(\mathbb{Q} \cap [0, 1]) = 0$, and conclude that the set of irrational numbers in $[0, 1]$ has the outer measure $1$.
+        \item Let $A \subseteq \mathbb{R}$ with $\lambda^*(A) = 0$. Show that $A \times \mathbb{R}$ is a null set in $\mathbb{R}^2$.
+        \item Show that $\lambda^*$ does not change if the half-open boxes in its definition are replaced by open boxes, or by closed boxes.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:caratheodory}
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $A \subseteq \mathbb{R}^n$ satisfy $\lambda^*(Q \cap A) + \lambda^*(Q \setminus A) = \vol(Q)$ for every half-open box $Q$. Show that $A$ is Lebesgue measurable: it suffices to check Carath\'eodory's condition for boxes.
+        \item On $\Omega = \{1, 2, 3\}$, let $\mu^*(\emptyset) = 0$, $\mu^*(\Omega) = 2$, and $\mu^*(A) = 1$ for all other sets $A$. Show that $\mu^*$ is an outer measure, and find the $\mu^*$-measurable sets.
+        \item On $\Omega = \mathbb{R}$, let $\mu^*(A) = 0$ for countable sets $A$ and $\mu^*(A) = 1$ for uncountable sets $A$. Show that $\mu^*$ is an outer measure, and that the $\mu^*$-measurable sets are the sets $A$ for which $A$ or $A^c$ is countable.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:separated-sets}
+    Let $A, B \subseteq \mathbb{R}^n$ have a positive distance $d = \inf\{\norm{\mathbf{a} - \mathbf{b}} : \mathbf{a} \in A, \ \mathbf{b} \in B\} > 0$. Show that $\lambda^*(A \cup B) = \lambda^*(A) + \lambda^*(B)$, although $A$ and $B$ need not be Lebesgue measurable. (Hint: cutting a half-open box into smaller half-open boxes does not change the total volume, so in a cover of $A \cup B$, all boxes may be assumed to have diameters less than $d$.) Conclude that $\lambda^*(K_1 \cup K_2) = \lambda^*(K_1) + \lambda^*(K_2)$ for disjoint compact sets $K_1$ and $K_2$.
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:lebesgue-linear}
+    Use $\lambda(T(A)) = |\det T|\,\lambda(A)$ for invertible linear maps $T$ to answer the following.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the area of the parallelogram spanned by $(2, 1)$ and $(1, 3)$, and of the triangle with the vertices $(0, 0)$, $(2, 1)$ and $(1, 3)$.
+        \item Compute the area of the image of the unit disk under the shear $(x, y) \mapsto (x + 3y, y)$. Is the image a disk?
+        \item Show that $\lambda(rA) = r^n\lambda(A)$ for $r > 0$ and every Borel set $A \subseteq \mathbb{R}^n$. Which fraction of the volume of the unit ball in $\mathbb{R}^n$ lies within distance $0.01$ of its boundary sphere? Evaluate it for $n = 3$, $n = 100$ and $n = 1000$.
+        \item Show that the simplex $\{\mathbf{x} \in \mathbb{R}^n : x_i \geq 0, \ x_1 + \cdots + x_n \leq 1\}$ has the volume $\frac{1}{n!}$. (Hint: by (c), its slice at $x_n = t$ is a scaled simplex in $\mathbb{R}^{n-1}$; use Fubini's theorem and induction on $n$.) Conclude that the simplex with the vertices $\mathbf{0}, \mathbf{v}_1, \ldots, \mathbf{v}_n$ has the volume $\frac{1}{n!}|\det(\mathbf{v}_1 \ \cdots \ \mathbf{v}_n)|$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:pushforward}
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $T(x) = 2x$ on $\mathbb{R}$. Show that the image measure $T_*\lambda$ is $\frac{1}{2}\lambda$. What is the image of $\lambda$ under $T(x) = ax + b$ with $a \neq 0$?
+        \item Let $T(x) = x^2$ on $[0, 1]$, with the Lebesgue measure $\lambda$ on $[0, 1]$. Show that $(T_*\lambda)([0, y]) = \int_0^y \frac{ds}{2\sqrt{s}}$ for $0 \leq y \leq 1$, so that $T_*\lambda$ has the density $\frac{1}{2\sqrt{y}}$. Check that $\int g\, d(T_*\lambda) = \int_0^1 g(y)\frac{dy}{2\sqrt{y}}$ for $g(y) = y^3$, by computing both sides.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:lebesgue-compute}
+    Compute the integrals from the definition of the Lebesgue integral, with simple functions and the convergence theorems:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\int_{[0, 3)} \lfloor x\rfloor\, d\lambda(x)$;
+        \item $\int f\, d\mu$ for the counting measure $\mu$ on $\{1, 2, 3, \ldots\}$ and $f(k) = k2^{-k}$;
+        \item $\int_{\mathbb{R}} x^2\, d\mu(x)$ for $\mu = \delta_3 + \lambda_{[0, 1]}$, where $\lambda_{[0, 1]}(A) = \lambda(A \cap [0, 1])$;
+        \item $\int_{[0, 1]} f\, d\lambda$ for $f(x) = x$ for irrational $x$ and $f(x) = 1$ for rational $x$;
+        \item $\int_{(0, 1]} \lfloor x^{-1/2}\rfloor\, d\lambda(x)$. (Hint: write $\lfloor x^{-1/2}\rfloor$ as a series of indicator functions, and use $\sum_k \frac{1}{k^2} = \frac{\pi^2}{6}$.)
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:limits-integrals}
+    Compute the limits, and justify the exchange of the limit and the integral with the monotone or the dominated convergence theorem:
+    \begin{enumerate}[label=(\alph*)]
+        \item $\displaystyle\lim_{n \to \infty}\int_0^\infty \frac{n\sin(x/n)}{x(1 + x^2)}\, dx$ (Hint: $|\sin u| \leq |u|$);
+        \item $\displaystyle\lim_{n \to \infty}\int_0^\infty \frac{e^{-nx}}{\sqrt{x}}\, dx$, and check the answer by computing the integral with the Gamma function;
+        \item $\displaystyle\lim_{n \to \infty}\int_0^1 \frac{nx^{n-1}}{1 + x}\, dx$. The integrands converge to $0$ for $x < 1$, but the limit is not $0$. Why does dominated convergence not apply directly? Substitute $u = x^n$, and then apply it.
+        \item Show that $\displaystyle\int_0^1 \frac{\log(1 + x)}{x}\, dx = \sum_{k=1}^\infty \frac{(-1)^{k+1}}{k^2} = \frac{\pi^2}{12}$, using $\sum_k \frac{1}{k^2} = \frac{\pi^2}{6}$. (Hint: the partial sums of the series $\frac{\log(1 + x)}{x} = 1 - \frac{x}{2} + \frac{x^2}{3} - \cdots$ lie between $0$ and $1$ for $0 < x \leq 1$.)
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:convergence-counterexamples}
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that monotone convergence fails for decreasing sequences: find measurable functions $f_1 \geq f_2 \geq \cdots \geq 0$ on $\mathbb{R}$ with $f_n \to 0$ everywhere and $\int f_n\, d\lambda = \infty$ for all $n$. Show that $\int f_n\, d\mu \to \int \lim_n f_n\, d\mu$ for decreasing $f_n \geq 0$ if $\int f_1\, d\mu < \infty$.
+        \item Show that Fatou's lemma fails without the assumption $f_n \geq 0$.
+        \item Find functions $0 \leq f_n \leq 1$ on $[0, 1]$ for which the inequality of Fatou's lemma is strict.
+        \item (Scheff\'e's lemma.) Let $p, p_1, p_2, \ldots \geq 0$ be measurable with $\int p_n\, d\mu = \int p\, d\mu = 1$ and $p_n \to p$ almost everywhere. Show that $\int |p_n - p|\, d\mu \to 0$. (Hint: $|a - b| = a + b - 2\min(a, b)$.) Conclude that $\int_A p_n\, d\mu \to \int_A p\, d\mu$ uniformly in the measurable set $A$: if densities converge, the probabilities of all events converge uniformly.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[\mandatory]\label{pr:riemann-vs-lebesgue}
+    For each function, decide whether it is Riemann integrable (as a proper or an improper integral) and whether it is Lebesgue integrable, and compute the integrals that exist:
+    \begin{enumerate}[label=(\alph*)]
+        \item the indicator function $\mathbf{1}_{\mathbb{Q}}$ of the rational numbers on $[0, 1]$;
+        \item $\frac{1}{\sqrt{x}}$ on $(0, 1]$;
+        \item $\frac{1}{x}$ on $(0, 1]$;
+        \item the step function $f = \sum_{k \geq 1}\frac{(-1)^{k+1}}{k}\mathbf{1}_{[k - 1, k)}$ on $[0, \infty)$.
+    \end{enumerate}
+    Finally, let $q_1, q_2, \ldots$ be an enumeration of $\mathbb{Q} \cap [0, 1]$, and $f_n = \mathbf{1}_{\{q_1, \ldots, q_n\}}$. Show that each $f_n$ is Riemann integrable with the integral $0$, and that $f_n$ increases to $\mathbf{1}_{\mathbb{Q}}$ on $[0, 1]$. What does this say about a monotone convergence theorem for the Riemann integral?
+\end{problem}
+
+\begin{problem}[$\star$]\label{pr:fubini-fails}
+    \begin{enumerate}[label=(\alph*)]
+        \item For $m, n \geq 1$, let $a_{mn} = 1$ if $m = n$, $a_{mn} = -1$ if $m = n + 1$, and $a_{mn} = 0$ otherwise. Show that $\sum_m\sum_n a_{mn} = 1$ and $\sum_n\sum_m a_{mn} = 0$. Which assumption of the Fubini--Tonelli theorem for counting measures fails?
+        \item Let $\lambda$ be the Lebesgue measure on $[0, 1]$, let $\mu$ be the counting measure on the Borel subsets of $[0, 1]$, and let $D = \{(x, x) : 0 \leq x \leq 1\}$ be the diagonal, a closed set. Show that
+        \[\int\bigg(\int \mathbf{1}_D(x, y)\, d\mu(y)\bigg) d\lambda(x) = 1 \qquad \text{and} \qquad \int\bigg(\int \mathbf{1}_D(x, y)\, d\lambda(x)\bigg) d\mu(y) = 0.\]
+        Which assumption of Tonelli's theorem fails?
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:layer-cake}
+    Let $(\Omega, \mathcal{F}, \mu)$ be a $\sigma$-finite measure space, and let $f: \Omega \to [0, \infty)$ be measurable.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $\int_{\mathbb{R}^2} \frac{d\mathbf{x}}{(1 + \norm{\mathbf{x}}^2)^2}$ with the layer cake formula, and compare with Problem~\ref{pr:polar-drill}.
+        \item Show that $\int f^p\, d\mu = \int_0^\infty pt^{p-1}\mu(\{f > t\})\, dt$ for every $p > 0$.
+        \item Let $\mu(\Omega) < \infty$, and let $\mu(\{f > t\}) \leq \frac{C}{t^2}$ for all $t > 0$. Show that $\int f^p\, d\mu < \infty$ for $0 < p < 2$. Find an example on $(0, 1]$ with the Lebesgue measure for which $\int f^2\, d\lambda = \infty$.
     \end{enumerate}
 \end{problem}
 

@@ -99,61 +99,37 @@ Machine learning is about learning from data, and data is noisy, incomplete and 
     \item stochastic gradient descent uses random mini-batches, and works because averages of many random terms concentrate around their mean;
     \item generative models, such as normalizing flows (Lecture~3), learn probability distributions.
 \end{itemize}
-In this lecture, we build probability theory on measure theory, which treats discrete and continuous distributions, and everything in between, in a single framework. We introduce probability spaces with $\sigma$-algebras and measures, conditional probability and Bayes' theorem, random variables, the Lebesgue integral, expectation and variance, the convergence theorems, densities and the Radon--Nikodym theorem, product measures and the Poisson process, the variance of a neural network layer (which explains the Xavier and He initializations), conditional expectation given a $\sigma$-algebra, conditional independence, graphical models and naive Bayes, moment generating functions, and random vectors with their covariance matrices, where the linear algebra of Lectures~1 and~2 enters. We then study the Gaussian distribution in detail, the modes of convergence, the laws of large numbers and the central limit theorem, Monte Carlo sampling and the convergence of stochastic gradient descent, Markov chains with Markov chain Monte Carlo (Metropolis and Gibbs sampling), the Bellman equations of reinforcement learning, stationary time series with autoregressive models, and martingales, and the concentration inequalities of learning theory, with a first generalization bound. The second half of the lecture is about learning from data: estimation (the method of moments, maximum likelihood, the Cram\'er--Rao bound, sufficiency and the Rao--Blackwell theorem, exponential families and generalized linear models, the empirical CDF and kernel density estimates, and survival analysis with censored data), hypothesis testing (p-values, power, the Neyman--Pearson lemma, $t$-tests and $\chi^2$-tests, standard errors, $t$-tests and heteroscedasticity in linear regression, multiple testing, the bootstrap and permutation tests), the evaluation of models and experiments (cross-validation, classification metrics and ROC curves, and A/B testing with Simpson's paradox), Bayesian inference (including Gaussian processes), information theory (entropy, cross-entropy and the Kullback--Leibler divergence), and latent variable models (Gaussian mixtures, the EM algorithm, $k$-means, probabilistic PCA and variational autoencoders). Finally, we add Gaussian noise to the ordinary differential equations of Lecture~3: Brownian motion, stochastic differential equations and the Ornstein--Uhlenbeck process, and Langevin dynamics, which samples from a distribution by noisy gradient descent and is behind diffusion models.
+In this lecture, we build probability theory on the measure theory and the Lebesgue integral of Lecture~3 (Section~\ref{L3-sec:lebesgue-integral}), which treat discrete and continuous distributions, and everything in between, in a single framework. We introduce probability spaces, conditional probability and Bayes' theorem, random variables, expectation as a Lebesgue integral, variance, the convergence theorems for expectations, densities and the Radon--Nikodym theorem, independence through product measures, the Poisson process, the variance of a neural network layer (which explains the Xavier and He initializations), conditional expectation given a $\sigma$-algebra, conditional independence, graphical models and naive Bayes, moment generating functions, and random vectors with their covariance matrices, where the linear algebra of Lectures~1 and~2 enters. We then study the Gaussian distribution in detail, the modes of convergence, the laws of large numbers and the central limit theorem, Monte Carlo sampling and the convergence of stochastic gradient descent, Markov chains with Markov chain Monte Carlo (Metropolis and Gibbs sampling), the Bellman equations of reinforcement learning, stationary time series with autoregressive models, and martingales, and the concentration inequalities of learning theory, with a first generalization bound. The second half of the lecture is about learning from data: estimation (the method of moments, maximum likelihood, the Cram\'er--Rao bound, sufficiency and the Rao--Blackwell theorem, exponential families and generalized linear models, the empirical CDF and kernel density estimates, and survival analysis with censored data), hypothesis testing (p-values, power, the Neyman--Pearson lemma, $t$-tests and $\chi^2$-tests, standard errors, $t$-tests and heteroscedasticity in linear regression, multiple testing, the bootstrap and permutation tests), the evaluation of models and experiments (cross-validation, classification metrics and ROC curves, and A/B testing with Simpson's paradox), Bayesian inference (including Gaussian processes), information theory (entropy, cross-entropy and the Kullback--Leibler divergence), and latent variable models (Gaussian mixtures, the EM algorithm, $k$-means, probabilistic PCA and variational autoencoders). Finally, we add Gaussian noise to the ordinary differential equations of Lecture~3: Brownian motion, stochastic differential equations and the Ornstein--Uhlenbeck process, and Langevin dynamics, which samples from a distribution by noisy gradient descent and is behind diffusion models.
 
 
-\paragraph{About these notes.} These are the notes of \emph{Mathematics for Machine Learning~II}, the second semester of the course. We assume that you have seen some probability and statistics: probabilities and independent events, the binomial, Poisson and normal distributions, p-values and hypothesis tests, and A/B tests. Sections~\ref{sec:probability}--\ref{sec:markov} develop probability from the definitions, on the foundation of measure theory, which makes the familiar rules rigorous and covers distributions and limits that the elementary theory cannot handle. Section~\ref{sec:concentration} develops the concentration inequalities of modern learning theory, and Sections~\ref{sec:estimation}--\ref{sec:sde} statistics and its machine learning applications. Parts of these sections are covered in class, and the rest is reading. The topics of the later weeks (uniform convergence and generalization, minimax lower bounds, random matrices, distribution-free inference, information geometry, optimal transport, diffusion models, topological data analysis and geometric deep learning) are added as the semester proceeds.
+\paragraph{About these notes.} These are the notes of \emph{Mathematics for Machine Learning~II}, the second semester of the course. We assume that you have seen some probability and statistics: probabilities and independent events, the binomial, Poisson and normal distributions, p-values and hypothesis tests, and A/B tests. Sections~\ref{sec:probability}--\ref{sec:markov} develop probability from the definitions, on the foundation of the measure theory of Lecture~3 (Section~\ref{L3-sec:lebesgue-integral}), which makes the familiar rules rigorous and covers distributions and limits that the elementary theory cannot handle. Section~\ref{sec:concentration} develops the concentration inequalities of modern learning theory, and Sections~\ref{sec:estimation}--\ref{sec:sde} statistics and its machine learning applications. Parts of these sections are covered in class, and the rest is reading. The topics of the later weeks (uniform convergence and generalization, minimax lower bounds, random matrices, distribution-free inference, information geometry, optimal transport, diffusion models, topological data analysis and geometric deep learning) are added as the semester proceeds.
 
 \paragraph{Notation.} As in the previous lectures, vectors of $\mathbb{R}^n$ are bold. Random variables are denoted by capital letters such as $X$ and $Y$, their values by small letters such as $x$ and $y$, and random vectors by bold capital letters such as $\mathbf{X}$. We write $P(A)$ for the probability of an event $A$, $\mathbf{1}_A$ for its indicator function, which is $1$ on $A$ and $0$ outside $A$, $\E[X]$ for the expectation of $X$, and $\log$ for the natural logarithm.
 
 \section{Probability Spaces}\label{sec:probability}
 
-A random experiment has a set $\Omega$ of possible outcomes, the sample space, and we want to assign probabilities to sets of outcomes, the events. If there are only finitely or countably many outcomes, every set of outcomes can be an event. For experiments with a continuum of outcomes, such as a uniformly random point of $[0, 1]$, this is impossible (Remark~\ref{rem:vitali}), and we have to specify which sets are events. Measure theory provides the framework: the events form a $\sigma$-algebra, and the probability is a measure on it.
+A random experiment has a set $\Omega$ of possible outcomes, the sample space, and we want to assign probabilities to sets of outcomes, the events. If there are only finitely or countably many outcomes, every set of outcomes can be an event. For experiments with a continuum of outcomes, such as a uniformly random point of $[0, 1]$, this is impossible (Remark~\ref{L3-rem:vitali} of Lecture~3), and we have to specify which sets are events. Measure theory (Section~\ref{L3-sec:lebesgue-integral} of Lecture~3) provides the framework: the events form a $\sigma$-algebra, and the probability is a measure on it.
 
-\begin{definition}[$\sigma$-algebra]\label{def:sigma-algebra}
-    A $\sigma$-algebra on a set $\Omega$ is a collection $\mathcal{F}$ of subsets of $\Omega$ such that
-    \begin{enumerate}
-        \item $\Omega \in \mathcal{F}$;
-        \item if $A \in \mathcal{F}$, then $A^c = \Omega \setminus A \in \mathcal{F}$;
-        \item if $A_1, A_2, \ldots \in \mathcal{F}$, then $A_1 \cup A_2 \cup \cdots \in \mathcal{F}$.
-    \end{enumerate}
-    The pair $(\Omega, \mathcal{F})$ is called a measurable space, and the sets in $\mathcal{F}$ are called measurable sets, or events.
+\begin{definition}[Probability space]\label{def:probability}
+    A probability space is a measure space $(\Omega, \mathcal{F}, P)$ with $P(\Omega) = 1$ (Definition~\ref{L3-def:measure} of Lecture~3). It consists of a sample space $\Omega$, a $\sigma$-algebra $\mathcal{F}$ of subsets of $\Omega$, the events, and a probability $P$, which assigns a number $P(A) \geq 0$ to every event $A$.
 \end{definition}
 
-A $\sigma$-algebra contains $\emptyset = \Omega^c$, and since $\bigcap_k A_k = \big(\bigcup_k A_k^c\big)^c$ (De Morgan's law), it is also closed under countable intersections, and under finite unions, intersections and differences $A \setminus B = A \cap B^c$. So the usual set operations, applied countably many times, lead from events to events. The ``$\sigma$'' stands for countable unions; closedness under countable, not only finite, operations is what allows us to take limits.
+So a probability satisfies Kolmogorov's axioms (1933): $P(A) \geq 0$ for every event $A$, $P(\Omega) = 1$, and countable additivity. Since the events form a $\sigma$-algebra (Definition~\ref{L3-def:sigma-algebra} of Lecture~3), complements, countable unions and countable intersections of events are again events. For finitely or countably many outcomes, we take $\mathcal{F} = 2^\Omega$, and every set of outcomes is an event.
 
-\begin{example}[$\sigma$-algebras]\label{ex:sigma-algebras}
+\begin{example}[Probability measures]\label{ex:probability-measures}
     \begin{enumerate}
-        \item The power set $2^\Omega$, the set of all subsets of $\Omega$, is a $\sigma$-algebra; we use it whenever $\Omega$ is countable. The smallest $\sigma$-algebra on $\Omega$ is $\{\emptyset, \Omega\}$.
-        \item (Information.) Let $\Omega$ be partitioned into disjoint sets $B_1, \ldots, B_n$. The unions of some of the $B_i$ form a $\sigma$-algebra $\mathcal{G}$ with $2^n$ elements. It describes the information of an observer who only learns which $B_i$ contains the outcome: an event belongs to $\mathcal{G}$ if and only if this observer can decide whether it has happened. For two dice, an observer who only learns the sum knows whether the event ``the sum is even'' has happened, but not whether ``the first die shows $6$'' has. We use $\sigma$-algebras in this way to describe information in Sections~\ref{sec:mt-conditional-expectation} and~\ref{sec:martingales}.
-        \item (Generated $\sigma$-algebras.) An intersection of $\sigma$-algebras on $\Omega$ is again a $\sigma$-algebra. So for every collection $\mathcal{C}$ of subsets of $\Omega$, there is a smallest $\sigma$-algebra $\sigma(\mathcal{C})$ that contains $\mathcal{C}$, namely the intersection of all $\sigma$-algebras that contain $\mathcal{C}$. It is called the $\sigma$-algebra generated by $\mathcal{C}$.
-        \item (Borel sets.) The Borel $\sigma$-algebra $\mathcal{B}(\mathbb{R}^n)$ is the $\sigma$-algebra generated by the open subsets of $\mathbb{R}^n$, and its elements are called Borel sets. They include all open and closed sets, all boxes and all countable sets, and everything that can be built from them by countably many set operations. The Borel $\sigma$-algebra is also generated by the boxes $(a_1, b_1] \times \cdots \times (a_n, b_n]$, and for $n = 1$ by the intervals $(-\infty, x]$ with $x \in \mathbb{R}$.
+        \item (Discrete probability.) Let $\Omega = \{\omega_1, \omega_2, \ldots\}$ be countable, and let $p_1, p_2, \ldots \geq 0$ with $\sum_i p_i = 1$. Then $P(A) = \sum_{i : \omega_i \in A} p_i$ is a probability measure on $2^\Omega$ (Example~\ref{L3-ex:measures} of Lecture~3). The most common case is that of finitely many equally likely outcomes. The Dirac measure $\delta_x$ is the probability measure of an outcome that is $x$ with certainty.
+        \item (The uniform distribution.) The uniform distribution on $[0, 1]$ is the probability measure $P(A) = \lambda(A)$ on the Borel subsets of $[0, 1]$, where $\lambda$ is the Lebesgue measure.
     \end{enumerate}
 \end{example}
 
-\begin{definition}[Measure and probability space]\label{def:measure}\label{def:probability}
-    A measure on a measurable space $(\Omega, \mathcal{F})$ is a function $\mu: \mathcal{F} \to [0, \infty]$ with $\mu(\emptyset) = 0$ that is countably additive: if $A_1, A_2, \ldots \in \mathcal{F}$ are pairwise disjoint, then
-    \[\mu(A_1 \cup A_2 \cup \cdots) = \mu(A_1) + \mu(A_2) + \cdots.\]
-    The triple $(\Omega, \mathcal{F}, \mu)$ is called a measure space. A probability space is a measure space $(\Omega, \mathcal{F}, P)$ with $P(\Omega) = 1$: it consists of a sample space $\Omega$, a $\sigma$-algebra $\mathcal{F}$ of events, and a probability $P$, which assigns a number $P(A) \geq 0$ to every event $A$.
-\end{definition}
-
-So a probability satisfies Kolmogorov's axioms (1933): $P(A) \geq 0$ for every event $A$, $P(\Omega) = 1$, and countable additivity. For finitely or countably many outcomes, we take $\mathcal{F} = 2^\Omega$, and every set of outcomes is an event. A measure is finite if $\mu(\Omega) < \infty$, and $\sigma$-finite if $\Omega$ is a countable union of sets of finite measure.
-
-\begin{example}[Measures]\label{ex:measures}
-    \begin{enumerate}
-        \item (Discrete probability.) Let $\Omega = \{\omega_1, \omega_2, \ldots\}$ be countable, and let $p_1, p_2, \ldots \geq 0$ with $\sum_i p_i = 1$. Then $P(A) = \sum_{i : \omega_i \in A} p_i$ defines a probability measure on $2^\Omega$; it is countably additive, since series of nonnegative terms can be rearranged. The most common case is that of finitely many equally likely outcomes.
-        \item (Counting and Dirac measures.) The counting measure $\mu(A) = |A|$, the number of elements of $A$ (or $\infty$), is a $\sigma$-finite measure on $2^{\mathbb{Z}}$. The Dirac measure $\delta_x(A) = \mathbf{1}_A(x)$ is the probability measure of an outcome that is $x$ with certainty.
-        \item (Lebesgue measure.) There is exactly one measure $\lambda$ on $\mathcal{B}(\mathbb{R}^n)$ that assigns to every box its volume. We do not prove this theorem; it follows from Carath\'eodory's extension theorem, which extends a function on boxes to the $\sigma$-algebra that they generate. Since $\lambda(\{x\}) = 0$, countable additivity gives $\lambda(A) = 0$ for every countable set $A$, for example $\lambda(\mathbb{Q}) = 0$. The uniform distribution on $[0, 1]$ is the probability measure $P(A) = \lambda(A)$ on the Borel subsets of $[0, 1]$.
-    \end{enumerate}
+\begin{example}[Information]\label{ex:information}
+    Let $\Omega$ be partitioned into disjoint events $B_1, \ldots, B_n$. The unions of some of the $B_i$ form a $\sigma$-algebra $\mathcal{G}$ with $2^n$ elements (Example~\ref{L3-ex:sigma-algebras} of Lecture~3). It describes the information of an observer who only learns which $B_i$ contains the outcome: an event belongs to $\mathcal{G}$ if and only if this observer can decide whether it has happened. For two dice, an observer who only learns the sum knows whether the event ``the sum is even'' has happened, but not whether ``the first die shows $6$'' has. We use $\sigma$-algebras in this way to describe information in Sections~\ref{sec:mt-conditional-expectation} and~\ref{sec:martingales}.
 \end{example}
 
 \begin{example}[Equally likely outcomes]\label{ex:dice}
     If $\Omega$ is finite and all outcomes are equally likely, then $P(A) = \frac{|A|}{|\Omega|}$. For two fair dice, $\Omega = \{1, \ldots, 6\}^2$ has $36$ outcomes. The sum is $7$ for the $6$ outcomes $(1, 6), (2, 5), \ldots, (6, 1)$, so $P(\text{sum} = 7) = \frac{6}{36} = \frac{1}{6}$. The event ``at least one six'' is the complement of ``no six'', which has $5 \cdot 5 = 25$ outcomes, so its probability is $1 - \frac{25}{36} = \frac{11}{36}$.
 \end{example}
-
-\begin{remark}[Why not all subsets?]\label{rem:vitali}\label{rem:measure-theory}
-    There is no measure on all subsets of $[0, 1)$ that gives every interval its length and is invariant under translations modulo $1$. Here is the idea of Vitali's argument (1905). Call $x, y \in [0, 1)$ equivalent if $x - y$ is rational, and choose one point from each equivalence class; let $V$ be the set of chosen points (this needs the axiom of choice). The translates $V_q = \{v + q \bmod 1 : v \in V\}$ for the countably many rationals $q \in [0, 1)$ are pairwise disjoint and cover $[0, 1)$. If $V$ had a measure $m$, then so would every $V_q$, and countable additivity would give $1 = m + m + m + \cdots$, which is impossible both for $m = 0$ and for $m > 0$. Sets like $V$ never arise from explicit constructions; all sets that we meet in practice are Borel sets.
-\end{remark}
 
 \begin{proposition}\label{prop:probability-rules}
     For all events $A$, $B$ and $A_1, A_2, \ldots$:
@@ -166,26 +142,12 @@ So a probability satisfies Kolmogorov's axioms (1933): $P(A) \geq 0$ for every e
 \end{proposition}
 
 \begin{proof}
-    Countable additivity with $A_3 = A_4 = \cdots = \emptyset$ shows that $P(A \cup B) = P(A) + P(B)$ for disjoint events $A$ and $B$. (1) $A$ and $A^c$ are disjoint with union $\Omega$, so $P(A) + P(A^c) = 1$. (2) $B$ is the disjoint union of $A$ and $B \setminus A$, so $P(B) = P(A) + P(B \setminus A) \geq P(A)$. (3) $A \cup B$ is the disjoint union of $A$ and $B \setminus A$, and $B$ is the disjoint union of $B \setminus A$ and $A \cap B$; so $P(A \cup B) = P(A) + P(B \setminus A) = P(A) + P(B) - P(A \cap B)$. (4) Let $B_1 = A_1$ and $B_k = A_k \setminus (A_1 \cup \cdots \cup A_{k-1})$. The $B_k$ are disjoint, $B_k \subseteq A_k$, and they have the same union as the $A_k$; now use countable additivity and (2).
+    Parts (2) and (4) hold for every measure (Proposition~\ref{L3-prop:measure-properties} of Lecture~3). Countable additivity with $A_3 = A_4 = \cdots = \emptyset$ shows that $P(A \cup B) = P(A) + P(B)$ for disjoint events $A$ and $B$. (1) $A$ and $A^c$ are disjoint with union $\Omega$, so $P(A) + P(A^c) = 1$. (3) $A \cup B$ is the disjoint union of $A$ and $B \setminus A$, and $B$ is the disjoint union of $B \setminus A$ and $A \cap B$; so $P(A \cup B) = P(A) + P(B \setminus A) = P(A) + P(B) - P(A \cap B)$.
 \end{proof}
 
-Monotonicity and the union bound hold for every measure, with the same proofs. Measures have one more property, which allows us to take limits.
+Probabilities are also continuous along monotone sequences of events (Proposition~\ref{L3-prop:measure-properties} of Lecture~3): if $A_1 \subseteq A_2 \subseteq \cdots$, then $P\big(\bigcup_k A_k\big) = \lim_k P(A_k)$, and if $A_1 \supseteq A_2 \supseteq \cdots$, then $P\big(\bigcap_k A_k\big) = \lim_k P(A_k)$, since $P(\Omega) = 1$ is finite.
 
-\begin{proposition}[Continuity]\label{prop:continuity}
-    Let $(\Omega, \mathcal{F}, \mu)$ be a measure space, and let $A_1, A_2, \ldots \in \mathcal{F}$.
-    \begin{enumerate}
-        \item If $A_1 \subseteq A_2 \subseteq \cdots$, then $\mu\big(\bigcup_k A_k\big) = \lim_{k \to \infty} \mu(A_k)$.
-        \item If $A_1 \supseteq A_2 \supseteq \cdots$ and $\mu(A_1) < \infty$, then $\mu\big(\bigcap_k A_k\big) = \lim_{k \to \infty} \mu(A_k)$.
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    (1) Let $A_0 = \emptyset$ and $B_k = A_k \setminus A_{k-1}$. The $B_k$ are disjoint, $A_n = B_1 \cup \cdots \cup B_n$, and the $B_k$ have the same union as the $A_k$, so $\mu\big(\bigcup_k A_k\big) = \sum_k \mu(B_k) = \lim_{n \to \infty}\sum_{k \leq n} \mu(B_k) = \lim_{n \to \infty} \mu(A_n)$. (2) The sets $A_1 \setminus A_k$ increase to $A_1 \setminus \bigcap_k A_k$, and $\mu(A_1 \setminus A_k) = \mu(A_1) - \mu(A_k)$, since $\mu(A_1) < \infty$. Now apply (1).
-\end{proof}
-
-Without the condition $\mu(A_1) < \infty$, part (2) can fail: the intervals $[k, \infty)$ decrease to $\emptyset$, but all have infinite Lebesgue measure.
-
-An event with probability $1$ happens almost surely (a.s.), and an event with probability $0$ is a null event. Null events need not be impossible: a uniformly random point of $[0, 1]$ is irrational almost surely, since $\lambda(\mathbb{Q} \cap [0, 1]) = 0$, although every rational number in $[0, 1]$ is a possible outcome.
+An event with probability $1$ happens almost surely (a.s.), which is the probabilistic name for ``almost everywhere'', and an event with probability $0$ is a null event. Null events need not be impossible: a uniformly random point of $[0, 1]$ is irrational almost surely, since $\lambda(\mathbb{Q} \cap [0, 1]) = 0$, although every rational number in $[0, 1]$ is a possible outcome.
 
 \subsection{Conditional probability and Bayes' theorem}
 
@@ -235,19 +197,19 @@ If $P(B) > 0$, then $A$ and $B$ are independent if and only if $P(A \mid B) = P(
 A random variable is a numerical quantity that depends on the outcome of the experiment. To ask for the probability that it lies in a set $B$, the set of outcomes for which it does must be an event.
 
 \begin{definition}[Random variable and distribution]\label{def:random-variable}\label{def:mt-random-variable}
-    Let $(\Omega, \mathcal{F}, P)$ be a probability space. A random variable is a measurable function $X: \Omega \to \mathbb{R}$, i.e., a function with
+    Let $(\Omega, \mathcal{F}, P)$ be a probability space. A random variable is a measurable function $X: \Omega \to \mathbb{R}$ (Definition~\ref{L3-def:measurable} of Lecture~3), i.e., a function with
     \[\{X \in B\} = \{\omega \in \Omega : X(\omega) \in B\} \in \mathcal{F} \qquad \text{for every Borel set } B \subseteq \mathbb{R}.\]
     Its distribution (or law) is the probability measure $P_X(B) = P(X \in B)$ on $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$, and its cumulative distribution function (CDF) is $F(x) = P(X \leq x)$.
 \end{definition}
 
-The distribution $P_X$ is a probability measure, since taking preimages commutes with complements and countable unions; it is called the image (or pushforward) of $P$ under $X$. To check that $X$ is measurable, it suffices to check $\{X \leq x\} \in \mathcal{F}$ for all $x$: the Borel sets $B$ with $\{X \in B\} \in \mathcal{F}$ form a $\sigma$-algebra, and if it contains the intervals $(-\infty, x]$, it contains all Borel sets. One can show that continuous functions of random variables, and sums, products, maxima and limits of sequences of random variables, are again random variables. We use such facts without comment: in practice, every function that we write down is measurable.
+The distribution $P_X = X_*P$ is the image of $P$ under $X$ (Definition~\ref{L3-def:image-measure} of Lecture~3), a probability measure on $\mathbb{R}$. To check that $X$ is a random variable, it suffices to check $\{X \leq x\} \in \mathcal{F}$ for all $x$, and continuous functions of random variables, and sums, products, maxima and limits of sequences of random variables, are again random variables (Proposition~\ref{L3-prop:measurable-closure} of Lecture~3). We use such facts without comment: in practice, every function that we write down is measurable.
 
 \begin{theorem}[The CDF determines the distribution]\label{thm:cdf}
     The CDF $F$ of a random variable $X$ is nondecreasing and right-continuous, with $\lim_{x \to -\infty} F(x) = 0$ and $\lim_{x \to \infty} F(x) = 1$, and $P(a < X \leq b) = F(b) - F(a)$ for $a < b$. Random variables with the same CDF have the same distribution. Conversely, every function $F$ with these four properties is the CDF of a random variable.
 \end{theorem}
 
 \begin{proof}[Proof of some parts]
-    $F$ is nondecreasing by part (2) of Proposition~\ref{prop:probability-rules}. If $x_k \downarrow x$, the events $\{X \leq x_k\}$ decrease to $\{X \leq x\}$, so $F(x_k) \to F(x)$ by continuity (Proposition~\ref{prop:continuity}); the limits at $\pm\infty$ follow in the same way from $\bigcap_k \{X \leq -k\} = \emptyset$ and $\bigcup_k \{X \leq k\} = \Omega$. That the CDF determines $P_X$ follows from a uniqueness theorem of measure theory, which we do not prove: two probability measures that agree on a collection of sets that is closed under intersections, such as the intervals $(-\infty, x]$, agree on the $\sigma$-algebra that it generates. The converse follows from inverse transform sampling (Theorem~\ref{thm:inverse-transform} below): on the probability space $\big((0, 1), \mathcal{B}((0, 1)), \lambda\big)$, the random variable $U(\omega) = \omega$ is uniform, and $F^{-1}(U)$ has the CDF $F$.
+    $F$ is nondecreasing by part (2) of Proposition~\ref{prop:probability-rules}. If $x_k \downarrow x$, the events $\{X \leq x_k\}$ decrease to $\{X \leq x\}$, so $F(x_k) \to F(x)$ by continuity (Proposition~\ref{L3-prop:measure-properties} of Lecture~3); the limits at $\pm\infty$ follow in the same way from $\bigcap_k \{X \leq -k\} = \emptyset$ and $\bigcup_k \{X \leq k\} = \Omega$. That the CDF determines $P_X$ follows from the uniqueness theorem of measure theory (Theorem~\ref{L3-thm:uniqueness} of Lecture~3): the intervals $(-\infty, x]$ are closed under intersections and generate the Borel sets (Proposition~\ref{L3-prop:borel-generators} of Lecture~3), so two probability measures that agree on them agree on all Borel sets. The converse follows from inverse transform sampling (Theorem~\ref{thm:inverse-transform} below): on the probability space $\big((0, 1), \mathcal{B}((0, 1)), \lambda\big)$, the random variable $U(\omega) = \omega$ is uniform, and $F^{-1}(U)$ has the CDF $F$.
 \end{proof}
 
 So in practice, we rarely look at the sample space: a random variable is described by its distribution, i.e., by its CDF. The jumps of the CDF are the values that have positive probability: since $\{X < x\} = \bigcup_k \{X \leq x - \frac{1}{k}\}$, continuity gives $P(X < x) = \lim_{y \uparrow x} F(y)$, so $P(X = x) = F(x) - \lim_{y \uparrow x} F(y)$. Most distributions in machine learning are of one of two kinds.
@@ -262,7 +224,7 @@ So in practice, we rarely look at the sample space: a random variable is describ
 
 For a continuous random variable, $P(X = x) = 0$ for every single value $x$, and the density is the derivative of the CDF, $p = F'$ (where $p$ is continuous). A density is not a probability: it can be larger than $1$. For a small interval, $P(x \leq X \leq x + h) \approx p(x)h$.
 
-The density $p$ has to be measurable, and then $P(X \in B) = \int_B p(x)\, dx$ for every Borel set $B$, since both sides are probability measures that agree on intervals (Theorem~\ref{thm:cdf}). Here, and from now on, integrals are Lebesgue integrals (Section~\ref{sec:lebesgue}), which agree with the integrals of Lecture~3 whenever these converge absolutely. In Section~\ref{sec:densities}, we will see that pmfs and pdfs are both densities with respect to a measure, and that some distributions have neither.
+The density $p$ has to be measurable, and then $P(X \in B) = \int_B p(x)\, dx$ for every Borel set $B$, since both sides are probability measures that agree on intervals (Theorem~\ref{thm:cdf}). Here, and from now on, integrals are Lebesgue integrals (Section~\ref{L3-sec:lebesgue-integral} of Lecture~3), which agree with Riemann integrals whenever these converge absolutely (Proposition~\ref{L3-prop:improper-lebesgue} of Lecture~3). In Section~\ref{sec:densities}, we will see that pmfs and pdfs are both densities with respect to a measure, and that some distributions have neither.
 
 \begin{example}[Discrete distributions]\label{ex:discrete}
     \begin{enumerate}
@@ -350,25 +312,11 @@ If $F$ is continuous and strictly increasing, $F^{-1}$ is the inverse function o
 
 \section{Expectation and Variance}\label{sec:expectation}
 
-The expectation of a random variable is its average value, weighted by probability. For a random variable with finitely many values $x_1, \ldots, x_k$, it is the sum $\sum_i x_iP(X = x_i)$. In general, it is an integral with respect to the probability measure $P$, the Lebesgue integral. The construction works for every measure, and for the Lebesgue measure on $\mathbb{R}^n$, it extends the integral of Lecture~3.
+The expectation of a random variable is its average value, weighted by probability. For a random variable with finitely many values $x_1, \ldots, x_k$, it is the sum $\sum_i x_iP(X = x_i)$. In general, it is the Lebesgue integral of Lecture~3 with respect to the probability measure $P$.
 
-\subsection{The Lebesgue integral and expectation}\label{sec:lebesgue}
+\subsection{Expectation}\label{sec:lebesgue}
 
-Let $(\Omega, \mathcal{F}, \mu)$ be a measure space. A function $f: \Omega \to \mathbb{R}$ or $f: \Omega \to [0, \infty]$ is measurable if $\{f \leq x\} \in \mathcal{F}$ for all $x \in \mathbb{R}$; on a probability space, the measurable real-valued functions are the random variables.
-
-\begin{definition}[Lebesgue integral]\label{def:lebesgue}
-    \begin{enumerate}
-        \item A simple function is a finite sum $s = \sum_{i=1}^k a_i\mathbf{1}_{A_i}$ with $a_i \geq 0$ and $A_i \in \mathcal{F}$, and its integral is $\int s\, d\mu = \sum_{i=1}^k a_i\mu(A_i)$, with $0 \cdot \infty = 0$.
-        \item For a measurable $f: \Omega \to [0, \infty]$,
-        \[\int f\, d\mu = \sup\Big\{\int s\, d\mu : s \text{ simple, } 0 \leq s \leq f\Big\} \in [0, \infty].\]
-        \item A measurable $f: \Omega \to \mathbb{R}$ is integrable if $\int |f|\, d\mu < \infty$, and then $\int f\, d\mu = \int f^+\, d\mu - \int f^-\, d\mu$, where $f^+ = \max(f, 0)$ and $f^- = \max(-f, 0)$, so that $f = f^+ - f^-$ and $|f| = f^+ + f^-$.
-    \end{enumerate}
-    For $A \in \mathcal{F}$, we write $\int_A f\, d\mu = \int f\mathbf{1}_A\, d\mu$. Other notations are $\int f(\omega)\, \mu(d\omega)$, and for the Lebesgue measure, $\int f(\mathbf{x})\, d\mathbf{x}$.
-\end{definition}
-
-(One checks that the integral of a simple function does not depend on how it is written as a sum.) The Riemann integral of Lecture~3 divides the domain into small boxes. The Lebesgue integral divides the range instead: the simple functions
-\[s_n = \min\big(n, \, 2^{-n}\lfloor 2^nf\rfloor\big),\]
-which round $f$ down to a multiple of $2^{-n}$ and cut it off at $n$, increase to $f$, and $\int s_n\, d\mu$ adds up the values $j2^{-n}$, weighted by the measures of the sets $\{j2^{-n} \leq f < (j + 1)2^{-n}\}$. One can show that the integral is linear and monotone ($f \leq g$ implies $\int f\, d\mu \leq \int g\, d\mu$), that $\int |f|\, d\mu = 0$ if and only if $f = 0$ almost everywhere, i.e., outside a set of measure $0$, and that functions which agree almost everywhere have the same integral. For bounded Riemann integrable functions on boxes, and for absolutely convergent improper Riemann integrals, the Lebesgue integral agrees with the Riemann integral. But it integrates many more functions. For example, the indicator function $\mathbf{1}_{\mathbb{Q}}$ of the rationals on $[0, 1]$ is not Riemann integrable, since every Riemann sum can be made $0$ or $1$ by choosing irrational or rational points, but its Lebesgue integral is $\lambda(\mathbb{Q} \cap [0, 1]) = 0$. For the counting measure on $\mathbb{N}$, the integral is a series: $\int f\, d\mu = \sum_k f(k)$.
+On a probability space $(\Omega, \mathcal{F}, P)$, the random variables are the measurable real-valued functions, and we can integrate them with respect to $P$ (Definition~\ref{L3-def:lebesgue} of Lecture~3).
 
 \begin{definition}[Expectation]\label{def:expectation}\label{def:mt-expectation}
     The expectation (expected value, or mean) of a random variable $X$ is
@@ -376,7 +324,7 @@ which round $f$ down to a multiple of $2^{-n}$ and cut it off at $n$, increase t
     defined if $X \geq 0$ (then possibly $\E[X] = \infty$) or if $X$ is integrable, i.e., $\E[|X|] < \infty$.
 \end{definition}
 
-The expectation is linear, $\E[aX + bY + c] = a\E[X] + b\E[Y] + c$ for all integrable random variables $X$, $Y$ and all numbers $a$, $b$, $c$, and monotone, since the integral is, and $\E[\mathbf{1}_A] = P(A)$ for every event $A$. To compute expectations, we do not need the sample space, only the distribution.
+The expectation is linear, $\E[aX + bY + c] = a\E[X] + b\E[Y] + c$ for all integrable random variables $X$, $Y$ and all numbers $a$, $b$, $c$, and monotone, since the integral is (Corollary~\ref{L3-cor:linearity} of Lecture~3), and $\E[\mathbf{1}_A] = P(A)$ for every event $A$. Random variables that are equal almost surely have the same expectation (Proposition~\ref{L3-prop:integral-basic} of Lecture~3). To compute expectations, we do not need the sample space, only the distribution.
 
 \begin{theorem}[Expectations from distributions]\label{thm:lotus}
     Let $X$ be a random variable, and let $g: \mathbb{R} \to \mathbb{R}$ be measurable with $g \geq 0$ or $\E[|g(X)|] < \infty$. Then $\E[g(X)] = \int_{\mathbb{R}} g\, dP_X$. In particular,
@@ -385,7 +333,7 @@ The expectation is linear, $\E[aX + bY + c] = a\E[X] + b\E[Y] + c$ for all integ
 \end{theorem}
 
 \begin{proof}
-    For $g = \mathbf{1}_B$, both sides are $P(X \in B)$, by the definition of $P_X$. By linearity, the formula holds for simple functions $g$, and by the monotone convergence theorem (Theorem~\ref{thm:monotone} below), applied to simple functions that increase to $g$, for all $g \geq 0$. For integrable $g(X)$, apply it to $g^+$ and $g^-$. The two formulas follow in the same way, starting from $P(X \in B) = \sum_{x_i \in B} p(x_i)$ and $P(X \in B) = \int_B p(x)\, dx$, respectively.
+    For $g = \mathbf{1}_B$, both sides are $P(X \in B)$, by the definition of $P_X$. By linearity, the formula holds for simple functions $g$, and by the monotone convergence theorem (Theorem~\ref{L3-thm:monotone} of Lecture~3), applied to simple functions that increase to $g$, for all $g \geq 0$. For integrable $g(X)$, apply it to $g^+$ and $g^-$. The two formulas follow in the same way, starting from $P(X \in B) = \sum_{x_i \in B} p(x_i)$ and $P(X \in B) = \int_B p(x)\, dx$, respectively.
 \end{proof}
 
 In particular, $\E[X] = \sum_i x_i\,p(x_i)$ or $\E[X] = \int_{-\infty}^\infty x\,p(x) \, dx$ for discrete and continuous $X$, respectively, provided that the sum or the integral converges absolutely. The expectation is the center of mass of the distribution: if we put the mass $p(x_i)$ at each point $x_i$, the balance point is $\E[X]$.
@@ -448,7 +396,7 @@ The variance controls how likely large deviations from the mean are.
 \end{proposition}
 
 \begin{proof}
-    (1) Since $X \geq 0$, we have $X \geq a\mathbf{1}_{\{X \geq a\}}$. Taking expectations, $\E[X] \geq a P(X \geq a)$. (2) Apply (1) to $(X - \mu)^2$ and $a = k^2$: $P(|X - \mu| \geq k) = P((X - \mu)^2 \geq k^2) \leq \frac{\sigma^2}{k^2}$.
+    (1) This is Proposition~\ref{L3-prop:integral-basic} of Lecture~3 for the measure $P$: since $X \geq 0$, we have $X \geq a\mathbf{1}_{\{X \geq a\}}$. Taking expectations, $\E[X] \geq a P(X \geq a)$. (2) Apply (1) to $(X - \mu)^2$ and $a = k^2$: $P(|X - \mu| \geq k) = P((X - \mu)^2 \geq k^2) \leq \frac{\sigma^2}{k^2}$.
 \end{proof}
 
 For example, every random variable is at least $2$ standard deviations from its mean with probability at most $\frac{1}{4}$. This bound holds for all distributions, so it is weak for specific ones: for a normal distribution, the probability is only $0.046$.
@@ -471,39 +419,19 @@ For example, $f(x) = x^2$ gives $\E[X]^2 \leq \E[X^2]$, i.e., $\Var(X) \geq 0$, 
 
 \subsection{Convergence theorems}\label{sec:convergence-theorems}
 
-When can we exchange a limit and an expectation? This question comes up constantly: for limits of random variables, for infinite series, and for derivatives of expectations with respect to parameters. The answer is the main advantage of the Lebesgue integral.
-
-\begin{theorem}[Monotone convergence]\label{thm:monotone}
-    Let $0 \leq f_1 \leq f_2 \leq \cdots$ be measurable functions with $f_n \to f$ pointwise. Then $\int f_n\, d\mu \to \int f\, d\mu$.
-\end{theorem}
-
-\begin{proof}
-    By monotonicity, the integrals $\int f_n\, d\mu$ increase to a limit $L \leq \int f\, d\mu$. Conversely, let $s = \sum_i a_i\mathbf{1}_{A_i}$ be simple with $0 \leq s \leq f$, and let $0 < c < 1$. The sets $E_n = \{f_n \geq cs\}$ increase to $\Omega$: where $s > 0$, we have $f_n \to f \geq s > cs$, and where $s = 0$, trivially $f_n \geq cs$. Hence
-    \[\int f_n\, d\mu \geq \int cs\mathbf{1}_{E_n}\, d\mu = c\sum_i a_i\mu(A_i \cap E_n) \to c\int s\, d\mu,\]
-    by the continuity of measures (Proposition~\ref{prop:continuity}). So $L \geq c\int s\, d\mu$ for all $c < 1$ and all such $s$, i.e., $L \geq \int f\, d\mu$.
-\end{proof}
+When can we exchange a limit and an expectation? This question comes up constantly: for limits of random variables, for infinite series, and for derivatives of expectations with respect to parameters. The answer is given by the convergence theorems of Lecture~3 (Section~\ref{L3-sec:convergence-theorems}), applied to the measure $P$. For random variables $X, X_1, X_2, \ldots$:
+\begin{itemize}
+    \item (Monotone convergence.) If $0 \leq X_1 \leq X_2 \leq \cdots$ and $X_n \to X$, then $\E[X_n] \to \E[X]$.
+    \item (Fatou's lemma.) If $X_n \geq 0$ for all $n$, then $\E[\liminf_n X_n] \leq \liminf_n \E[X_n]$.
+    \item (Dominated convergence.) If $X_n \to X$ almost surely and $|X_n| \leq Y$ for all $n$, with $\E[Y] < \infty$, then $\E[X_n] \to \E[X]$.
+\end{itemize}
 
 Applied to partial sums, monotone convergence shows that the expectation of a series of nonnegative random variables is the series of their expectations: $\E\big[\sum_k X_k\big] = \sum_k \E[X_k]$ for $X_k \geq 0$. For example, a random variable $X$ with values in $\{0, 1, 2, \ldots\}$ is the series $\sum_{k \geq 0} \mathbf{1}_{\{X > k\}}$, which gives the tail sum formula $\E[X] = \sum_{k \geq 0} P(X > k)$ of Example~\ref{ex:tail-sum}.
 
-\begin{theorem}[Fatou's lemma and dominated convergence]\label{thm:dominated}
+\begin{example}\label{ex:lottery}
     \begin{enumerate}
-        \item (Fatou) Let $f_n \geq 0$ be measurable. Then $\int \liminf_n f_n\, d\mu \leq \liminf_n \int f_n\, d\mu$.
-        \item (Dominated convergence) Let $f_n \to f$ pointwise (or almost everywhere), and let $|f_n| \leq g$ for all $n$, with an integrable function $g$. Then $f$ is integrable, and $\int f_n\, d\mu \to \int f\, d\mu$.
-    \end{enumerate}
-\end{theorem}
-
-\begin{proof}
-    (1) The functions $g_k = \inf_{n \geq k} f_n$ increase to $\liminf_n f_n$, and $\int g_k\, d\mu \leq \int f_n\, d\mu$ for all $n \geq k$. By monotone convergence, $\int \liminf_n f_n\, d\mu = \lim_k \int g_k\, d\mu \leq \liminf_n \int f_n\, d\mu$. (2) Since $|f| \leq g$, $f$ is integrable. Fatou's lemma, applied to the nonnegative functions $g + f_n$ and $g - f_n$, gives
-    \[\int g\, d\mu + \int f\, d\mu \leq \int g\, d\mu + \liminf_n \int f_n\, d\mu \qquad \text{and} \qquad \int g\, d\mu - \int f\, d\mu \leq \int g\, d\mu - \limsup_n \int f_n\, d\mu.\]
-    Hence $\limsup_n \int f_n\, d\mu \leq \int f\, d\mu \leq \liminf_n \int f_n\, d\mu$.
-\end{proof}
-
-\begin{example}\label{ex:escaping-mass}
-    \begin{enumerate}
-        \item (Mass can escape.) On $[0, 1]$ with the Lebesgue measure, let $f_n = n\mathbf{1}_{(0, 1/n)}$. Then $f_n(x) \to 0$ for every $x$, but $\int f_n\, d\lambda = 1$ for all $n$: the limit of the integrals is not the integral of the limit. In the language of probability, $X_n = n\mathbf{1}_{\{U < 1/n\}}$ for a uniform $U$ is a lottery ticket that wins $n$ euros with probability $\frac{1}{n}$; it is $0$ for all large $n$, but $\E[X_n] = 1$. Dominated convergence does not apply, since $\sup_n f_n(x) \geq \frac{1}{2x}$ for $0 < x \leq \frac{1}{2}$, which is not integrable.
-        \item (Differentiating under the integral sign.) Let $f(x, \theta)$ be integrable in $x$ and differentiable in $\theta$, with $|\frac{\partial f}{\partial\theta}(x, \theta)| \leq g(x)$ for all $\theta$ in an open interval, where $\int g\, d\mu < \infty$. Then
-        \[\frac{d}{d\theta}\int f(x, \theta)\, d\mu(x) = \int \frac{\partial f}{\partial\theta}(x, \theta)\, d\mu(x).\]
-        Indeed, for $h_n \to 0$, the difference quotients $\frac{f(x, \theta + h_n) - f(x, \theta)}{h_n}$ converge to $\frac{\partial f}{\partial\theta}(x, \theta)$, and by the mean value theorem, they are bounded by $g(x)$; now apply dominated convergence. This proves the Leibniz rule (Proposition~\ref{L3-prop:leibniz} of Lecture~3) for unbounded regions, under the condition stated there, and for general measures. It also shows that the gradient of an expected loss is the expected gradient, $\nabla_{\boldsymbol{\theta}}\E[\ell(\boldsymbol{\theta}; \mathbf{X})] = \E[\nabla_{\boldsymbol{\theta}}\ell(\boldsymbol{\theta}; \mathbf{X})]$, if the partial derivatives are dominated in this way. This is why the gradient on a random training example is an unbiased estimate of the gradient of the expected loss.
+        \item (A lottery.) Let $U$ be uniform on $[0, 1]$, and let $X_n = n\mathbf{1}_{\{U < 1/n\}}$, a lottery ticket that wins $n$ euros with probability $\frac{1}{n}$. Then $X_n \to 0$ almost surely, since $X_n = 0$ as soon as $n \geq \frac{1}{U}$, but $\E[X_n] = 1$ for all $n$. This is the escaping mass of Example~\ref{L3-ex:escaping-mass} of Lecture~3, and no random variable $Y$ with $\E[Y] < \infty$ dominates all $X_n$.
+        \item (Gradients of expected losses.) Differentiating under the integral sign (Example~\ref{L3-ex:escaping-mass} of Lecture~3) shows that the gradient of an expected loss is the expected gradient, $\nabla_{\boldsymbol{\theta}}\E[\ell(\boldsymbol{\theta}; \mathbf{X})] = \E[\nabla_{\boldsymbol{\theta}}\ell(\boldsymbol{\theta}; \mathbf{X})]$, if the partial derivatives are bounded by a random variable $Y$ with $\E[Y] < \infty$ that does not depend on $\boldsymbol{\theta}$. This is why the gradient on a random training example is an unbiased estimate of the gradient of the expected loss.
     \end{enumerate}
 \end{example}
 
@@ -551,14 +479,7 @@ To describe how several random variables depend on each other, we need their joi
 
 The formulas $p_X(x) = \sum_y p(x, y)$ (the sum rule) and $p(x, y) = p(y \mid x)\,p_X(x)$ (the product rule) are the two basic rules of probabilistic machine learning, and Bayes' theorem $p(x \mid y) = \frac{p(y \mid x)p_X(x)}{p_Y(y)}$ follows from them. The same definitions apply to more than two random variables.
 
-Joint pmfs and joint densities are densities of the joint distribution with respect to the counting measure and the Lebesgue measure (Definition~\ref{def:density}). To describe independence, we need a natural measure on a product of two measure spaces.
-
-\begin{theorem}[Product measures and Fubini--Tonelli]\label{thm:fubini-tonelli}
-    Let $\mu$ and $\nu$ be $\sigma$-finite measures on $(\Omega_1, \mathcal{F}_1)$ and $(\Omega_2, \mathcal{F}_2)$, and let $\mathcal{F}_1 \otimes \mathcal{F}_2$ be the $\sigma$-algebra on $\Omega_1 \times \Omega_2$ generated by the products $A \times B$ with $A \in \mathcal{F}_1$ and $B \in \mathcal{F}_2$. There is exactly one measure $\mu \otimes \nu$ on it with $(\mu \otimes \nu)(A \times B) = \mu(A)\nu(B)$, the product measure. For every measurable $f \geq 0$ (Tonelli), and for every $f$ that is integrable with respect to $\mu \otimes \nu$ (Fubini),
-    \[\int f\, d(\mu \otimes \nu) = \int\bigg(\int f(x, y)\, d\nu(y)\bigg) d\mu(x) = \int\bigg(\int f(x, y)\, d\mu(x)\bigg) d\nu(y).\]
-\end{theorem}
-
-We do not prove this theorem. The Lebesgue measure on $\mathbb{R}^2$ is $\lambda \otimes \lambda$, and the theorem contains Fubini's theorem of Lecture~3, including its condition: for nonnegative functions, the order of integration never matters, and for functions of both signs, it does not matter if $\int |f| < \infty$ (compare with Example~\ref{L3-ex:fubini} of Lecture~3, in which the two orders give $\frac{\pi}{4}$ and $-\frac{\pi}{4}$).
+Joint pmfs and joint densities are densities of the joint distribution with respect to the counting measure and the Lebesgue measure (Definition~\ref{def:density}). To describe independence, we use the product $\mu \otimes \nu$ of two $\sigma$-finite measures (Theorem~\ref{L3-thm:fubini-tonelli} of Lecture~3), which gives a product $A \times B$ of measurable sets the measure $\mu(A)\nu(B)$, and with respect to which nonnegative and integrable functions can be integrated in either order (Tonelli's and Fubini's theorems).
 
 \begin{definition}[Independent random variables]\label{def:independent-rv}\label{def:mt-independent-rv}
     Random variables $X_1, \ldots, X_n$ are independent if
@@ -618,7 +539,7 @@ For a function $g(X, Y)$, the expectation is $\E[g(X, Y)] = \sum_{x, y} g(x, y)\
 \begin{example}[Tail integrals]\label{ex:tail-integral}
     For a random variable $X \geq 0$ with a density $p$, exchanging the order of integration (Tonelli's theorem) gives
     \[\int_0^\infty P(X > t)\, dt = \int_0^\infty\!\!\int_t^\infty p(x)\, dx\, dt = \int_0^\infty\Big(\int_0^x dt\Big)p(x)\, dx = \int_0^\infty x\,p(x)\, dx = \E[X],\]
-    the continuous version of Example~\ref{ex:tail-sum}. The formula holds for every random variable $X \geq 0$, also if $X$ is neither discrete nor continuous: $X = \int_0^\infty \mathbf{1}_{\{t < X\}}\, dt$, and Tonelli's theorem for $P \otimes \lambda$ gives $\E[X] = \int_0^\infty P(X > t)\, dt$. For example, for $X \sim$ Exponential$(\lambda)$, $\E[X] = \int_0^\infty e^{-\lambda t}\, dt = \frac{1}{\lambda}$, without integration by parts. Similarly, $\E[X^p] = \int_0^\infty pt^{p-1}P(X > t)\, dt$ for $p > 0$, which computes moments from tail bounds.
+    the continuous version of Example~\ref{ex:tail-sum}. The formula holds for every random variable $X \geq 0$, also if $X$ is neither discrete nor continuous: it is the layer cake formula of Example~\ref{L3-ex:layer-cake} of Lecture~3 for the measure $P$. For example, for $X \sim$ Exponential$(\lambda)$, $\E[X] = \int_0^\infty e^{-\lambda t}\, dt = \frac{1}{\lambda}$, without integration by parts. Similarly, $\E[X^p] = \int_0^\infty pt^{p-1}P(X > t)\, dt$ for $p > 0$, which computes moments from tail bounds.
 \end{example}
 
 \subsection{Covariance and correlation}
@@ -668,7 +589,7 @@ The covariance behaves like an inner product. For random variables $U$ and $V$ w
 \begin{proof}
     By Proposition~\ref{prop:independent-product}, $\E[W_jx_j] = \E[W_j]\,\E[x_j] = 0$, and for $j \neq k$,
     \[\E[W_jx_jW_kx_k] = \E[W_j]\,\E[W_kx_jx_k] = 0,\]
-    since $W_j$ is independent of $(W_k, x_j, x_k)$. So the terms $W_jx_j$ are uncorrelated, with $\Var(W_jx_j) = \E[W_j^2]\,\E[x_j^2] = vq$, and $\Var(z) = nvq$ by Proposition~\ref{prop:variance-sum}. If every $W_j$ is symmetric, then $(-W_1, \ldots, -W_n, x_1, \ldots, x_n)$ has the same joint distribution as $(W_1, \ldots, W_n, x_1, \ldots, x_n)$, by independence, so $-z$ has the same distribution as $z$. Then $\E[z^2\mathbf{1}_{\{z > 0\}}] = \E[z^2\mathbf{1}_{\{z < 0\}}]$, and the two add up to $\E[z^2]$, so $\E[\mathrm{ReLU}(z)^2] = \E[z^2\mathbf{1}_{\{z > 0\}}] = \frac{1}{2}\E[z^2] = \frac{1}{2}\Var(z)$.
+    since $W_j$ is independent of $(W_k, x_j, x_k)$. So the terms $W_jx_j$ are uncorrelated, with $\Var(W_jx_j) = \E[W_j^2]\,\E[x_j^2] = vq$, and $\Var(z) = nvq$ by Proposition~\ref{prop:variance-sum}. If every $W_j$ is symmetric, then $(-W_1,\allowbreak \ldots,\allowbreak -W_n,\allowbreak x_1,\allowbreak \ldots,\allowbreak x_n)$ has the same joint distribution as $(W_1, \ldots, W_n,\allowbreak x_1, \ldots, x_n)$, by independence, so $-z$ has the same distribution as $z$. Then $\E[z^2\mathbf{1}_{\{z > 0\}}] = \E[z^2\mathbf{1}_{\{z < 0\}}]$, and the two add up to $\E[z^2]$, so $\E[\mathrm{ReLU}(z)^2] = \E[z^2\mathbf{1}_{\{z > 0\}}] = \frac{1}{2}\E[z^2] = \frac{1}{2}\Var(z)$.
 \end{proof}
 
 Note that $q = \E[x_j^2]$ is the second moment, not the variance: the outputs of a ReLU layer are nonnegative and do not have mean $0$, but only their second moments matter.
@@ -738,7 +659,7 @@ The conditional expectation $\E[Y \mid X]$ of Definition~\ref{def:conditional-ex
 By the Doob--Dynkin lemma, which we do not prove, every $\sigma(X)$-measurable random variable is a measurable function of $X$. So $\E[Y \mid X] = m(X)$ for a measurable function $m$, and for discrete $X$ or a joint density, $m(x)$ is the conditional mean $\E[Y \mid X = x]$ of Definition~\ref{def:conditional-expectation}; Theorem~\ref{thm:conditional-expectation} is the case $\mathcal{G} = \sigma(X)$ of Theorem~\ref{thm:conditional-expectation-general}.
 
 \begin{example}[Finitely many pieces of information]\label{ex:conditional-partition}
-    Let $\mathcal{G}$ be generated by a partition $B_1, \ldots, B_n$ of $\Omega$ with $P(B_i) > 0$ (Example~\ref{ex:sigma-algebras}). A $\mathcal{G}$-measurable random variable is constant on each $B_i$, and the defining property with $G = B_i$ gives
+    Let $\mathcal{G}$ be generated by a partition $B_1, \ldots, B_n$ of $\Omega$ with $P(B_i) > 0$ (Example~\ref{ex:information}). A $\mathcal{G}$-measurable random variable is constant on each $B_i$, and the defining property with $G = B_i$ gives
     \[\E[Y \mid \mathcal{G}] = \sum_{i=1}^n \frac{\E[Y\mathbf{1}_{B_i}]}{P(B_i)}\,\mathbf{1}_{B_i}:\]
     on each piece, $\E[Y \mid \mathcal{G}]$ is the average of $Y$ over that piece.
 \end{example}
@@ -1080,7 +1001,7 @@ Convergence in distribution only depends on the distributions, and we also write
 \begin{example}\label{ex:convergence-counterexamples}
     Let $U$ be uniform on $[0, 1)$.
     \begin{enumerate}
-        \item The lottery tickets $X_n = n\mathbf{1}_{\{U < 1/n\}}$ of Example~\ref{ex:escaping-mass} converge to $0$ almost surely, since $X_n = 0$ as soon as $n > \frac{1}{U}$, but not in $L^1$, since $\E[X_n] = 1$.
+        \item The lottery tickets $X_n = n\mathbf{1}_{\{U < 1/n\}}$ of Example~\ref{ex:lottery} converge to $0$ almost surely, since $X_n = 0$ as soon as $n > \frac{1}{U}$, but not in $L^1$, since $\E[X_n] = 1$.
         \item (A sliding block.) Write $n = 2^k + j$ with $0 \leq j < 2^k$, and let $X_n = \mathbf{1}_{\{j2^{-k} \leq U < (j + 1)2^{-k}\}}$: the indicator of a block of length $2^{-k}$, which slides across $[0, 1)$, and then starts again with half the length. Then $\E[|X_n|^p] = 2^{-k} \to 0$, so $X_n \to 0$ in every $L^p$ and in probability. But for every value of $U$, one block of every generation $k$ covers it, so $X_n = 1$ for infinitely many $n$, and the sequence $X_n(\omega)$ converges for no outcome $\omega$.
         \item If $X \sim \mathcal{N}(0, 1)$ and $X_n = -X$ for all $n$, then $X_n \to X$ in distribution, since $-X$ has the same distribution as $X$, but $|X_n - X| = 2|X|$ does not converge to $0$ in probability.
     \end{enumerate}
@@ -1159,7 +1080,7 @@ Convergence in distribution can be tested with expectations of functions.
 
     \emph{Bounding the remainders.} Using the cubic bound, $N\,\E[m(Z_1/\sqrt{N})] \leq \frac{C_3\E[|Z_1|^3]}{6\sqrt{N}} \to 0$. For the $Y_1$ term, let $\varepsilon > 0$, and use the cubic bound if $|Y_1| \leq \varepsilon\sqrt{N}$ (then $|Y_1|^3 \leq \varepsilon\sqrt{N}\,Y_1^2$) and the quadratic bound otherwise:
     \[N\,\E\Big[m\Big(\frac{Y_1}{\sqrt{N}}\Big)\Big] \leq \frac{C_3}{6}\,\varepsilon\,\E[Y_1^2] + C_2\,\E\big[Y_1^2\,\mathbf{1}_{\{|Y_1| > \varepsilon\sqrt{N}\}}\big].\]
-    Here $\E[Y_1^2] = 1$, and the last expectation tends to $0$ as $N \to \infty$, by dominated convergence (Theorem~\ref{thm:dominated}), since $Y_1^2\mathbf{1}_{\{|Y_1| > \varepsilon\sqrt{N}\}} \to 0$ and $Y_1^2$ is integrable. Hence all limit points of $\big|\E[h(S_N)] - \E[h(Z)]\big|$ are at most $\frac{C_3\varepsilon}{6}$, for every $\varepsilon > 0$, and $\E[h(S_N)] \to \E[h(Z)]$.
+    Here $\E[Y_1^2] = 1$, and the last expectation tends to $0$ as $N \to \infty$, by dominated convergence (Section~\ref{sec:convergence-theorems}), since $Y_1^2\mathbf{1}_{\{|Y_1| > \varepsilon\sqrt{N}\}} \to 0$ and $Y_1^2$ is integrable. Hence all limit points of $\big|\E[h(S_N)] - \E[h(Z)]\big|$ are at most $\frac{C_3\varepsilon}{6}$, for every $\varepsilon > 0$, and $\E[h(S_N)] \to \E[h(Z)]$.
 \end{proof}
 
 The proof replaces the variables $Y_k$ by Gaussian ones, one at a time; each replacement changes the expectation only by the remainder of order $N^{-3/2}$, because the first two moments match. This is Lindeberg's proof of the central limit theorem. Two rules allow us to combine limits in distribution.
@@ -2840,9 +2761,9 @@ which is gradient descent on $U$ plus Gaussian noise. To sample from a posterior
 
 \section{Key Takeaways}
 \begin{itemize}[leftmargin=*]
-    \item Events form a $\sigma$-algebra, which is closed under complements and countable unions, and a probability is a countably additive measure with $P(\Omega) = 1$. Not every subset of $[0, 1]$ can have a length (Vitali), but every Borel set has one (the Lebesgue measure). Measures are continuous along increasing and decreasing sequences of sets, and null events, such as a rational uniform point, can happen. $\sigma$-algebras describe information, and independent $\sigma$-algebras describe pieces of information that tell us nothing about each other. Conditional probability $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ and Bayes' theorem $P(B \mid A) = \frac{P(A \mid B)P(B)}{P(A)}$ update beliefs with evidence; ignoring the prior $P(B)$ is the base rate fallacy.
+    \item A probability space is a measure space with $P(\Omega) = 1$ (Lecture~3): the events form a $\sigma$-algebra, which is closed under complements and countable unions, and the probability is countably additive and continuous along increasing and decreasing sequences of events. Null events, such as a rational uniform point, can happen. $\sigma$-algebras describe information, and independent $\sigma$-algebras describe pieces of information that tell us nothing about each other. Conditional probability $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ and Bayes' theorem $P(B \mid A) = \frac{P(A \mid B)P(B)}{P(A)}$ update beliefs with evidence; ignoring the prior $P(B)$ is the base rate fallacy.
     \item Random variables are measurable functions, and their distributions are the image measures $P_X$. The CDF determines the distribution, every nondecreasing, right-continuous function $F$ with the limits $0$ and $1$ is a CDF, and $F^{-1}(U)$, with the quantile function $F^{-1}(u) = \min\{x : F(x) \geq u\}$, samples from it. For densities, $p_Y(y) = \frac{p_X(x)}{|g'(x)|}$ under $y = g(x)$.
-    \item The Lebesgue integral divides the range instead of the domain; it extends the Riemann integral and contains series as integrals with respect to the counting measure. The expectation $\E[X] = \int X\, dP$ is linear, and it is computed from the distribution as $\E[g(X)] = \int g\, dP_X$; $\Var(X) = \E[X^2] - \E[X]^2$, and Markov's, Chebyshev's, Chernoff's and Jensen's inequalities relate them. Monotone and dominated convergence allow us to exchange limits and expectations, and to differentiate under the integral sign; without a dominating function, mass can escape.
+    \item The expectation $\E[X] = \int X\, dP$ is the Lebesgue integral of Lecture~3 with respect to $P$; it is linear, and it is computed from the distribution as $\E[g(X)] = \int g\, dP_X$; $\Var(X) = \E[X^2] - \E[X]^2$, and Markov's, Chebyshev's, Chernoff's and Jensen's inequalities relate them. Monotone and dominated convergence allow us to exchange limits and expectations, and to differentiate under the integral sign; without a dominating function, mass can escape.
     \item Pmfs and pdfs are densities with respect to the counting and the Lebesgue measure. A distribution has a density with respect to $\mu$ if and only if it is absolutely continuous with respect to $\mu$ (Radon--Nikodym). Mixed distributions such as the ReLU of a Gaussian have densities with respect to other measures, singular distributions such as the Cantor distribution have none, and likelihood ratios are Radon--Nikodym derivatives.
     \item The sum rule $p(x) = \sum_y p(x, y)$ and the product rule $p(x, y) = p(y \mid x)p(x)$ are the basic rules of probabilistic modeling. Independence means that the joint distribution is the product measure of the marginals, i.e., that the joint pmf or density factorizes. By Fubini--Tonelli, nonnegative or integrable functions can be integrated in either order, so expectations of products of independent random variables factorize, the density of a sum of independent random variables is the convolution of their densities, and $\E[X] = \int_0^\infty P(X > t)\, dt$ for every $X \geq 0$ ($\sum_{k \geq 0} P(X > k)$ for integer values).
     \item The moment generating function $M_X(t) = \E[e^{tX}]$ has the derivatives $M_X^{(k)}(0) = \E[X^k]$, and $M_{X+Y} = M_XM_Y$ for independent $X$ and $Y$; for $\mathcal{N}(\mu, \sigma^2)$, it is $e^{\mu t + \sigma^2t^2/2}$. Optimizing the Chernoff bound $e^{-ta}M_X(t)$ over $t$ gives exponential tail bounds.
@@ -2909,7 +2830,7 @@ which is gradient descent on $U$ plus Gaussian noise. To sample from a posterior
     \item A waiting time $Z \sim$ Exponential$(1)$ is cut off after $2$ minutes: $Y = \min(Z, 2)$. Find the CDF of $Y$ and a density of $Y$ with respect to $\lambda + \delta_2$, and compute $\E[Y]$ in two ways: with this density, and with the tail integral $\E[Y] = \int_0^\infty P(Y > t)\, dt$ of Example~\ref{ex:tail-integral}.
     \item (Medians.) Let $X$ be a random variable with the CDF $F$.
     \begin{enumerate}[label=(\alph*)]
-        \item Use the continuity of probability (Proposition~\ref{prop:continuity}) to show that the set of medians $\{m \in \mathbb{R} : P(X \leq m) \geq \frac{1}{2} \text{ and } P(X \geq m) \geq \frac{1}{2}\}$ is a nonempty closed bounded interval. Find it for $X \sim$ Bernoulli$(\frac{1}{2})$.
+        \item Use the continuity of probability (Proposition~\ref{L3-prop:measure-properties} of Lecture~3) to show that the set of medians $\{m \in \mathbb{R} : P(X \leq m) \geq \frac{1}{2} \text{ and } P(X \geq m) \geq \frac{1}{2}\}$ is a nonempty closed bounded interval. Find it for $X \sim$ Bernoulli$(\frac{1}{2})$.
         \item Let $\E[|X|] < \infty$. Use dominated convergence to show that $m \mapsto \E[|X - m|]$ has the right derivative $P(X \leq m) - P(X > m)$ and the left derivative $P(X < m) - P(X \geq m)$, and conclude that it is minimal exactly at the medians. (So a model trained with the absolute loss predicts a median, while the squared loss leads to the mean.)
     \end{enumerate}
     \item\label{ex4:joint-pmf} Let $(X, Y)$ have the joint pmf $p(0, 0) = 0.1$, $p(0, 1) = 0.2$, $p(0, 2) = 0.1$, $p(1, 0) = 0.2$, $p(1, 1) = 0.1$, $p(1, 2) = 0.3$. Compute the marginal distributions, $\E[Y \mid X = 0]$ and $\E[Y \mid X = 1]$, and check the tower property. Compute $\Cov(X, Y)$. Are $X$ and $Y$ independent?
