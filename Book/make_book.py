@@ -47,10 +47,6 @@ REWORDING = {
          "Appendix~\\ref{A-chapter} on topology, differential topology and functional analysis"),
         ("The separate appendix carries out this proof.",
          "Theorem~\\ref{A-thm:picard-lindelof} carries out this proof."),
-        ("the Fubini--Tonelli theorem of Lecture~4",
-         "the Fubini--Tonelli theorem, Theorem~\\ref{L4-thm:fubini-tonelli}"),
-        ("Lecture~4 proves this with the dominated convergence theorem",
-         "Example~\\ref{L4-ex:escaping-mass} proves this with the dominated convergence theorem"),
     ],
     "Lecture4/lecture4.tex": [
         ("the appendix to Lecture~3", "Appendix~\\ref{A-chapter}"),

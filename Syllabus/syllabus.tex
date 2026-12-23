@@ -99,9 +99,9 @@ The practice problems are not graded: they come with answers, so that you can ch
     \midrule
     7 & Midterm review; Linear Algebra I: block matrices, duality, convolutions & $\S$1.6.6, 1.8.4--1.8.5, 1.9.4, 1.10.6 \\
     8 & Linear Algebra II: projections, rotations, graphs, the SVD at work & $\S$2.6, 2.8, 2.9, 2.10.1, 2.11.3--2.11.6 \\
-    9 & Topology, continuity and differentiability; Calculus I & $\S$3.1--3.8, 3.16.2 \\
+    9 & Topology, continuity and differentiability; Calculus I & $\S$3.1--3.8, 3.18.2 \\
     10 & Calculus II and Optimization & $\S$3.9--3.12 \\
-    11 & Vector Calculus and Stokes' Theorem & $\S$3.13--3.15 \\
+    11 & Vector Calculus and Stokes' Theorem & $\S$3.13, 3.15, 3.17 \\
     \midrule
     \multicolumn{2}{@{}l}{\textbf{Final exam} ($3$ hours): Lectures 7--11} & \\
     \bottomrule
@@ -166,10 +166,10 @@ $2$ hours, after Lecture~6, on Lectures~1--6. Part~A: short conceptual questions
 \block{Homework.} Lecture 2, Exercises 8, 11, 15, 21 and 24; Programming Exercise P12.
 \block{Used in.} Linear regression (ML); PCA, t-SNE, UMAP and spectral clustering (ML); low-rank fine-tuning such as LoRA, rotary position embeddings and graph neural networks (DL); conditioning and optimizers (DL).
 
-\lecture{9}{Topology, Continuity and Differentiability --- Calculus I}{Lecture 3, $\S$3.1--3.8 and $\S$3.16.2}
+\lecture{9}{Topology, Continuity and Differentiability --- Calculus I}{Lecture 3, $\S$3.1--3.8 and $\S$3.18.2}
 \block{In class.} Metric spaces, open and closed sets, convergence; continuity through open sets; topological spaces and homeomorphisms; compactness, the Heine--Borel theorem and the extreme value theorem; all norms on $\mathbb{R}^n$ are equivalent. Functions of several variables, limits and continuity; derivatives of one variable, the mean value theorem and Taylor polynomials. Partial derivatives, gradients and differentiability, with continuous partial derivatives as a sufficient condition; directional derivatives and steepest ascent. Jacobians and the multivariable chain rule. Gradients with respect to matrices and Jacobi's formula for the determinant. Automatic differentiation: forward and reverse mode, computation graphs, backpropagation in a neural network, and vanishing gradients. Hessians and Taylor's theorem in several variables. Ordinary differential equations: gradient flow, and gradient descent as Euler's method.
-\block{Self-study.} $\S$3.16.1 linear systems of ODEs.
-\block{Practice.} Practice 3, sections 1--8, and the gradient flow problems of section 16.
+\block{Self-study.} $\S$3.18.1 linear systems of ODEs.
+\block{Practice.} Practice 3, sections 1--8, and the gradient flow problems of section 18.
 \block{Homework.} Lecture 3, Exercises 4, 8, 10, 11, 13, 37, 40 and 42; Programming Exercises P4 and P6.
 \block{Used in.} The derivation of backpropagation, autograd in PyTorch, and the analysis of vanishing and exploding gradients (DL); measure-theoretic probability, covering numbers and generalization bounds, which rest on metric spaces and compactness (second semester).
 
@@ -179,10 +179,10 @@ $2$ hours, after Lecture~6, on Lectures~1--6. Part~A: short conceptual questions
 \block{Homework.} Lecture 3, Exercises 15, 17, 20, 23, 25, 27 and 44; Programming Exercises P7 and P15.
 \block{Used in.} Gradient descent and SGD for linear and logistic regression (ML); L1 and L2 regularization as equivalent constrained problems (ML); momentum, RMSProp and Adam (DL); trust regions in TRPO (RL); implicit differentiation and deep equilibrium models (DL); Kantorovich duality in optimal transport (second semester).
 
-\lecture{11}{Vector Calculus and Stokes' Theorem}{Lecture 3, $\S$3.13--3.15}
+\lecture{11}{Vector Calculus and Stokes' Theorem}{Lecture 3, $\S$3.13, 3.15 and 3.17}
 \block{In class.} Vector fields, divergence, curl and the Laplacian; gradient fields and potentials. Multiple integrals: Fubini's theorem, the change of variables formula with the Jacobian determinant, and differentiation under the integral sign. Line integrals, Green's theorem, the divergence theorem, and integration by parts in several variables. Differential forms: alternating forms and the wedge product, the exterior derivative (which contains the gradient, the curl and the divergence), pullbacks and integrals of forms; manifolds with boundary and orientations; Stokes' theorem, proved for cubes and stated for manifolds, which contains all the integral theorems above.
-\block{Self-study.} $\S$3.17 flows, volumes and densities. Appendix A continues the topology of Lecture~3: connectedness, Lie groups, optimization on manifolds, Morse theory, and closed and exact forms.
-\block{Practice.} Practice 3, sections 13--15.
+\block{Self-study.} $\S$3.19 flows, volumes and densities. Appendix A continues the topology of Lecture~3: connectedness, Lie groups, optimization on manifolds, Morse theory, and closed and exact forms.
+\block{Practice.} Practice 3, sections 13, 15 and 17.
 \block{Homework.} Lecture 3, Exercises 30, 33, 35, 51, 53 and 54; Programming Exercise P12.
 \block{Used in.} Normalizing flows and the change of variables (DL); score matching and diffusion models, which rest on integration by parts, measure-theoretic probability, and topological data analysis (second semester).
 
@@ -196,7 +196,7 @@ $3$ hours, after Lecture~11, on Lectures~7--11. Part~A: short conceptual questio
     \item \textbf{After a lecture,} reread the sections, do the mandatory practice problems of the matching sections, and check your answers with the answer file only after you have tried. Then do as many of the other problems as you can; problems marked with a star are harder or more surprising.
     \item \textbf{Homework} consists of the exercises and the programming exercises marked \emph{Homework} at the end of the lecture notes, three to eight exercises and one or two programming exercises per lecture (listed above), and makes up $60\%$ of the grade. The other exercises are optional practice. Start on the homework right after each lecture rather than before a deadline. In the programming exercises, implement the methods yourself with NumPy, and use library functions only to check your results.
     \item \textbf{Self-study sections} are part of the course material and complete the picture.
-    \item \textbf{Appendix~A} continues the topology of Lecture~3 (connectedness, Lie groups, optimization on manifolds, Morse theory, de Rham cohomology), proves the existence of solutions of ODEs, and introduces Hilbert spaces and kernel methods. \textbf{Lecture~4} is the material of the second semester: it builds probability on measure theory from the first definition on, develops concentration of measure and statistics, and continues with the research topics of the second semester.
+    \item \textbf{Appendix~A} continues the topology of Lecture~3 (connectedness, Lie groups, optimization on manifolds, Morse theory, de Rham cohomology), proves the existence of solutions of ODEs, and introduces Hilbert spaces and kernel methods. \textbf{Lecture~4} is the material of the second semester: it builds probability on the measure theory and the Lebesgue integral of $\S$3.16 from the first definition on, develops concentration of measure and statistics, and continues with the research topics of the second semester.
 \end{itemize}
 
 \end{document}

@@ -158,6 +158,12 @@ Syllabus/syllabus.out
 Syllabus/syllabus.fdb_latexmk
 Syllabus/syllabus.fls
 Syllabus/syllabus.synctex.gz
+Syllabus/syllabus_semester2.aux
+Syllabus/syllabus_semester2.log
+Syllabus/syllabus_semester2.out
+Syllabus/syllabus_semester2.fdb_latexmk
+Syllabus/syllabus_semester2.fls
+Syllabus/syllabus_semester2.synctex.gz
 
 # Real exams and their solutions stay on this computer: never commit them.
 Exams/real/
@@ -190,3 +196,12 @@ Supplements/missed_topics_and_tensors.out
 Supplements/missed_topics_and_tensors.fdb_latexmk
 Supplements/missed_topics_and_tensors.synctex.gz
 Supplements/missed_topics_and_tensors.toc
+
+# Final preparation guide: build artifacts
+Exams/final_preparation.aux
+Exams/final_preparation.fdb_latexmk
+Exams/final_preparation.fls
+Exams/final_preparation.log
+Exams/final_preparation.out
+Exams/final_preparation.toc
+Exams/final_preparation.synctex.gz

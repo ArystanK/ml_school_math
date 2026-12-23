@@ -13,13 +13,16 @@ Almost every machine learning model is trained by solving an optimization proble
     \item we compute gradients with respect to vectors and matrices, such as the weight matrices of a neural network;
     \item we use second derivatives (the Hessian matrix) and Taylor's theorem to describe the shape of a function near a point;
     \item we apply all of this to optimization: critical points, gradient descent with its convergence rates and line search, Newton's method, Gauss--Newton for nonlinear least squares, Hessian-vector products, convexity and strong convexity, subgradients and the proximal gradient method for nonsmooth losses such as the lasso, and optimization with constraints (the inverse and implicit function theorems, submanifolds and tangent spaces, Lagrange multipliers, the KKT conditions, duality, convex conjugates, and linear and quadratic programs);
-    \item we study vector fields with their divergence and curl, and integrals over regions of $\mathbb{R}^n$: Fubini's theorem, the change of variables formula, line integrals, and the divergence theorem, which leads to integration by parts in $\mathbb{R}^n$; these are the tools for probability densities and for generative models; differential forms unify all these integral theorems in one theorem of Stokes;
+    \item we define the integral of functions of one variable (the Riemann integral), prove the fundamental theorem of calculus, and practice the techniques of integration: substitution, integration by parts, partial fractions, trigonometric substitutions and improper integrals;
+    \item we study vector fields with their divergence and curl, and integrals over regions of $\mathbb{R}^n$: Fubini's theorem, the change of variables formula with polar and spherical coordinates, line integrals, and the divergence theorem, which leads to integration by parts in $\mathbb{R}^n$; these are the tools for probability densities and for generative models;
+    \item we build measure theory, construct the Lebesgue measure from the outer measure of countable covers by boxes, and define the Lebesgue integral, which allows us to exchange limits and integrals (the monotone and dominated convergence theorems) and to integrate in either order (the Fubini--Tonelli theorem); it is the integral of probability theory in Lecture~4;
+    \item we unify the integral theorems of vector calculus in one theorem of Stokes about differential forms;
     \item we solve ordinary differential equations (ODEs) $\mathbf{x}' = F(\mathbf{x})$, in particular linear systems, with the eigenvalues and eigenvectors of Lecture~1, and see that gradient descent is Euler's method for the gradient flow $\mathbf{x}' = -\nabla f(\mathbf{x})$, which explains its step size limit;
     \item we study how the flow of a vector field changes volumes and probability densities, using the divergence; this is the basis of continuous normalizing flows, and, with noise added, of the stochastic differential equations of Lecture~4.
 \end{itemize}
 We use the linear algebra of Lectures~1 and~2 throughout: derivatives are linear maps, given by matrices; the direction of steepest ascent comes from the Cauchy--Schwarz inequality; and the shape of a function near a minimum is described by the eigenvalues of a symmetric matrix. The existence of solutions of differential equations is only stated here; Appendix~\ref{A-chapter} on topology, differential topology and functional analysis proves it, and it continues the topology of this lecture: connectedness, Lie groups, optimization on manifolds, Morse theory, de Rham cohomology and functional analysis.
 
-\paragraph{Notation.} As in Lectures~1 and~2, vectors of $\mathbb{R}^n$ are written in bold, $\mathbf{x} = (x_1, \ldots, x_n)^\top \in \mathbb{R}^n$, to distinguish them from numbers, and they are columns; $\mathbf{e}_1, \ldots, \mathbf{e}_n$ is the standard basis of $\mathbb{R}^n$, $\norm{\cdot}$ is the Euclidean norm, and $\log$ is the natural logarithm.
+\paragraph{Notation.} As in Lectures~1 and~2, vectors of $\mathbb{R}^n$ are written in bold, $\mathbf{x} = (x_1, \ldots, x_n)^\top \in \mathbb{R}^n$, to distinguish them from numbers, and they are columns; $\mathbf{e}_1, \ldots, \mathbf{e}_n$ is the standard basis of $\mathbb{R}^n$, $\norm{\cdot}$ is the Euclidean norm, and $\log$ is the natural logarithm. We use integrals of functions of one variable as in calculus; Section~\ref{L3-sec:riemann} defines them and proves their properties.
 
 \section{Functions of Several Variables and Topology}\label{L3-sec:functions}
 
@@ -2153,9 +2156,301 @@ So a gradient field has no rotational part. Conversely, a vector field on $\math
     \end{enumerate}
 \end{remark}
 
+\section{The Riemann Integral}\label{L3-sec:riemann}
+
+We have used integrals of functions of one variable throughout this lecture, for example in Corollary~\ref{L3-cor:parameter-integrals}, in the descent lemma (Lemma~\ref{L3-lem:descent}) and in the analysis of Newton's method. In this section, we define them, following Riemann (1854) in the form given by Darboux, prove the fundamental theorem of calculus, and collect the techniques for computing integrals. In machine learning, integrals of densities are probabilities, normalizing constants and expectations (Lecture~4). Section~\ref{L3-sec:integrals} extends the integral to functions of several variables, and Section~\ref{L3-sec:lebesgue-integral} to the Lebesgue integral, which allows us to exchange limits and integrals, and which is the integral of probability theory.
+
+\subsection{Upper and lower sums}
+
+Let $f: [a, b] \to \mathbb{R}$ be bounded, where $a < b$. A partition of $[a, b]$ is a finite set $P = \{x_0, x_1, \ldots, x_k\}$ of points with $a = x_0 < x_1 < \cdots < x_k = b$. It divides $[a, b]$ into the intervals $[x_{i-1}, x_i]$ with the lengths $\Delta x_i = x_i - x_{i-1}$, and the largest of these lengths is the mesh of $P$. On each of these intervals, let
+\[m_i = \inf_{x_{i-1} \leq x \leq x_i} f(x) \qquad \text{and} \qquad M_i = \sup_{x_{i-1} \leq x \leq x_i} f(x).\]
+
+\begin{definition}[Riemann integral]\label{L3-def:riemann}
+    The lower and the upper sum of $f$ for the partition $P$ are
+    \[L(f, P) = \sum_{i=1}^k m_i\,\Delta x_i \qquad \text{and} \qquad U(f, P) = \sum_{i=1}^k M_i\,\Delta x_i.\]
+    The function $f$ is (Riemann) integrable if
+    \[\sup_P L(f, P) = \inf_P U(f, P),\]
+    where the supremum and the infimum are taken over all partitions of $[a, b]$, and then this common value is the integral $\int_a^b f(x)\, dx$. We set $\int_b^a f(x)\, dx = -\int_a^b f(x)\, dx$ and $\int_a^a f(x)\, dx = 0$.
+\end{definition}
+
+For $f \geq 0$, the lower sum is the area of a union of rectangles below the graph of $f$, and the upper sum is the area of a union of rectangles that cover the region below the graph (Figure~\ref{L3-fig:darboux}). The function is integrable if the two areas can be made arbitrarily close, and then the integral is the area of the region below the graph. A Riemann sum $\sum_i f(\xi_i)\Delta x_i$, with points $\xi_i \in [x_{i-1}, x_i]$, lies between $L(f, P)$ and $U(f, P)$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1.9cm, y=1.9cm, >=Stealth]
+        \foreach \a/\b/\m/\M in {0/0.5/1.000/1.545, 0.5/1/1.545/1.798, 1/1.5/1.622/1.800, 1.5/2/1.113/1.622, 2/2.5/0.543/1.113, 2.5/3/0.218/0.543} {
+            \fill[orange!35] (\a,\m) rectangle (\b,\M);
+            \fill[blue!25] (\a,0) rectangle (\b,\m);
+            \draw[gray] (\a,0) rectangle (\b,\M);
+        }
+        \draw[->] (-0.1,0) -- (3.35,0) node[right] {$x$};
+        \draw[->] (0,-0.1) -- (0,2.15);
+        \draw[black, very thick, domain=0:3, samples=100] plot (\x, {1 + 0.8*sin(1.5*\x r)});
+        \foreach \x in {0,0.5,...,3}
+            \draw (\x,0.04) -- (\x,-0.04) node[below, font=\scriptsize] {$\x$};
+        \node[right, font=\small] at (3.05,0.45) {$f$};
+    \end{tikzpicture}
+    \caption{Lower and upper sums of $f(x) = 1 + 0.8\sin(1.5x)$ on $[0, 3]$, for the partition into six intervals of length $0.5$. The blue rectangles have the heights $m_i$, and their total area is the lower sum $L(f, P) \approx 3.02$. Together with the orange rectangles, they have the heights $M_i$, and their total area is the upper sum $U(f, P) \approx 4.21$. The integral, $3.65$, lies in between. Refining the partition shrinks the orange area $U(f, P) - L(f, P)$, which tends to $0$ for integrable functions.}
+    \label{L3-fig:darboux}
+\end{figure}
+
+\begin{lemma}[Refinement]\label{L3-lem:refinement}
+    If the partition $P'$ contains the partition $P$, then $L(f, P) \leq L(f, P') \leq U(f, P') \leq U(f, P)$. For any two partitions $P$ and $Q$, $L(f, P) \leq U(f, Q)$.
+\end{lemma}
+
+\begin{proof}
+    It suffices to add a single point $t$ to $P$, in some interval $(x_{i-1}, x_i)$. Then the term $m_i\Delta x_i$ of the lower sum is replaced by $m'(t - x_{i-1}) + m''(x_i - t)$, where $m'$ and $m''$ are the infima of $f$ over $[x_{i-1}, t]$ and $[t, x_i]$. These are infima over smaller sets, so $m', m'' \geq m_i$, and the lower sum does not decrease. In the same way, the upper sum does not increase, and $L(f, P') \leq U(f, P')$ since $m_i \leq M_i$ for every interval. For the second statement, compare both sums with the partition $P \cup Q$, which contains both: $L(f, P) \leq L(f, P \cup Q) \leq U(f, P \cup Q) \leq U(f, Q)$.
+\end{proof}
+
+So every lower sum is at most every upper sum, and $\sup_P L(f, P) \leq \inf_P U(f, P)$ always holds; a function is integrable if there is no gap between the two.
+
+\begin{proposition}[Riemann's criterion]\label{L3-prop:riemann-criterion}
+    A bounded function $f: [a, b] \to \mathbb{R}$ is integrable if and only if for every $\varepsilon > 0$, there is a partition $P$ with $U(f, P) - L(f, P) < \varepsilon$.
+\end{proposition}
+
+\begin{proof}
+    If the condition holds, then $0 \leq \inf_Q U(f, Q) - \sup_Q L(f, Q) \leq U(f, P) - L(f, P) < \varepsilon$ for every $\varepsilon > 0$, so $f$ is integrable. Conversely, let $f$ be integrable with the integral $I$, and let $\varepsilon > 0$. There are partitions $P_1$ and $P_2$ with $L(f, P_1) > I - \frac{\varepsilon}{2}$ and $U(f, P_2) < I + \frac{\varepsilon}{2}$, and by Lemma~\ref{L3-lem:refinement}, $P = P_1 \cup P_2$ satisfies $U(f, P) - L(f, P) \leq U(f, P_2) - L(f, P_1) < \varepsilon$.
+\end{proof}
+
+\begin{example}\label{L3-ex:riemann-sums}
+    \begin{enumerate}
+        \item Let $f(x) = x^2$ on $[0, 1]$, and let $P_k$ divide $[0, 1]$ into $k$ intervals of length $\frac{1}{k}$. Since $f$ is increasing, $m_i = \big(\frac{i - 1}{k}\big)^2$ and $M_i = \big(\frac{i}{k}\big)^2$, so with $\sum_{i=1}^k i^2 = \frac{k(k + 1)(2k + 1)}{6}$,
+        \[L(f, P_k) = \frac{1}{k^3}\sum_{i=0}^{k-1} i^2 = \frac{(k - 1)(2k - 1)}{6k^2} \qquad \text{and} \qquad U(f, P_k) = \frac{1}{k^3}\sum_{i=1}^k i^2 = \frac{(k + 1)(2k + 1)}{6k^2}.\]
+        Both tend to $\frac{1}{3}$, and $U(f, P_k) - L(f, P_k) = \frac{1}{k} \to 0$. So $f$ is integrable, and $\int_0^1 x^2\, dx = \frac{1}{3}$.
+        \item (A function that is not integrable.) Let $f = \mathbf{1}_{\mathbb{Q}}$ be the indicator function of the rational numbers on $[0, 1]$, Dirichlet's function. Every interval of positive length contains rational and irrational numbers, so $m_i = 0$ and $M_i = 1$ for every partition, and $L(f, P) = 0$ and $U(f, P) = 1$. So $f$ is not integrable. In Section~\ref{L3-sec:lebesgue-integral}, we will see that it has a Lebesgue integral, which is $0$.
+    \end{enumerate}
+\end{example}
+
+\begin{theorem}[Integrable functions]\label{L3-thm:riemann-integrable}
+    A function $f: [a, b] \to \mathbb{R}$ is integrable if
+    \begin{enumerate}
+        \item $f$ is continuous; or
+        \item $f$ is monotone; or
+        \item $f$ is bounded and continuous except at finitely many points.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    (1) By Proposition~\ref{L3-prop:uniform-continuity}, for every $\varepsilon > 0$, there is a $\delta > 0$ with $|f(x) - f(y)| < \varepsilon$ for all $x, y \in [a, b]$ with $|x - y| < \delta$. Let $P$ be a partition with mesh less than $\delta$. On each interval $[x_{i-1}, x_i]$, $f$ attains its minimum and its maximum (Theorem~\ref{L3-thm:extreme-value}), at two points of distance less than $\delta$, so $M_i - m_i < \varepsilon$, and $U(f, P) - L(f, P) < \varepsilon(b - a)$. Now use Riemann's criterion.
+
+    (2) Let $f$ be nondecreasing (otherwise, consider $-f$), and let $P_k$ divide $[a, b]$ into $k$ intervals of length $\frac{b - a}{k}$. Then $m_i = f(x_{i-1})$ and $M_i = f(x_i)$, and the sum telescopes:
+    \[U(f, P_k) - L(f, P_k) = \frac{b - a}{k}\sum_{i=1}^k \big(f(x_i) - f(x_{i-1})\big) = \frac{(b - a)\big(f(b) - f(a)\big)}{k} \to 0.\]
+
+    (3) Let $|f| \leq B$, and let $\varepsilon > 0$. Choose disjoint open intervals of total length less than $\varepsilon$ that contain the points of discontinuity. On each of the finitely many closed intervals that remain, $f$ is continuous, so by (1), these intervals have partitions with $U - L < \frac{\varepsilon}{N}$, where $N$ is their number. Together, the points of these partitions form a partition $P$ of $[a, b]$, and since $M_i - m_i \leq 2B$ on the small intervals around the points of discontinuity, $U(f, P) - L(f, P) < \varepsilon + 2B\varepsilon$.
+\end{proof}
+
+One can show more: if $f$ is integrable, then $U(f, P) - L(f, P) \to 0$ as the mesh of $P$ tends to $0$ (for continuous functions, this is what we showed in part (1)). So the Riemann sums $\sum_i f(\xi_i)\Delta x_i$ converge to $\int_a^b f(x)\, dx$ as the mesh tends to $0$, whatever points $\xi_i$ we choose, and in one variable, the integral of Definition~\ref{L3-def:multiple-integral} in the next section is the integral of Definition~\ref{L3-def:riemann}. Numerical integration rules, such as the midpoint rule, are Riemann sums, or weighted averages of them (Programming Exercise~P17).
+
+\begin{proposition}[Properties of the integral]\label{L3-prop:riemann-properties}
+    Let $f$ and $g$ be integrable on $[a, b]$, and let $\lambda \in \mathbb{R}$.
+    \begin{enumerate}
+        \item (Linearity.) $f + g$ and $\lambda f$ are integrable, with $\int_a^b (f + g)\, dx = \int_a^b f\, dx + \int_a^b g\, dx$ and $\int_a^b \lambda f\, dx = \lambda\int_a^b f\, dx$.
+        \item (Monotonicity.) If $f \leq g$, then $\int_a^b f\, dx \leq \int_a^b g\, dx$.
+        \item (Additivity.) If $a < c < b$, then $f$ is integrable on $[a, c]$ and on $[c, b]$, and $\int_a^b f\, dx = \int_a^c f\, dx + \int_c^b f\, dx$.
+        \item $|f|$ and $fg$ are integrable, and $\big|\int_a^b f\, dx\big| \leq \int_a^b |f|\, dx \leq (b - a)\sup_{[a, b]}|f|$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) On every interval, $\inf(f + g) \geq \inf f + \inf g$ and $\sup(f + g) \leq \sup f + \sup g$, so
+    \[L(f, P) + L(g, P) \leq L(f + g, P) \leq U(f + g, P) \leq U(f, P) + U(g, P).\]
+    By Riemann's criterion and Lemma~\ref{L3-lem:refinement}, there are partitions $P$ (common refinements) for which $U(f, P) - L(f, P)$ and $U(g, P) - L(g, P)$ are both less than $\varepsilon$. Then $\int (f + g)$, if it exists, and $\int f + \int g$ both lie in an interval of length less than $2\varepsilon$, and by Riemann's criterion, $f + g$ is integrable with $\int(f + g) = \int f + \int g$. For $\lambda \geq 0$, $L(\lambda f, P) = \lambda L(f, P)$ and $U(\lambda f, P) = \lambda U(f, P)$; for $\lambda < 0$, the roles of the lower and the upper sums are exchanged, $L(\lambda f, P) = \lambda U(f, P)$. (2) $L(f, P) \leq L(g, P)$ for every $P$. (3) The partitions of $[a, b]$ that contain $c$ consist of a partition of $[a, c]$ and one of $[c, b]$, and their lower and upper sums are the sums of those of the two pieces. Adding $c$ to a partition does not increase $U - L$, so Riemann's criterion holds on both pieces. (4) Since $\big||f(x)| - |f(y)|\big| \leq |f(x) - f(y)|$, we have $\sup|f| - \inf|f| \leq \sup f - \inf f$ on every interval, so $U(|f|, P) - L(|f|, P) \leq U(f, P) - L(f, P)$, and $|f|$ is integrable by Riemann's criterion. Similarly, if $|f| \leq B$, then $|f(x)^2 - f(y)^2| \leq 2B|f(x) - f(y)|$ shows that $f^2$ is integrable, and so is $fg = \frac{1}{4}\big((f + g)^2 - (f - g)^2\big)$. Finally, $-|f| \leq f \leq |f| \leq \sup|f|$ and (2) give the inequalities.
+\end{proof}
+
+So the integrable functions on $[a, b]$ form a vector space, and the integral is a linear map on it, as for the continuous functions in Lecture~1. The convention $\int_b^a = -\int_a^b$ makes additivity, $\int_a^b = \int_a^c + \int_c^b$, hold for all $a$, $b$ and $c$ in an interval on which $f$ is integrable.
+
+\begin{proposition}[Mean value theorem for integrals]\label{L3-prop:integral-mvt}
+    If $f$ is continuous on $[a, b]$, then there is a point $\xi \in [a, b]$ with
+    \[\int_a^b f(x)\, dx = f(\xi)(b - a).\]
+\end{proposition}
+
+\begin{proof}
+    Let $m$ and $M$ be the minimum and the maximum of $f$ on $[a, b]$ (Theorem~\ref{L3-thm:extreme-value}). By monotonicity, $m(b - a) \leq \int_a^b f(x)\, dx \leq M(b - a)$, so $\frac{1}{b - a}\int_a^b f(x)\, dx$ lies between two values of $f$, and by the intermediate value theorem, $f$ attains it at some point $\xi$.
+\end{proof}
+
+The number $\frac{1}{b - a}\int_a^b f(x)\, dx$ is the average value of $f$ on $[a, b]$.
+
+\subsection{The fundamental theorem of calculus}
+
+Integration and differentiation are inverse to each other.
+
+\begin{theorem}[Fundamental theorem of calculus]\label{L3-thm:ftc}
+    Let $f: [a, b] \to \mathbb{R}$ be integrable.
+    \begin{enumerate}
+        \item The function $F(x) = \int_a^x f(t)\, dt$ is continuous on $[a, b]$. If $f$ is continuous at a point $x \in (a, b)$, then $F$ is differentiable at $x$, with $F'(x) = f(x)$.
+        \item If $G$ is continuous on $[a, b]$ and differentiable on $(a, b)$, with $G' = f$ on $(a, b)$, then
+        \[\int_a^b f(x)\, dx = G(b) - G(a).\]
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    (1) Let $|f| \leq B$. For $x$ and $x + h$ in $[a, b]$, additivity gives $F(x + h) - F(x) = \int_x^{x+h} f(t)\, dt$, so $|F(x + h) - F(x)| \leq B|h|$, and $F$ is continuous. If $f$ is continuous at $x$, then
+    \[\big|F(x + h) - F(x) - f(x)h\big| = \bigg|\int_x^{x+h} \big(f(t) - f(x)\big)\, dt\bigg| \leq |h|\sup_{|t - x| \leq |h|}|f(t) - f(x)|,\]
+    and the supremum tends to $0$ as $h \to 0$. So $F(x + h) = F(x) + f(x)h + o(|h|)$, i.e., $F'(x) = f(x)$ by Proposition~\ref{L3-prop:linear-approx-1d}.
+
+    (2) The proof of Rolle's theorem in the proof of Theorem~\ref{L3-thm:taylor-1d} only uses that the function is continuous on the closed interval and differentiable on the open one. So the mean value theorem holds in this form: for $a \leq x < y \leq b$, there is a $\xi \in (x, y)$ with $G(y) - G(x) = G'(\xi)(y - x)$. Let $P$ be a partition of $[a, b]$. On each interval $[x_{i-1}, x_i]$, the mean value theorem gives a point $\xi_i$ with $G(x_i) - G(x_{i-1}) = f(\xi_i)\Delta x_i$, and summing over $i$,
+    \[G(b) - G(a) = \sum_{i=1}^k \big(G(x_i) - G(x_{i-1})\big) = \sum_{i=1}^k f(\xi_i)\,\Delta x_i.\]
+    This is a Riemann sum, so $L(f, P) \leq G(b) - G(a) \leq U(f, P)$. Since this holds for every partition $P$, $G(b) - G(a)$ lies between $\sup_P L(f, P)$ and $\inf_P U(f, P)$, which are both equal to $\int_a^b f(x)\, dx$.
+\end{proof}
+
+A function $G$ with $G' = f$ is an antiderivative of $f$. By part (1), every continuous function has an antiderivative, and by part (2), integrals are computed with antiderivatives: $\int_a^b f(x)\, dx = \big[G(x)\big]_a^b = G(b) - G(a)$. Two antiderivatives of $f$ on an interval differ by a constant, since their difference has the derivative $0$ and is constant by the mean value theorem. This is why we write $\int f(x)\, dx = G(x) + C$ for the set of all antiderivatives, the indefinite integral, which Lecture~1 describes as a coset. Differentiating the right sides gives the standard antiderivatives
+\begin{gather*}
+    \int x^p\, dx = \frac{x^{p+1}}{p + 1} \ (p \neq -1), \qquad \int \frac{dx}{x} = \log|x|, \qquad \int e^x\, dx = e^x, \\
+    \int \sin x\, dx = -\cos x, \qquad \int \cos x\, dx = \sin x, \\
+    \int \frac{dx}{1 + x^2} = \arctan x, \qquad \int \frac{dx}{\sqrt{1 - x^2}} = \arcsin x \quad (|x| < 1),
+\end{gather*}
+each up to a constant, and on intervals on which the functions are defined; for $\arctan$ and $\arcsin$, differentiate $\tan(\arctan x) = x$ and $\sin(\arcsin x) = x$ with the chain rule.
+
+\begin{example}\label{L3-ex:ftc}
+    \begin{enumerate}
+        \item (Functions defined by integrals.) The function $e^{-t^2}$ has no antiderivative that is a formula in elementary functions (Remark~\ref{L3-rem:no-antiderivative}). Still, $F(x) = \int_0^x e^{-t^2}\, dt$ is differentiable with $F'(x) = e^{-x^2}$ by part (1), and with the chain rule, $\frac{d}{dx}\int_0^{x^2} e^{-t^2}\, dt = F'(x^2) \cdot 2x = 2xe^{-x^4}$. The error function $\operatorname{erf}(x) = \frac{2}{\sqrt{\pi}}F(x)$ and the CDF of the normal distribution (Lecture~4) are defined in this way and computed numerically.
+        \item (The ReLU.) Let $H = \mathbf{1}_{[0, \infty)}$ be the step function. On $[-1, 1]$, $\int_{-1}^x H(t)\, dt = \max(x, 0) = \ReLU(x)$: integrating a function with a jump gives a function with a kink, and the ReLU is not differentiable at $0$, where $H$ is not continuous. Integration smooths functions. The softplus function $\log(1 + e^x)$, a smooth version of the ReLU, is an antiderivative of the sigmoid function $\sigma$, a smooth version of $H$ (Example~\ref{L3-ex:substitution} below).
+    \end{enumerate}
+\end{example}
+
+\subsection{Techniques of integration}\label{L3-sec:techniques}
+
+Every rule of differentiation gives a rule of integration, by the fundamental theorem of calculus: the chain rule gives the substitution rule, and the product rule gives integration by parts.
+
+\begin{proposition}[Substitution]\label{L3-prop:substitution}
+    Let $\varphi: [\alpha, \beta] \to \mathbb{R}$ be continuously differentiable, and let $f$ be continuous on an interval that contains $\varphi([\alpha, \beta])$. Then
+    \[\int_\alpha^\beta f(\varphi(t))\,\varphi'(t)\, dt = \int_{\varphi(\alpha)}^{\varphi(\beta)} f(x)\, dx.\]
+\end{proposition}
+
+\begin{proof}
+    Let $F$ be an antiderivative of $f$ (Theorem~\ref{L3-thm:ftc}). By the chain rule, $F \circ \varphi$ is an antiderivative of the continuous function $(f \circ \varphi)\,\varphi'$, so by part (2) of the fundamental theorem, both sides are equal to $F(\varphi(\beta)) - F(\varphi(\alpha))$.
+\end{proof}
+
+In practice, we write $x = \varphi(t)$ and $dx = \varphi'(t)\, dt$, and we change the limits of integration together with the variable. The rule is used in two directions. From left to right, we recognize the integrand as $f(\varphi(t))\varphi'(t)$, an inner function $u = \varphi(t)$ together with its derivative; this is often called $u$-substitution. From right to left, we substitute $x = \varphi(t)$ with an invertible function $\varphi$ to simplify the integrand, as in the trigonometric substitutions below.
+
+\begin{example}[Substitution]\label{L3-ex:substitution}
+    \begin{enumerate}
+        \item With $u = x^2$ and $du = 2x\, dx$,
+        \[\int_0^2 xe^{-x^2}\, dx = \frac{1}{2}\int_0^4 e^{-u}\, du = \frac{1 - e^{-4}}{2}.\]
+        \item With $u = \cos x$ and $du = -\sin x\, dx$,
+        \[\int_0^{\pi/3} \tan x\, dx = \int_0^{\pi/3}\frac{\sin x}{\cos x}\, dx = -\int_1^{1/2}\frac{du}{u} = \log 2.\]
+        \item (Softplus.) With $u = 1 + e^x$ and $du = e^x\, dx$,
+        \[\int \sigma(x)\, dx = \int \frac{e^x}{1 + e^x}\, dx = \int \frac{du}{u} = \log(1 + e^x) + C.\]
+        \item (Linear substitutions.) If $F$ is an antiderivative of $f$, then $\int f(cx + d)\, dx = \frac{1}{c}F(cx + d) + C$ for $c \neq 0$. For example, with $\cos^2 x = \frac{1 + \cos 2x}{2}$, $\int_0^\pi \cos^2 x\, dx = \big[\frac{x}{2} + \frac{\sin 2x}{4}\big]_0^\pi = \frac{\pi}{2}$.
+    \end{enumerate}
+\end{example}
+
+\begin{proposition}[Integration by parts]\label{L3-prop:by-parts}
+    Let $f$ and $g$ be continuously differentiable on $[a, b]$. Then
+    \[\int_a^b f(x)\,g'(x)\, dx = \big[f(x)g(x)\big]_a^b - \int_a^b f'(x)\,g(x)\, dx.\]
+\end{proposition}
+
+\begin{proof}
+    By the product rule, $fg$ is an antiderivative of $f'g + fg'$, so $\int_a^b (f'g + fg')\, dx = \big[fg\big]_a^b$ by the fundamental theorem.
+\end{proof}
+
+Integration by parts moves the derivative from one factor to the other. It helps if $f$ becomes simpler when it is differentiated, as polynomials, $\log x$ and $\arctan x$ do, while $g'$ is easy to integrate. Section~\ref{L3-sec:integrals} generalizes it to $\mathbb{R}^n$ (Corollary~\ref{L3-cor:integration-by-parts}), where it is the basis of score matching.
+
+\begin{example}[Integration by parts]\label{L3-ex:by-parts}
+    \begin{enumerate}
+        \item $\int_0^1 xe^x\, dx = \big[xe^x\big]_0^1 - \int_0^1 e^x\, dx = e - (e - 1) = 1$.
+        \item With $f(x) = \log x$ and $g'(x) = 1$: $\int \log x\, dx = x\log x - \int x \cdot \frac{1}{x}\, dx = x\log x - x + C$.
+        \item (Solving for the integral.) Integrating by parts twice,
+        \[\int e^x\sin x\, dx = e^x\sin x - \int e^x\cos x\, dx = e^x\sin x - e^x\cos x - \int e^x\sin x\, dx,\]
+        so $\int e^x\sin x\, dx = \frac{1}{2}e^x(\sin x - \cos x) + C$.
+        \item (A reduction formula.) Let $I_n = \int_0^{\pi/2} \sin^n x\, dx$. For $n \geq 2$, with $f(x) = \sin^{n-1}x$ and $g'(x) = \sin x$, and with $\cos^2 x = 1 - \sin^2 x$,
+        \[I_n = \big[-\sin^{n-1}x\cos x\big]_0^{\pi/2} + (n - 1)\int_0^{\pi/2}\sin^{n-2}x\cos^2 x\, dx = (n - 1)(I_{n-2} - I_n),\]
+        so $I_n = \frac{n - 1}{n}I_{n-2}$. With $I_0 = \frac{\pi}{2}$ and $I_1 = 1$, this gives $I_2 = \frac{\pi}{4}$, $I_3 = \frac{2}{3}$, $I_4 = \frac{3\pi}{16}$, and so on.
+    \end{enumerate}
+\end{example}
+
+\paragraph{Partial fractions.} A rational function $\frac{P(x)}{Q(x)}$, a quotient of two polynomials, can always be integrated in terms of elementary functions. If $\deg P \geq \deg Q$, polynomial division gives $\frac{P}{Q} = S + \frac{R}{Q}$ with polynomials $S$ and $R$, where $\deg R < \deg Q$. Over $\mathbb{R}$, $Q$ is a product of a constant, linear factors $x - a$ and quadratic factors $x^2 + bx + c$ without real roots ($b^2 < 4c$), by the fundamental theorem of algebra. Then $\frac{R}{Q}$ is a sum of partial fractions: for each factor $(x - a)^m$ of $Q$, terms
+\[\frac{A_1}{x - a} + \frac{A_2}{(x - a)^2} + \cdots + \frac{A_m}{(x - a)^m},\]
+and for each factor $(x^2 + bx + c)^m$, terms $\frac{B_jx + C_j}{(x^2 + bx + c)^j}$ for $j = 1, \ldots, m$. This is a statement of linear algebra, which we do not prove: these partial fractions form a basis of the vector space of the rational functions $\frac{R}{Q}$ with $\deg R < \deg Q$, which has the dimension $\deg Q$. To find the coefficients, we multiply by $Q$ and compare the coefficients of the two polynomials, or substitute the roots of $Q$. The partial fractions are integrated with
+\[\int \frac{dx}{x - a} = \log|x - a|, \qquad \int \frac{dx}{(x - a)^m} = -\frac{1}{(m - 1)(x - a)^{m-1}} \quad (m \geq 2),\]
+and, after completing the square, $x^2 + bx + c = (x + p)^2 + q^2$ with $p = \frac{b}{2}$ and $q = \sqrt{c - \frac{b^2}{4}} > 0$,
+\[\int \frac{dx}{(x + p)^2 + q^2} = \frac{1}{q}\arctan\frac{x + p}{q}, \qquad \int \frac{2x + b}{x^2 + bx + c}\, dx = \log(x^2 + bx + c).\]
+Higher powers of quadratic factors lead to reduction formulas, which we do not need.
+
+\begin{example}[Partial fractions]\label{L3-ex:partial-fractions}
+    \begin{enumerate}
+        \item (The logit function.) $\frac{1}{x(1 - x)} = \frac{1}{x} + \frac{1}{1 - x}$, so for $0 < x < 1$,
+        \[\int \frac{dx}{x(1 - x)} = \log x - \log(1 - x) + C = \log\frac{x}{1 - x} + C.\]
+        The logit function $\log\frac{x}{1 - x}$ is the inverse of the sigmoid function: $y = \sigma(z)$ means $z = \log\frac{y}{1 - y}$. Its derivative $\frac{1}{x(1 - x)}$ is the reciprocal of $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$, as the derivative of an inverse function should be.
+        \item To integrate $\frac{3x + 5}{(x + 1)(x + 2)}$, we write it as $\frac{A}{x + 1} + \frac{B}{x + 2}$, i.e., $3x + 5 = A(x + 2) + B(x + 1)$. Substituting $x = -1$ gives $A = 2$, and $x = -2$ gives $B = 1$. So
+        \[\int_0^1 \frac{3x + 5}{(x + 1)(x + 2)}\, dx = \big[2\log(x + 1) + \log(x + 2)\big]_0^1 = 2\log 2 + \log\frac{3}{2} = \log 6.\]
+        \item For $\frac{1}{x^3 + x} = \frac{1}{x(x^2 + 1)} = \frac{A}{x} + \frac{Bx + C}{x^2 + 1}$, we need $1 = A(x^2 + 1) + (Bx + C)x$. Substituting $x = 0$ gives $A = 1$, and comparing the coefficients of $x^2$ and $x$ gives $B = -1$ and $C = 0$. So $\int \frac{dx}{x^3 + x} = \log|x| - \frac{1}{2}\log(x^2 + 1) + C$ on each of the intervals $x > 0$ and $x < 0$.
+    \end{enumerate}
+\end{example}
+
+\paragraph{Trigonometric substitutions.} Square roots of quadratic expressions disappear with the following substitutions, where $a > 0$:
+\begin{center}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{llll}
+        \hline
+        integrand contains & substitution & then & and \\
+        \hline
+        $\sqrt{a^2 - x^2}$ & $x = a\sin t$, \ $-\frac{\pi}{2} \leq t \leq \frac{\pi}{2}$ & $\sqrt{a^2 - x^2} = a\cos t$ & $dx = a\cos t\, dt$ \\
+        $\sqrt{a^2 + x^2}$ & $x = a\tan t$, \ $-\frac{\pi}{2} < t < \frac{\pi}{2}$ & $\sqrt{a^2 + x^2} = \frac{a}{\cos t}$ & $dx = \frac{a}{\cos^2 t}\, dt$ \\
+        $\sqrt{x^2 - a^2}$, \ $x \geq a$ & $x = \frac{a}{\cos t}$, \ $0 \leq t < \frac{\pi}{2}$ & $\sqrt{x^2 - a^2} = a\tan t$ & $dx = \frac{a\sin t}{\cos^2 t}\, dt$ \\
+        \hline
+    \end{tabular}
+\end{center}
+They come from the identities $1 - \sin^2 t = \cos^2 t$, $1 + \tan^2 t = \frac{1}{\cos^2 t}$ and $\frac{1}{\cos^2 t} - 1 = \tan^2 t$, and they use the substitution rule from right to left, with functions $\varphi$ that are invertible on the given intervals. The hyperbolic substitutions $x = a\sinh t$ and $x = a\cosh t$, with $\cosh^2 t - \sinh^2 t = 1$, can be used instead of the last two.
+
+\begin{example}[Trigonometric substitutions]\label{L3-ex:trig-substitution}
+    \begin{enumerate}
+        \item (The area of the disk.) With $x = \sin t$,
+        \[\int_{-1}^1 \sqrt{1 - x^2}\, dx = \int_{-\pi/2}^{\pi/2} \cos^2 t\, dt = \int_{-\pi/2}^{\pi/2}\frac{1 + \cos 2t}{2}\, dt = \frac{\pi}{2}.\]
+        The unit disk is the region between the graphs of $-\sqrt{1 - x^2}$ and $\sqrt{1 - x^2}$, so its area is $\pi$.
+        \item With $x = \tan t$: $\displaystyle\int_0^1 \frac{dx}{(1 + x^2)^{3/2}} = \int_0^{\pi/4} \cos^3 t \cdot \frac{dt}{\cos^2 t} = \int_0^{\pi/4}\cos t\, dt = \frac{1}{\sqrt{2}}$.
+        \item With $x = \sinh t$, $\sqrt{1 + x^2} = \cosh t$ and $dx = \cosh t\, dt$,
+        \[\int_0^b \frac{dx}{\sqrt{1 + x^2}} = \int_0^{\operatorname{arsinh} b} dt = \operatorname{arsinh} b = \log\big(b + \sqrt{1 + b^2}\big).\]
+    \end{enumerate}
+\end{example}
+
+\begin{remark}[Integrals without formulas]\label{L3-rem:no-antiderivative}
+    Some elementary functions have no elementary antiderivatives, for example $e^{-x^2}$, $\frac{\sin x}{x}$ and $\frac{1}{\log x}$; this is a theorem of Liouville. Their integrals define new functions, such as the error function, or are computed numerically (Programming Exercise~P17), or, for special limits of integration, with tricks such as the polar coordinates of Example~\ref{L3-ex:polar}, which give $\int_{-\infty}^\infty e^{-x^2}\, dx = \sqrt{\pi}$. On the other hand, rational functions of $\sin x$ and $\cos x$ always have elementary antiderivatives: the substitution $t = \tan\frac{x}{2}$, with $\sin x = \frac{2t}{1 + t^2}$, $\cos x = \frac{1 - t^2}{1 + t^2}$ and $dx = \frac{2\, dt}{1 + t^2}$, turns them into rational functions of $t$.
+\end{remark}
+
+\subsection{Improper integrals}\label{L3-sec:improper}
+
+The Riemann integral is defined for bounded functions on closed and bounded intervals. Densities such as the normal density live on all of $\mathbb{R}$, and functions such as $\frac{1}{\sqrt{x}}$ are unbounded near a point. Their integrals are defined as limits.
+
+\begin{definition}[Improper integral]\label{L3-def:improper}
+    Let $f: [a, \infty) \to \mathbb{R}$ be integrable on $[a, c]$ for every $c > a$. If the limit
+    \[\int_a^\infty f(x)\, dx = \lim_{c \to \infty}\int_a^c f(x)\, dx\]
+    exists (as a real number), the improper integral converges; otherwise, it diverges. Similarly, $\int_{-\infty}^b f(x)\, dx = \lim_{c \to -\infty}\int_c^b f(x)\, dx$, and for a function $f$ on $(a, b]$ that is integrable on $[c, b]$ for every $c \in (a, b)$, but possibly unbounded near $a$, $\int_a^b f(x)\, dx = \lim_{c \downarrow a}\int_c^b f(x)\, dx$; similarly at $b$. An integral with several such points, such as $\int_{-\infty}^\infty f(x)\, dx = \int_{-\infty}^0 f(x)\, dx + \int_0^\infty f(x)\, dx$, converges if each of its pieces converges. If $\int_a^\infty |f(x)|\, dx$ converges, the integral converges absolutely.
+\end{definition}
+
+\begin{example}\label{L3-ex:improper-powers}
+    For $p \neq 1$, $\int_1^c x^{-p}\, dx = \frac{c^{1-p} - 1}{1 - p}$. As $c \to \infty$, this converges to $\frac{1}{p - 1}$ if $p > 1$, and diverges if $p < 1$; for $p = 1$, $\int_1^c \frac{dx}{x} = \log c \to \infty$. So $\int_1^\infty x^{-p}\, dx$ converges if and only if $p > 1$. In the same way, $\int_0^1 x^{-p}\, dx = \lim_{c \downarrow 0}\frac{1 - c^{1-p}}{1 - p}$ converges if and only if $p < 1$, to $\frac{1}{1 - p}$; for example, $\int_0^1 \frac{dx}{\sqrt{x}} = 2$.
+\end{example}
+
+For nonnegative functions, convergence can be decided by comparison, without computing the integral.
+
+\begin{proposition}[Comparison test]\label{L3-prop:comparison}
+    Let $f$ and $g$ be integrable on $[a, c]$ for every $c > a$, with $0 \leq f \leq g$. If $\int_a^\infty g(x)\, dx$ converges, then so does $\int_a^\infty f(x)\, dx$, and $\int_a^\infty f(x)\, dx \leq \int_a^\infty g(x)\, dx$. Every absolutely convergent improper integral converges. The same holds for the other kinds of improper integrals.
+\end{proposition}
+
+\begin{proof}
+    Since $f \geq 0$, the function $c \mapsto \int_a^c f(x)\, dx$ is nondecreasing, and it is bounded by $\int_a^\infty g(x)\, dx$. A nondecreasing bounded function has a limit as $c \to \infty$, namely its supremum, which exists by the completeness of $\mathbb{R}$. For the second statement, $0 \leq f + |f| \leq 2|f|$, so $\int_a^\infty (f + |f|)\, dx$ converges by the first statement, and $f = (f + |f|) - |f|$ is a difference of two functions whose integrals converge.
+\end{proof}
+
+\begin{example}[The Gamma function]\label{L3-ex:gamma}
+    For $s > 0$, the Gamma function is
+    \[\Gamma(s) = \int_0^\infty x^{s-1}e^{-x}\, dx.\]
+    The integral converges: on $(0, 1]$, $0 \leq x^{s-1}e^{-x} \leq x^{s-1}$, whose integral converges since $1 - s < 1$ (Example~\ref{L3-ex:improper-powers}); and on $[1, \infty)$, $x^{s-1}e^{-x/2}$ is continuous and tends to $0$ as $x \to \infty$, so it is bounded by a constant $C$, and $0 \leq x^{s-1}e^{-x} \leq Ce^{-x/2}$, whose integral converges. Integrating by parts on $[c, d]$ and letting $c \to 0$ and $d \to \infty$,
+    \[\Gamma(s + 1) = \big[-x^se^{-x}\big]_0^\infty + s\int_0^\infty x^{s-1}e^{-x}\, dx = s\,\Gamma(s).\]
+    Since $\Gamma(1) = \int_0^\infty e^{-x}\, dx = 1$, induction gives $\Gamma(n + 1) = n!$ for $n = 0, 1, 2, \ldots$: the Gamma function interpolates the factorials. With the substitution $x = t^2$ and $\int_{-\infty}^\infty e^{-t^2}\, dt = \sqrt{\pi}$ (Example~\ref{L3-ex:polar}), $\Gamma(\frac{1}{2}) = \int_0^\infty x^{-1/2}e^{-x}\, dx = 2\int_0^\infty e^{-t^2}\, dt = \sqrt{\pi}$. The Gamma function appears in the normalizing constants of many distributions of Lecture~4, and in the volumes of balls (Example~\ref{L3-ex:polar-spherical}).
+\end{example}
+
+\begin{example}[Conditional convergence]\label{L3-ex:sinc}
+    The improper integral $\int_0^\infty \frac{\sin x}{x}\, dx$ converges. Near $0$, the integrand is continuous, with the value $1$ at $0$. For $c > 1$, integration by parts gives
+    \[\int_1^c \frac{\sin x}{x}\, dx = \Big[-\frac{\cos x}{x}\Big]_1^c - \int_1^c \frac{\cos x}{x^2}\, dx,\]
+    and as $c \to \infty$, the first term converges to $\cos 1$, and the integral on the right converges absolutely, since $|\frac{\cos x}{x^2}| \leq \frac{1}{x^2}$. (Its value is $\frac{\pi}{2}$; see Exercise~\ref{L3-ex3:dirichlet}.) But it does not converge absolutely: on $[k\pi, (k + 1)\pi]$, $\frac{|\sin x|}{x} \geq \frac{|\sin x|}{(k + 1)\pi}$, whose integral is $\frac{2}{(k + 1)\pi}$, so
+    \[\int_0^{n\pi}\frac{|\sin x|}{x}\, dx \geq \frac{2}{\pi}\Big(1 + \frac{1}{2} + \cdots + \frac{1}{n}\Big) \to \infty.\]
+    Like the alternating harmonic series, the integral converges only because the positive and the negative parts cancel. We will see in Section~\ref{L3-sec:lebesgue-integral} that this is not a Lebesgue integral.
+\end{example}
+
 \section{Multiple Integrals and the Divergence Theorem}\label{L3-sec:integrals}
 
-Probabilities and expectations of random vectors are integrals of densities over regions of $\mathbb{R}^n$ (Lecture~4), and we have already used integrals over the plane for the change of variables in Section~\ref{L3-sec:jacobians}. In this section, we define integrals of functions of several variables, compute them as iterated one-dimensional integrals, and prove the analogue of the fundamental theorem of calculus for vector fields, the divergence theorem. Its main consequence for us is a rule for integration by parts in $\mathbb{R}^n$, which is behind score matching and, in Section~\ref{L3-sec:flows}, behind the evolution of probability densities under a flow.
+Probabilities and expectations of random vectors are integrals of densities over regions of $\mathbb{R}^n$ (Lecture~4), and we have already used integrals over the plane for the change of variables in Section~\ref{L3-sec:jacobians}. In this section, we extend the integral of Section~\ref{L3-sec:riemann} to functions of several variables, compute such integrals as iterated one-dimensional integrals, and prove the analogue of the fundamental theorem of calculus for vector fields, the divergence theorem. Its main consequence for us is a rule for integration by parts in $\mathbb{R}^n$, which is behind score matching and, in Section~\ref{L3-sec:flows}, behind the evolution of probability densities under a flow.
 
 \subsection{Integrals over boxes and Fubini's theorem}
 
@@ -2165,7 +2460,7 @@ A box is a product of intervals $Q = [a_1, b_1] \times \cdots \times [a_n, b_n]$
     A bounded function $f: Q \to \mathbb{R}$ is integrable if the Riemann sums $\sum_{j=1}^{k^n} f(\boldsymbol{\xi}_j)\vol(Q_j)$ converge as $k \to \infty$, to the same limit for all choices of points $\boldsymbol{\xi}_j \in Q_j$. The limit is the integral $\int_Q f(\mathbf{x})\, d\mathbf{x}$, also written $\iint_Q f(x, y)\, dx\, dy$ for $n = 2$.
 \end{definition}
 
-As in one variable, continuous functions on boxes are integrable, the integral is linear, and $f \leq g$ implies $\int_Q f \leq \int_Q g$. For $f \geq 0$, the integral is the volume of the region below the graph of $f$. To integrate over a bounded set $D$, we choose a box $Q \supseteq D$ and integrate the function that agrees with $f$ on $D$ and is $0$ outside, $\int_D f(\mathbf{x})\, d\mathbf{x} = \int_Q f(\mathbf{x})\mathbf{1}_D(\mathbf{x})\, d\mathbf{x}$, where $\mathbf{1}_D$ is the indicator function of $D$. This works, for example, for continuous functions $f$ and regions $D$ bounded by graphs of continuous functions. In particular, $\vol(D) = \int_D 1\, d\mathbf{x}$. Integrals over unbounded sets, such as $\mathbb{R}^n$, are defined as limits of integrals over growing boxes, like improper integrals in one variable.
+As in one variable (Theorem~\ref{L3-thm:riemann-integrable} and Proposition~\ref{L3-prop:riemann-properties}), continuous functions on boxes are integrable, the integral is linear, and $f \leq g$ implies $\int_Q f \leq \int_Q g$. For $f \geq 0$, the integral is the volume of the region below the graph of $f$. To integrate over a bounded set $D$, we choose a box $Q \supseteq D$ and integrate the function that agrees with $f$ on $D$ and is $0$ outside, $\int_D f(\mathbf{x})\, d\mathbf{x} = \int_Q f(\mathbf{x})\mathbf{1}_D(\mathbf{x})\, d\mathbf{x}$, where $\mathbf{1}_D$ is the indicator function of $D$. This works, for example, for continuous functions $f$ and regions $D$ bounded by graphs of continuous functions. In particular, $\vol(D) = \int_D 1\, d\mathbf{x}$. Integrals over unbounded sets, such as $\mathbb{R}^n$, are defined as limits of integrals over growing boxes, like improper integrals in one variable (Section~\ref{L3-sec:improper}).
 
 Integrals of several variables are computed one variable at a time.
 
@@ -2194,7 +2489,7 @@ a Riemann sum of the iterated integral with $y$ first; summing over $i$ first gi
     \end{enumerate}
 \end{example}
 
-For unbounded functions or regions, Fubini's theorem remains true if $f \geq 0$ or if $\int |f| < \infty$ (the Fubini--Tonelli theorem, Theorem~\ref{L4-thm:fubini-tonelli}), which covers the integrals of probability theory.
+For unbounded functions or regions, Fubini's theorem remains true if $f \geq 0$ or if $\int |f| < \infty$ (the Fubini--Tonelli theorem, Theorem~\ref{L3-thm:fubini-tonelli}), which covers the integrals of probability theory.
 
 \subsection{Change of variables}
 
@@ -2211,6 +2506,20 @@ This is the formula of Remark~\ref{L3-rem:change-of-variables}, and it comes fro
     which gives the normalizing constant of the multivariate Gaussian distribution in Lecture~4. For $\Sigma = I$, the integrand is the product $e^{-x_1^2/2}\cdots e^{-x_n^2/2}$, so by Fubini's theorem the integral is the product of $n$ one-dimensional integrals $\int_{-\infty}^\infty e^{-t^2/2}\, dt = \sqrt{2\pi}$ (Example~\ref{L3-ex:polar}, with the substitution $t = \sqrt{2}x$). In general, write $\Sigma = AA^\top$ with an invertible matrix $A$, for example $A = Q\Lambda^{1/2}$ from the spectral decomposition $\Sigma = Q\Lambda Q^\top$ (Lecture~2), where $\Lambda^{1/2}$ is the diagonal matrix of the square roots of the positive eigenvalues. Substitute $\mathbf{x} = A\mathbf{z}$. Then $\mathbf{x}^\top\Sigma^{-1}\mathbf{x} = \mathbf{z}^\top A^\top A^{-\top}A^{-1}A\mathbf{z} = \norm{\mathbf{z}}^2$ and $|\det A| = \sqrt{\det\Sigma}$, so the integral is $\sqrt{\det\Sigma}\int_{\mathbb{R}^n} e^{-\norm{\mathbf{z}}^2/2}\, d\mathbf{z} = (2\pi)^{n/2}\sqrt{\det\Sigma}$.
 \end{example}
 
+\begin{example}[Polar and spherical coordinates]\label{L3-ex:polar-spherical}
+    \begin{enumerate}
+        \item Regions bounded by circles around the origin and by rays from it are rectangles in polar coordinates (Example~\ref{L3-ex:polar}). For the half annulus $D = \{(x, y) : 1 \leq x^2 + y^2 \leq 4, \ y \geq 0\}$,
+        \[\iint_D y\, dx\, dy = \int_0^\pi\int_1^2 r\sin\varphi \cdot r\, dr\, d\varphi = \big[-\cos\varphi\big]_0^\pi\Big[\frac{r^3}{3}\Big]_1^2 = 2 \cdot \frac{7}{3} = \frac{14}{3}.\]
+        \item The spherical coordinates $(r, \theta, \varphi) \mapsto (r\sin\theta\cos\varphi, \, r\sin\theta\sin\varphi, \, r\cos\theta)$, with $r > 0$, $0 < \theta < \pi$ and $0 < \varphi < 2\pi$, have the Jacobian determinant $r^2\sin\theta$ (Exercise~\ref{L3-ex3:spherical}). For a function of $\norm{\mathbf{x}}$ alone, the angles give the factor $\int_0^{2\pi}\int_0^\pi \sin\theta\, d\theta\, d\varphi = 4\pi$, the area of the unit sphere, so $\int_{\mathbb{R}^3} g(\norm{\mathbf{x}})\, d\mathbf{x} = 4\pi\int_0^\infty g(r)r^2\, dr$. For example, with the Gamma function of Example~\ref{L3-ex:gamma},
+        \[\int_{\mathbb{R}^3} e^{-\norm{\mathbf{x}}}\, d\mathbf{x} = 4\pi\int_0^\infty r^2e^{-r}\, dr = 4\pi\,\Gamma(3) = 8\pi.\]
+        \item (Balls in high dimensions.) In $\mathbb{R}^n$, the same argument gives
+        \[\int_{\mathbb{R}^n} g(\norm{\mathbf{x}})\, d\mathbf{x} = \omega_{n-1}\int_0^\infty g(r)r^{n-1}\, dr,\]
+        where $\omega_{n-1}$ is the area of the unit sphere $S^{n-1}$: the shell between the spheres of radii $r$ and $r + dr$ has the volume $\omega_{n-1}r^{n-1}\, dr$, approximately. We do not prove this formula. For $g(r) = e^{-r^2}$, the left side is $(\sqrt{\pi})^n$ by Fubini's theorem, and the substitution $r = \sqrt{t}$ gives $\int_0^\infty e^{-r^2}r^{n-1}\, dr = \frac{1}{2}\Gamma(\frac{n}{2})$. Hence $\omega_{n-1} = \frac{2\pi^{n/2}}{\Gamma(n/2)}$, and the unit ball has the volume
+        \[\vol(B^n) = \int_0^1 \omega_{n-1}r^{n-1}\, dr = \frac{\omega_{n-1}}{n} = \frac{\pi^{n/2}}{\Gamma(\frac{n}{2} + 1)},\]
+        which is $\pi$ for $n = 2$ and $\frac{4}{3}\pi$ for $n = 3$. As $n$ grows, it tends to $0$ very fast: $\vol(B^{10}) \approx 2.55$ and $\vol(B^{100}) \approx 2.4 \cdot 10^{-40}$, while the cube $[-1, 1]^n$ around the ball has the volume $2^n$. In high dimensions, almost all of the volume of a cube lies near its corners, far from its center. This is one of the phenomena behind the curse of dimensionality, and Lecture~4 meets more of them.
+    \end{enumerate}
+\end{example}
+
 \subsection{Differentiating under the integral sign}
 
 \begin{proposition}[Leibniz rule]\label{L3-prop:leibniz}
@@ -2224,7 +2533,7 @@ This is the formula of Remark~\ref{L3-rem:change-of-variables}, and it comes fro
     Differentiating with respect to $\theta$ gives the claim, again by the fundamental theorem of calculus.
 \end{proof}
 
-The same holds for integrals over boxes in $\mathbb{R}^n$ and for several parameters, and, under an additional condition (for example, if $|\frac{\partial f}{\partial\theta}|$ is bounded by an integrable function that does not depend on $\theta$), for integrals over unbounded regions such as $\mathbb{R}^n$ (Example~\ref{L4-ex:escaping-mass} proves this with the dominated convergence theorem). In machine learning, we often need the gradient of an expectation $\int g(\mathbf{x})p_{\boldsymbol{\theta}}(\mathbf{x})\, d\mathbf{x}$ with respect to the parameters $\boldsymbol{\theta}$ of a distribution, for example of a policy in reinforcement learning. Differentiating under the integral sign and using $\nabla_{\boldsymbol{\theta}}p_{\boldsymbol{\theta}} = p_{\boldsymbol{\theta}}\nabla_{\boldsymbol{\theta}}\log p_{\boldsymbol{\theta}}$ gives
+The same holds for integrals over boxes in $\mathbb{R}^n$ and for several parameters, and, under an additional condition (for example, if $|\frac{\partial f}{\partial\theta}|$ is bounded by an integrable function that does not depend on $\theta$), for integrals over unbounded regions such as $\mathbb{R}^n$ (Example~\ref{L3-ex:escaping-mass} proves this with the dominated convergence theorem). In machine learning, we often need the gradient of an expectation $\int g(\mathbf{x})p_{\boldsymbol{\theta}}(\mathbf{x})\, d\mathbf{x}$ with respect to the parameters $\boldsymbol{\theta}$ of a distribution, for example of a policy in reinforcement learning. Differentiating under the integral sign and using $\nabla_{\boldsymbol{\theta}}p_{\boldsymbol{\theta}} = p_{\boldsymbol{\theta}}\nabla_{\boldsymbol{\theta}}\log p_{\boldsymbol{\theta}}$ gives
 \[\nabla_{\boldsymbol{\theta}}\int g(\mathbf{x})p_{\boldsymbol{\theta}}(\mathbf{x})\, d\mathbf{x} = \int g(\mathbf{x})\,\nabla_{\boldsymbol{\theta}}\log p_{\boldsymbol{\theta}}(\mathbf{x})\,p_{\boldsymbol{\theta}}(\mathbf{x})\, d\mathbf{x},\]
 again an expectation with respect to $p_{\boldsymbol{\theta}}$, which can be estimated by averaging over samples. This is the score function (or REINFORCE) estimator of policy gradient methods.
 
@@ -2333,6 +2642,453 @@ For $n = 1$, this is the familiar rule $\int_a^b gF'\, dx = [gF]_a^b - \int_a^b 
     seems useless, since it contains the unknown score. Expanding the square gives $\frac{1}{2}\int p\norm{\mathbf{s}_{\boldsymbol{\theta}}}^2\, d\mathbf{x} - \int p\,\mathbf{s}_{\boldsymbol{\theta}}^\top\nabla\log p\, d\mathbf{x} + C$, where $C$ does not depend on $\boldsymbol{\theta}$. Since $p\nabla\log p = \nabla p$, integration by parts (with $g = p$ and $F = \mathbf{s}_{\boldsymbol{\theta}}$, assuming that $p\,\mathbf{s}_{\boldsymbol{\theta}}$ decays fast enough) turns the middle term into
     \[-\int \mathbf{s}_{\boldsymbol{\theta}}^\top\nabla p\, d\mathbf{x} = \int p\Div\mathbf{s}_{\boldsymbol{\theta}}\, d\mathbf{x}.\]
     So $J(\boldsymbol{\theta}) = \int p(\mathbf{x})\big(\frac{1}{2}\norm{\mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x})}^2 + \Div\mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x})\big)\, d\mathbf{x} + C$: an average over the data distribution, in which the unknown score no longer appears. It is estimated by the average of $\frac{1}{2}\norm{\mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_i)}^2 + \Div\mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_i)$ over the training data $\mathbf{x}_1, \ldots, \mathbf{x}_N$, with Hutchinson's estimator for the divergence (Remark~\ref{L3-rem:vector-fields-ml}). This is Hyv\"arinen's score matching; diffusion models use a variant of it, denoising score matching.
+\end{example}
+
+\section{Measure and the Lebesgue Integral}\label{L3-sec:lebesgue-integral}
+
+The Riemann integral has three shortcomings, which become serious in probability and machine learning.
+\begin{itemize}
+    \item Limits. We constantly exchange limits and integrals: for derivatives of integrals with respect to parameters, such as the gradient of an expected loss, for series of integrals, and for limits of random variables in Lecture~4. For the Riemann integral, this needs strong assumptions, and a limit of integrable functions need not even be integrable. If $q_1, q_2, \ldots$ is an enumeration of the rational numbers in $[0, 1]$, the functions $f_k = \mathbf{1}_{\{q_1, \ldots, q_k\}}$ are integrable with the integral $0$, since they vanish except at $k$ points (Theorem~\ref{L3-thm:riemann-integrable}). But they increase to Dirichlet's function $\mathbf{1}_{\mathbb{Q}}$, which is not integrable (Example~\ref{L3-ex:riemann-sums}).
+    \item Domains. The Riemann integral needs intervals and boxes. Probability theory integrates over arbitrary sample spaces, and with respect to other notions of size than lengths and volumes, such as probabilities, or the number of points of a set.
+    \item Improper integrals and the order of integration in multiple integrals are treated case by case, and for functions of both signs, they hold surprises (Examples~\ref{L3-ex:sinc} and~\ref{L3-ex:fubini}).
+\end{itemize}
+Lebesgue's integral (1902) removes all three. It first measures the sizes of sets, and then integrates a function by dividing its range, instead of its domain (Figure~\ref{L3-fig:lebesgue}). In this section, we develop measure theory as far as we need it for the integral, including the construction of the Lebesgue measure; Lecture~4 builds probability theory on it.
+
+\subsection{\texorpdfstring{$\sigma$}{Sigma}-algebras and measures}\label{L3-sec:measures}
+
+We would like to assign a size, such as a length, an area, a volume, a probability or a number of points, to every subset of a set $\Omega$. This is impossible in general: there is no way to give every subset of $[0, 1)$ a length (Remark~\ref{L3-rem:vitali} below). So we specify which sets get a size, the measurable sets, and we require that they are closed under the operations that we need.
+
+\begin{definition}[$\sigma$-algebra]\label{L3-def:sigma-algebra}
+    A $\sigma$-algebra on a set $\Omega$ is a collection $\mathcal{F}$ of subsets of $\Omega$ such that
+    \begin{enumerate}
+        \item $\Omega \in \mathcal{F}$;
+        \item if $A \in \mathcal{F}$, then $A^c = \Omega \setminus A \in \mathcal{F}$;
+        \item if $A_1, A_2, \ldots \in \mathcal{F}$, then $A_1 \cup A_2 \cup \cdots \in \mathcal{F}$.
+    \end{enumerate}
+    The pair $(\Omega, \mathcal{F})$ is called a measurable space, and the sets in $\mathcal{F}$ are called measurable sets.
+\end{definition}
+
+A $\sigma$-algebra contains $\emptyset = \Omega^c$, and since $\bigcap_k A_k = \big(\bigcup_k A_k^c\big)^c$ (De Morgan's law), it is also closed under countable intersections, and under finite unions, intersections and differences $A \setminus B = A \cap B^c$. So the usual set operations, applied countably many times, lead from measurable sets to measurable sets. The ``$\sigma$'' stands for countable unions; closedness under countable, not only finite, operations is what allows us to take limits.
+
+\begin{example}[$\sigma$-algebras]\label{L3-ex:sigma-algebras}
+    \begin{enumerate}
+        \item The power set $2^\Omega$, the set of all subsets of $\Omega$, is the largest $\sigma$-algebra on $\Omega$, and $\{\emptyset, \Omega\}$ is the smallest one.
+        \item If $\Omega$ is partitioned into disjoint sets $B_1, \ldots, B_n$, the unions of some of the $B_i$ form a $\sigma$-algebra with $2^n$ elements. In Lecture~4, $\sigma$-algebras like this one describe information: they contain the events about which an observer who only learns which $B_i$ contains the outcome of an experiment can decide whether they have happened.
+        \item (Generated $\sigma$-algebras.) An intersection of $\sigma$-algebras on $\Omega$ is again a $\sigma$-algebra. So for every collection $\mathcal{C}$ of subsets of $\Omega$, there is a smallest $\sigma$-algebra $\sigma(\mathcal{C})$ that contains $\mathcal{C}$, namely the intersection of all $\sigma$-algebras that contain $\mathcal{C}$. It is called the $\sigma$-algebra generated by $\mathcal{C}$.
+        \item (Borel sets.) The Borel $\sigma$-algebra $\mathcal{B}(\mathbb{R}^n)$ is the $\sigma$-algebra generated by the open subsets of $\mathbb{R}^n$, and its elements are called Borel sets. They include all open and closed sets, all boxes and all countable sets, and everything that can be built from them by countably many set operations. It is also generated by the closed sets, by the boxes, and for $n = 1$ by the intervals $(-\infty, x]$ with $x \in \mathbb{R}$ (Proposition~\ref{L3-prop:borel-generators}).
+    \end{enumerate}
+\end{example}
+
+\begin{definition}[Measure]\label{L3-def:measure}
+    A measure on a measurable space $(\Omega, \mathcal{F})$ is a function $\mu: \mathcal{F} \to [0, \infty]$ with $\mu(\emptyset) = 0$ that is countably additive: if $A_1, A_2, \ldots \in \mathcal{F}$ are pairwise disjoint, then
+    \[\mu(A_1 \cup A_2 \cup \cdots) = \mu(A_1) + \mu(A_2) + \cdots.\]
+    The triple $(\Omega, \mathcal{F}, \mu)$ is called a measure space. The measure is finite if $\mu(\Omega) < \infty$, $\sigma$-finite if $\Omega$ is a countable union of sets of finite measure, and a probability measure if $\mu(\Omega) = 1$.
+\end{definition}
+
+Sums with infinite terms are $\infty$. The probability spaces of Lecture~4 are the measure spaces with $\mu(\Omega) = 1$.
+
+\begin{example}[Measures]\label{L3-ex:measures}
+    \begin{enumerate}
+        \item (Discrete measures.) Let $\Omega = \{\omega_1, \omega_2, \ldots\}$ be countable, and let $p_1, p_2, \ldots \geq 0$. Then $\mu(A) = \sum_{i : \omega_i \in A} p_i$ defines a measure on $2^\Omega$; it is countably additive, since series of nonnegative terms can be rearranged. For $\sum_i p_i = 1$, it is a discrete probability distribution.
+        \item (Counting and Dirac measures.) The counting measure $\mu(A) = |A|$, the number of elements of $A$ (or $\infty$), is a $\sigma$-finite measure on $2^{\mathbb{Z}}$. The Dirac measure $\delta_x(A) = \mathbf{1}_A(x)$ puts the mass $1$ at the point $x$.
+        \item (Lebesgue measure.) There is exactly one measure $\lambda$ on $\mathcal{B}(\mathbb{R}^n)$ that assigns to every box its volume, the Lebesgue measure; we construct it in Section~\ref{L3-sec:lebesgue-measure}. Since $\lambda(\{x\}) = 0$, countable additivity gives $\lambda(A) = 0$ for every countable set $A$, for example $\lambda(\mathbb{Q}) = 0$. The Lebesgue measure is translation invariant, $\lambda(A + \mathbf{x}) = \lambda(A)$, and $\lambda(T(A)) = |\det T|\,\lambda(A)$ for every invertible linear map $T$, as for the parallelepipeds of Lecture~1 (Proposition~\ref{L3-prop:lebesgue-linear}).
+    \end{enumerate}
+\end{example}
+
+\begin{remark}[Why not all subsets?]\label{L3-rem:vitali}
+    There is no measure on all subsets of $[0, 1)$ that gives every interval its length and is invariant under translations modulo $1$. Here is the idea of Vitali's argument (1905). Call $x, y \in [0, 1)$ equivalent if $x - y$ is rational, and choose one point from each equivalence class; let $V$ be the set of chosen points (this needs the axiom of choice). The translates $V_q = \{v + q \bmod 1 : v \in V\}$ for the countably many rationals $q \in [0, 1)$ are pairwise disjoint and cover $[0, 1)$. If $V$ had a measure $m$, then so would every $V_q$, and countable additivity would give $1 = m + m + m + \cdots$, which is impossible both for $m = 0$ and for $m > 0$. Sets like $V$ never arise from explicit constructions; all sets that we meet in practice are Borel sets.
+\end{remark}
+
+\begin{proposition}[Properties of measures]\label{L3-prop:measure-properties}
+    Let $(\Omega, \mathcal{F}, \mu)$ be a measure space, and let $A$, $B$ and $A_1, A_2, \ldots$ be measurable sets.
+    \begin{enumerate}
+        \item (Monotonicity.) If $A \subseteq B$, then $\mu(A) \leq \mu(B)$, and $\mu(B \setminus A) = \mu(B) - \mu(A)$ if $\mu(A) < \infty$.
+        \item (Union bound.) $\mu(A_1 \cup A_2 \cup \cdots) \leq \mu(A_1) + \mu(A_2) + \cdots$.
+        \item (Continuity from below.) If $A_1 \subseteq A_2 \subseteq \cdots$, then $\mu\big(\bigcup_k A_k\big) = \lim_{k \to \infty} \mu(A_k)$.
+        \item (Continuity from above.) If $A_1 \supseteq A_2 \supseteq \cdots$ and $\mu(A_1) < \infty$, then $\mu\big(\bigcap_k A_k\big) = \lim_{k \to \infty} \mu(A_k)$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    Countable additivity with $A_3 = A_4 = \cdots = \emptyset$ shows that $\mu(A \cup B) = \mu(A) + \mu(B)$ for disjoint $A$ and $B$. (1) $B$ is the disjoint union of $A$ and $B \setminus A$, so $\mu(B) = \mu(A) + \mu(B \setminus A) \geq \mu(A)$. (2) Let $B_1 = A_1$ and $B_k = A_k \setminus (A_1 \cup \cdots \cup A_{k-1})$. The $B_k$ are disjoint, $B_k \subseteq A_k$, and they have the same union as the $A_k$; now use countable additivity and (1). (3) Let $A_0 = \emptyset$ and $B_k = A_k \setminus A_{k-1}$. The $B_k$ are disjoint, $A_n = B_1 \cup \cdots \cup B_n$, and the $B_k$ have the same union as the $A_k$, so $\mu\big(\bigcup_k A_k\big) = \sum_k \mu(B_k) = \lim_{n \to \infty}\sum_{k \leq n} \mu(B_k) = \lim_{n \to \infty} \mu(A_n)$. (4) The sets $A_1 \setminus A_k$ increase to $A_1 \setminus \bigcap_k A_k$, and $\mu(A_1 \setminus A_k) = \mu(A_1) - \mu(A_k)$ by (1). Now apply (3).
+\end{proof}
+
+Without the condition $\mu(A_1) < \infty$, part (4) can fail: the intervals $[k, \infty)$ decrease to $\emptyset$, but all have infinite Lebesgue measure.
+
+\paragraph{Null sets.} A set $N \in \mathcal{F}$ with $\mu(N) = 0$ is a null set, and a property holds almost everywhere (a.e.), or for $\mu$-almost every $\omega$, if the set of the $\omega$ for which it fails is contained in a null set. By the union bound, countable unions of null sets are null sets. For the Lebesgue measure, every countable set is a null set, but null sets need not be countable.
+
+\begin{example}[The Cantor set]\label{L3-ex:cantor}
+    Remove the open middle third $(\frac{1}{3}, \frac{2}{3})$ from $[0, 1]$, then the open middle thirds of the two remaining intervals, and so on. After $k$ steps, a union $C_k$ of $2^k$ closed intervals of length $3^{-k}$ remains, and the Cantor set is $C = \bigcap_k C_k$. It is closed, as an intersection of closed sets, hence a Borel set, and $\lambda(C) \leq \lambda(C_k) = (\frac{2}{3})^k$ for every $k$, so $\lambda(C) = 0$. But $C$ is uncountable: it consists of the numbers $\sum_{j \geq 1} d_j3^{-j}$ whose ternary digits $d_j$ can be chosen in $\{0, 2\}$, and different digit sequences give different numbers. So $C$ is in bijection with the set of all infinite sequences of zeros and ones (via $d_j \mapsto \frac{d_j}{2}$), which is uncountable by Cantor's diagonal argument. In Lecture~4, the Cantor set carries a probability distribution that has neither atoms nor a density.
+\end{example}
+
+\subsection{Borel sets and the Lebesgue measure}\label{L3-sec:lebesgue-measure}
+
+In this section, we construct the Lebesgue measure on $\mathbb{R}^n$ and prove that it is unique. Here a box is a product $Q = I_1 \times \cdots \times I_n$ of bounded intervals $I_i$ with endpoints $a_i \leq b_i$, which may be open, closed or half-open, and its volume is $\vol(Q) = (b_1 - a_1)\cdots(b_n - a_n)$. We mostly use half-open boxes $[a_1, b_1) \times \cdots \times [a_n, b_n)$, since they can be cut into smaller half-open boxes without overlaps. In particular, for every integer $k \geq 0$, the dyadic cubes
+\[\big[m_12^{-k}, (m_1 + 1)2^{-k}\big) \times \cdots \times \big[m_n2^{-k}, (m_n + 1)2^{-k}\big), \qquad m_1, \ldots, m_n \in \mathbb{Z},\]
+of side $2^{-k}$ partition $\mathbb{R}^n$, and each of them is the disjoint union of $2^n$ dyadic cubes of side $2^{-k-1}$. So two dyadic cubes are either disjoint, or one of them contains the other.
+
+\paragraph{Borel sets.} The Borel $\sigma$-algebra is generated by the open sets (Example~\ref{L3-ex:sigma-algebras}), but it has many other generators, which are easier to measure.
+
+\begin{proposition}[Generators of the Borel sets]\label{L3-prop:borel-generators}
+    Every open subset of $\mathbb{R}^n$ is a countable disjoint union of dyadic cubes. The Borel $\sigma$-algebra $\mathcal{B}(\mathbb{R}^n)$ is generated by each of the following collections of sets:
+    \begin{enumerate}
+        \item the closed sets;
+        \item the half-open boxes;
+        \item the dyadic cubes;
+        \item the half-spaces $\{\mathbf{x} \in \mathbb{R}^n : x_i < a\}$ with $1 \leq i \leq n$ and $a \in \mathbb{R}$, or the half-spaces $\{\mathbf{x} \in \mathbb{R}^n : x_i \leq a\}$. For $n = 1$, these are the intervals $(-\infty, a)$, or $(-\infty, a]$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    Let $U$ be open. Call a dyadic cube of side at most $1$ maximal if it is contained in $U$, but not in a larger dyadic cube that is contained in $U$. Every $\mathbf{x} \in U$ lies in a dyadic cube that is contained in $U$: $U$ contains a ball $B_r(\mathbf{x})$, and the dyadic cube of side $2^{-k}$ that contains $\mathbf{x}$ has the diameter $\sqrt{n}\,2^{-k} < r$ for large $k$. This cube lies in a maximal one, since only finitely many dyadic cubes of side at most $1$ contain it. Two different maximal cubes are disjoint, since otherwise one would contain the other. So $U$ is the disjoint union of the maximal cubes, and there are only countably many dyadic cubes (Figure~\ref{L3-fig:dyadic}).
+
+    All four collections consist of Borel sets: closed sets are complements of open sets, the half-spaces $\{x_i < a\}$ are open and the half-spaces $\{x_i \leq a\}$ are closed, and a half-open box is the intersection of the open set $\{\mathbf{x} : x_i < b_i \text{ for all } i\}$ and the closed set $\{\mathbf{x} : x_i \geq a_i \text{ for all } i\}$. Conversely, the $\sigma$-algebra generated by the closed sets contains their complements, the open sets. By the first part, the $\sigma$-algebra generated by the dyadic cubes contains all open sets, and so does the one generated by the half-open boxes, which include the dyadic cubes. Finally, the half-spaces $\{x_i < a\} = \bigcup_m \{x_i \leq a - \frac{1}{m}\}$ generate every half-open box $\bigcap_i \big(\{x_i < b_i\} \setminus \{x_i < a_i\}\big)$. In each case, the generated $\sigma$-algebra contains the open sets, and hence $\mathcal{B}(\mathbb{R}^n)$.
+\end{proof}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=2.1]
+        \fill[blue!65, draw=white, line width=0.2pt] (-0.5,-0.5) rectangle +(0.5,0.5) (-0.5,0) rectangle +(0.5,0.5) (0,-0.5) rectangle +(0.5,0.5) (0,0) rectangle +(0.5,0.5);
+        \fill[blue!48, draw=white, line width=0.2pt] (-0.75,-0.5) rectangle +(0.25,0.25) (-0.75,-0.25) rectangle +(0.25,0.25) (-0.75,0) rectangle +(0.25,0.25) (-0.75,0.25) rectangle +(0.25,0.25) (-0.5,-0.75) rectangle +(0.25,0.25) (-0.5,0.5) rectangle +(0.25,0.25) (-0.25,-0.75) rectangle +(0.25,0.25) (-0.25,0.5) rectangle +(0.25,0.25) (0,-0.75) rectangle +(0.25,0.25) (0,0.5) rectangle +(0.25,0.25) (0.25,-0.75) rectangle +(0.25,0.25) (0.25,0.5) rectangle +(0.25,0.25) (0.5,-0.5) rectangle +(0.25,0.25) (0.5,-0.25) rectangle +(0.25,0.25) (0.5,0) rectangle +(0.25,0.25) (0.5,0.25) rectangle +(0.25,0.25);
+        \fill[blue!33, draw=white, line width=0.2pt] (-0.875,-0.375) rectangle +(0.125,0.125) (-0.875,-0.25) rectangle +(0.125,0.125) (-0.875,-0.125) rectangle +(0.125,0.125) (-0.875,0) rectangle +(0.125,0.125) (-0.875,0.125) rectangle +(0.125,0.125) (-0.875,0.25) rectangle +(0.125,0.125) (-0.75,-0.625) rectangle +(0.125,0.125) (-0.75,0.5) rectangle +(0.125,0.125) (-0.625,-0.75) rectangle +(0.125,0.125) (-0.625,-0.625) rectangle +(0.125,0.125) (-0.625,0.5) rectangle +(0.125,0.125) (-0.625,0.625) rectangle +(0.125,0.125) (-0.375,-0.875) rectangle +(0.125,0.125) (-0.375,0.75) rectangle +(0.125,0.125) (-0.25,-0.875) rectangle +(0.125,0.125) (-0.25,0.75) rectangle +(0.125,0.125) (-0.125,-0.875) rectangle +(0.125,0.125) (-0.125,0.75) rectangle +(0.125,0.125) (0,-0.875) rectangle +(0.125,0.125) (0,0.75) rectangle +(0.125,0.125) (0.125,-0.875) rectangle +(0.125,0.125) (0.125,0.75) rectangle +(0.125,0.125) (0.25,-0.875) rectangle +(0.125,0.125) (0.25,0.75) rectangle +(0.125,0.125) (0.5,-0.75) rectangle +(0.125,0.125) (0.5,-0.625) rectangle +(0.125,0.125) (0.5,0.5) rectangle +(0.125,0.125) (0.5,0.625) rectangle +(0.125,0.125) (0.625,-0.625) rectangle +(0.125,0.125) (0.625,0.5) rectangle +(0.125,0.125) (0.75,-0.375) rectangle +(0.125,0.125) (0.75,-0.25) rectangle +(0.125,0.125) (0.75,-0.125) rectangle +(0.125,0.125) (0.75,0) rectangle +(0.125,0.125) (0.75,0.125) rectangle +(0.125,0.125) (0.75,0.25) rectangle +(0.125,0.125);
+        \fill[blue!20, draw=white, line width=0.2pt] (-0.9375,-0.3125) rectangle +(0.0625,0.0625) (-0.9375,-0.25) rectangle +(0.0625,0.0625) (-0.9375,-0.1875) rectangle +(0.0625,0.0625) (-0.9375,-0.125) rectangle +(0.0625,0.0625) (-0.9375,-0.0625) rectangle +(0.0625,0.0625) (-0.9375,0) rectangle +(0.0625,0.0625) (-0.9375,0.0625) rectangle +(0.0625,0.0625) (-0.9375,0.125) rectangle +(0.0625,0.0625) (-0.9375,0.1875) rectangle +(0.0625,0.0625) (-0.9375,0.25) rectangle +(0.0625,0.0625) (-0.875,-0.4375) rectangle +(0.0625,0.0625) (-0.875,0.375) rectangle +(0.0625,0.0625) (-0.8125,-0.5625) rectangle +(0.0625,0.0625) (-0.8125,-0.5) rectangle +(0.0625,0.0625) (-0.8125,-0.4375) rectangle +(0.0625,0.0625) (-0.8125,0.375) rectangle +(0.0625,0.0625) (-0.8125,0.4375) rectangle +(0.0625,0.0625) (-0.8125,0.5) rectangle +(0.0625,0.0625) (-0.6875,-0.6875) rectangle +(0.0625,0.0625) (-0.6875,0.625) rectangle +(0.0625,0.0625) (-0.5625,-0.8125) rectangle +(0.0625,0.0625) (-0.5625,0.75) rectangle +(0.0625,0.0625) (-0.5,-0.8125) rectangle +(0.0625,0.0625) (-0.5,0.75) rectangle +(0.0625,0.0625) (-0.4375,-0.875) rectangle +(0.0625,0.0625) (-0.4375,-0.8125) rectangle +(0.0625,0.0625) (-0.4375,0.75) rectangle +(0.0625,0.0625) (-0.4375,0.8125) rectangle +(0.0625,0.0625) (-0.3125,-0.9375) rectangle +(0.0625,0.0625) (-0.3125,0.875) rectangle +(0.0625,0.0625) (-0.25,-0.9375) rectangle +(0.0625,0.0625) (-0.25,0.875) rectangle +(0.0625,0.0625) (-0.1875,-0.9375) rectangle +(0.0625,0.0625) (-0.1875,0.875) rectangle +(0.0625,0.0625) (-0.125,-0.9375) rectangle +(0.0625,0.0625) (-0.125,0.875) rectangle +(0.0625,0.0625) (-0.0625,-0.9375) rectangle +(0.0625,0.0625) (-0.0625,0.875) rectangle +(0.0625,0.0625) (0,-0.9375) rectangle +(0.0625,0.0625) (0,0.875) rectangle +(0.0625,0.0625) (0.0625,-0.9375) rectangle +(0.0625,0.0625) (0.0625,0.875) rectangle +(0.0625,0.0625) (0.125,-0.9375) rectangle +(0.0625,0.0625) (0.125,0.875) rectangle +(0.0625,0.0625) (0.1875,-0.9375) rectangle +(0.0625,0.0625) (0.1875,0.875) rectangle +(0.0625,0.0625) (0.25,-0.9375) rectangle +(0.0625,0.0625) (0.25,0.875) rectangle +(0.0625,0.0625) (0.375,-0.875) rectangle +(0.0625,0.0625) (0.375,-0.8125) rectangle +(0.0625,0.0625) (0.375,0.75) rectangle +(0.0625,0.0625) (0.375,0.8125) rectangle +(0.0625,0.0625) (0.4375,-0.8125) rectangle +(0.0625,0.0625) (0.4375,0.75) rectangle +(0.0625,0.0625) (0.5,-0.8125) rectangle +(0.0625,0.0625) (0.5,0.75) rectangle +(0.0625,0.0625) (0.625,-0.6875) rectangle +(0.0625,0.0625) (0.625,0.625) rectangle +(0.0625,0.0625) (0.75,-0.5625) rectangle +(0.0625,0.0625) (0.75,-0.5) rectangle +(0.0625,0.0625) (0.75,-0.4375) rectangle +(0.0625,0.0625) (0.75,0.375) rectangle +(0.0625,0.0625) (0.75,0.4375) rectangle +(0.0625,0.0625) (0.75,0.5) rectangle +(0.0625,0.0625) (0.8125,-0.4375) rectangle +(0.0625,0.0625) (0.8125,0.375) rectangle +(0.0625,0.0625) (0.875,-0.3125) rectangle +(0.0625,0.0625) (0.875,-0.25) rectangle +(0.0625,0.0625) (0.875,-0.1875) rectangle +(0.0625,0.0625) (0.875,-0.125) rectangle +(0.0625,0.0625) (0.875,-0.0625) rectangle +(0.0625,0.0625) (0.875,0) rectangle +(0.0625,0.0625) (0.875,0.0625) rectangle +(0.0625,0.0625) (0.875,0.125) rectangle +(0.0625,0.0625) (0.875,0.1875) rectangle +(0.0625,0.0625) (0.875,0.25) rectangle +(0.0625,0.0625);
+        \fill[blue!10, draw=white, line width=0.2pt] (-0.96875,-0.21875) rectangle +(0.03125,0.03125) (-0.96875,-0.1875) rectangle +(0.03125,0.03125) (-0.96875,-0.15625) rectangle +(0.03125,0.03125) (-0.96875,-0.125) rectangle +(0.03125,0.03125) (-0.96875,-0.09375) rectangle +(0.03125,0.03125) (-0.96875,-0.0625) rectangle +(0.03125,0.03125) (-0.96875,-0.03125) rectangle +(0.03125,0.03125) (-0.96875,0) rectangle +(0.03125,0.03125) (-0.96875,0.03125) rectangle +(0.03125,0.03125) (-0.96875,0.0625) rectangle +(0.03125,0.03125) (-0.96875,0.09375) rectangle +(0.03125,0.03125) (-0.96875,0.125) rectangle +(0.03125,0.03125) (-0.96875,0.15625) rectangle +(0.03125,0.03125) (-0.96875,0.1875) rectangle +(0.03125,0.03125) (-0.9375,-0.34375) rectangle +(0.03125,0.03125) (-0.9375,0.3125) rectangle +(0.03125,0.03125) (-0.90625,-0.40625) rectangle +(0.03125,0.03125) (-0.90625,-0.375) rectangle +(0.03125,0.03125) (-0.90625,-0.34375) rectangle +(0.03125,0.03125) (-0.90625,0.3125) rectangle +(0.03125,0.03125) (-0.90625,0.34375) rectangle +(0.03125,0.03125) (-0.90625,0.375) rectangle +(0.03125,0.03125) (-0.875,-0.46875) rectangle +(0.03125,0.03125) (-0.875,0.4375) rectangle +(0.03125,0.03125) (-0.84375,-0.53125) rectangle +(0.03125,0.03125) (-0.84375,-0.5) rectangle +(0.03125,0.03125) (-0.84375,-0.46875) rectangle +(0.03125,0.03125) (-0.84375,0.4375) rectangle +(0.03125,0.03125) (-0.84375,0.46875) rectangle +(0.03125,0.03125) (-0.84375,0.5) rectangle +(0.03125,0.03125) (-0.78125,-0.59375) rectangle +(0.03125,0.03125) (-0.78125,0.5625) rectangle +(0.03125,0.03125) (-0.75,-0.65625) rectangle +(0.03125,0.03125) (-0.75,0.625) rectangle +(0.03125,0.03125) (-0.71875,-0.6875) rectangle +(0.03125,0.03125) (-0.71875,-0.65625) rectangle +(0.03125,0.03125) (-0.71875,0.625) rectangle +(0.03125,0.03125) (-0.71875,0.65625) rectangle +(0.03125,0.03125) (-0.6875,-0.71875) rectangle +(0.03125,0.03125) (-0.6875,0.6875) rectangle +(0.03125,0.03125) (-0.65625,-0.75) rectangle +(0.03125,0.03125) (-0.65625,-0.71875) rectangle +(0.03125,0.03125) (-0.65625,0.6875) rectangle +(0.03125,0.03125) (-0.65625,0.71875) rectangle +(0.03125,0.03125) (-0.59375,-0.78125) rectangle +(0.03125,0.03125) (-0.59375,0.75) rectangle +(0.03125,0.03125) (-0.53125,-0.84375) rectangle +(0.03125,0.03125) (-0.53125,0.8125) rectangle +(0.03125,0.03125) (-0.5,-0.84375) rectangle +(0.03125,0.03125) (-0.5,0.8125) rectangle +(0.03125,0.03125) (-0.46875,-0.875) rectangle +(0.03125,0.03125) (-0.46875,-0.84375) rectangle +(0.03125,0.03125) (-0.46875,0.8125) rectangle +(0.03125,0.03125) (-0.46875,0.84375) rectangle +(0.03125,0.03125) (-0.40625,-0.90625) rectangle +(0.03125,0.03125) (-0.40625,0.875) rectangle +(0.03125,0.03125) (-0.375,-0.90625) rectangle +(0.03125,0.03125) (-0.375,0.875) rectangle +(0.03125,0.03125) (-0.34375,-0.9375) rectangle +(0.03125,0.03125) (-0.34375,-0.90625) rectangle +(0.03125,0.03125) (-0.34375,0.875) rectangle +(0.03125,0.03125) (-0.34375,0.90625) rectangle +(0.03125,0.03125) (-0.21875,-0.96875) rectangle +(0.03125,0.03125) (-0.21875,0.9375) rectangle +(0.03125,0.03125) (-0.1875,-0.96875) rectangle +(0.03125,0.03125) (-0.1875,0.9375) rectangle +(0.03125,0.03125) (-0.15625,-0.96875) rectangle +(0.03125,0.03125) (-0.15625,0.9375) rectangle +(0.03125,0.03125) (-0.125,-0.96875) rectangle +(0.03125,0.03125) (-0.125,0.9375) rectangle +(0.03125,0.03125) (-0.09375,-0.96875) rectangle +(0.03125,0.03125) (-0.09375,0.9375) rectangle +(0.03125,0.03125) (-0.0625,-0.96875) rectangle +(0.03125,0.03125) (-0.0625,0.9375) rectangle +(0.03125,0.03125) (-0.03125,-0.96875) rectangle +(0.03125,0.03125) (-0.03125,0.9375) rectangle +(0.03125,0.03125) (0,-0.96875) rectangle +(0.03125,0.03125) (0,0.9375) rectangle +(0.03125,0.03125) (0.03125,-0.96875) rectangle +(0.03125,0.03125) (0.03125,0.9375) rectangle +(0.03125,0.03125) (0.0625,-0.96875) rectangle +(0.03125,0.03125) (0.0625,0.9375) rectangle +(0.03125,0.03125) (0.09375,-0.96875) rectangle +(0.03125,0.03125) (0.09375,0.9375) rectangle +(0.03125,0.03125) (0.125,-0.96875) rectangle +(0.03125,0.03125) (0.125,0.9375) rectangle +(0.03125,0.03125) (0.15625,-0.96875) rectangle +(0.03125,0.03125) (0.15625,0.9375) rectangle +(0.03125,0.03125) (0.1875,-0.96875) rectangle +(0.03125,0.03125) (0.1875,0.9375) rectangle +(0.03125,0.03125) (0.3125,-0.9375) rectangle +(0.03125,0.03125) (0.3125,-0.90625) rectangle +(0.03125,0.03125) (0.3125,0.875) rectangle +(0.03125,0.03125) (0.3125,0.90625) rectangle +(0.03125,0.03125) (0.34375,-0.90625) rectangle +(0.03125,0.03125) (0.34375,0.875) rectangle +(0.03125,0.03125) (0.375,-0.90625) rectangle +(0.03125,0.03125) (0.375,0.875) rectangle +(0.03125,0.03125) (0.4375,-0.875) rectangle +(0.03125,0.03125) (0.4375,-0.84375) rectangle +(0.03125,0.03125) (0.4375,0.8125) rectangle +(0.03125,0.03125) (0.4375,0.84375) rectangle +(0.03125,0.03125) (0.46875,-0.84375) rectangle +(0.03125,0.03125) (0.46875,0.8125) rectangle +(0.03125,0.03125) (0.5,-0.84375) rectangle +(0.03125,0.03125) (0.5,0.8125) rectangle +(0.03125,0.03125) (0.5625,-0.78125) rectangle +(0.03125,0.03125) (0.5625,0.75) rectangle +(0.03125,0.03125) (0.625,-0.75) rectangle +(0.03125,0.03125) (0.625,-0.71875) rectangle +(0.03125,0.03125) (0.625,0.6875) rectangle +(0.03125,0.03125) (0.625,0.71875) rectangle +(0.03125,0.03125) (0.65625,-0.71875) rectangle +(0.03125,0.03125) (0.65625,0.6875) rectangle +(0.03125,0.03125) (0.6875,-0.6875) rectangle +(0.03125,0.03125) (0.6875,-0.65625) rectangle +(0.03125,0.03125) (0.6875,0.625) rectangle +(0.03125,0.03125) (0.6875,0.65625) rectangle +(0.03125,0.03125) (0.71875,-0.65625) rectangle +(0.03125,0.03125) (0.71875,0.625) rectangle +(0.03125,0.03125) (0.75,-0.59375) rectangle +(0.03125,0.03125) (0.75,0.5625) rectangle +(0.03125,0.03125) (0.8125,-0.53125) rectangle +(0.03125,0.03125) (0.8125,-0.5) rectangle +(0.03125,0.03125) (0.8125,-0.46875) rectangle +(0.03125,0.03125) (0.8125,0.4375) rectangle +(0.03125,0.03125) (0.8125,0.46875) rectangle +(0.03125,0.03125) (0.8125,0.5) rectangle +(0.03125,0.03125) (0.84375,-0.46875) rectangle +(0.03125,0.03125) (0.84375,0.4375) rectangle +(0.03125,0.03125) (0.875,-0.40625) rectangle +(0.03125,0.03125) (0.875,-0.375) rectangle +(0.03125,0.03125) (0.875,-0.34375) rectangle +(0.03125,0.03125) (0.875,0.3125) rectangle +(0.03125,0.03125) (0.875,0.34375) rectangle +(0.03125,0.03125) (0.875,0.375) rectangle +(0.03125,0.03125) (0.90625,-0.34375) rectangle +(0.03125,0.03125) (0.90625,0.3125) rectangle +(0.03125,0.03125) (0.9375,-0.21875) rectangle +(0.03125,0.03125) (0.9375,-0.1875) rectangle +(0.03125,0.03125) (0.9375,-0.15625) rectangle +(0.03125,0.03125) (0.9375,-0.125) rectangle +(0.03125,0.03125) (0.9375,-0.09375) rectangle +(0.03125,0.03125) (0.9375,-0.0625) rectangle +(0.03125,0.03125) (0.9375,-0.03125) rectangle +(0.03125,0.03125) (0.9375,0) rectangle +(0.03125,0.03125) (0.9375,0.03125) rectangle +(0.03125,0.03125) (0.9375,0.0625) rectangle +(0.03125,0.03125) (0.9375,0.09375) rectangle +(0.03125,0.03125) (0.9375,0.125) rectangle +(0.03125,0.03125) (0.9375,0.15625) rectangle +(0.03125,0.03125) (0.9375,0.1875) rectangle +(0.03125,0.03125);
+        \draw[thick] (0,0) circle (1);
+        \draw[gray!70] (-1.15,0) -- (1.15,0);
+        \draw[gray!70] (0,-1.15) -- (0,1.15);
+    \end{tikzpicture}
+    \caption{The maximal dyadic squares in the open unit disk, of the sides $\frac{1}{2}$ (darkest) to $\frac{1}{32}$ (lightest). Continuing with ever smaller squares writes the disk as a countable disjoint union of dyadic squares (Proposition~\ref{L3-prop:borel-generators}). The $284$ squares shown have the total area $3.008$, $95.7\%$ of the area $\pi$ of the disk.}
+    \label{L3-fig:dyadic}
+\end{figure}
+
+\begin{remark}[How many Borel sets are there?]\label{L3-rem:borel-hierarchy}
+    Countable intersections of open sets are called $G_\delta$ sets, and countable unions of closed sets are called $F_\sigma$ sets. For example, $\mathbb{Q} = \bigcup_q \{q\}$ is an $F_\sigma$ set, and its complement, the set of irrational numbers, is a $G_\delta$ set. Countable unions of $G_\delta$ sets, countable intersections of those, and so on, give ever new Borel sets, and one can show that this process does not stop after finitely many steps; it needs uncountably many steps to produce all Borel sets. Still, one can show that there are only as many Borel sets as real numbers, while there are more subsets of $\mathbb{R}$ than real numbers (by Cantor's theorem). Borel sets are also easy to leave with simple operations: Lebesgue (1905) claimed that the projection of a Borel subset of $\mathbb{R}^2$ onto an axis is a Borel set. Suslin (1917) found the error, and the study of these projections, the analytic sets, became the starting point of descriptive set theory.
+\end{remark}
+
+\paragraph{Outer measure.} Following Lebesgue, we measure an arbitrary set from the outside, by covering it with countably many boxes.
+
+\begin{definition}[Outer measure]\label{L3-def:outer-measure}
+    An outer measure on a set $\Omega$ is a function $\mu^*: 2^\Omega \to [0, \infty]$ with $\mu^*(\emptyset) = 0$ that is monotone, i.e., $\mu^*(A) \leq \mu^*(B)$ for $A \subseteq B$, and countably subadditive, i.e., $\mu^*(A_1 \cup A_2 \cup \cdots) \leq \mu^*(A_1) + \mu^*(A_2) + \cdots$. The Lebesgue outer measure of a set $A \subseteq \mathbb{R}^n$ is
+    \[\lambda^*(A) = \inf\bigg\{\sum_{k=1}^\infty \vol(Q_k) : Q_1, Q_2, \ldots \text{ are half-open boxes with } A \subseteq \bigcup_{k=1}^\infty Q_k\bigg\}.\]
+\end{definition}
+
+Every set can be covered by countably many boxes, for example by the dyadic cubes of side $1$, so $\lambda^*(A) \in [0, \infty]$ is defined for every set $A \subseteq \mathbb{R}^n$.
+
+\begin{proposition}[The Lebesgue outer measure]\label{L3-prop:outer-measure}
+    \begin{enumerate}
+        \item $\lambda^*$ is an outer measure, and it is translation invariant: $\lambda^*(A + \mathbf{x}) = \lambda^*(A)$, where $A + \mathbf{x} = \{\mathbf{a} + \mathbf{x} : \mathbf{a} \in A\}$.
+        \item $\lambda^*(A) = 0$ for every countable set $A$.
+        \item $\lambda^*(Q) = \vol(Q)$ for every box $Q$, open, closed or half-open.
+        \item (Outer regularity.) For every set $A \subseteq \mathbb{R}^n$ and every $\varepsilon > 0$, there is an open set $U \supseteq A$ with $\lambda^*(U) \leq \lambda^*(A) + \varepsilon$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) The empty box $[0, 0)^n$ covers $\emptyset$, so $\lambda^*(\emptyset) = 0$. Every cover of $B$ is a cover of $A \subseteq B$, so $\lambda^*$ is monotone. For the subadditivity, we may assume that $\sum_k \lambda^*(A_k) < \infty$. Let $\varepsilon > 0$, and choose half-open boxes $Q_{k1}, Q_{k2}, \ldots$ that cover $A_k$ with $\sum_j \vol(Q_{kj}) \leq \lambda^*(A_k) + \varepsilon2^{-k}$. Together, the countably many boxes $Q_{kj}$ cover $\bigcup_k A_k$, so $\lambda^*\big(\bigcup_k A_k\big) \leq \sum_k \lambda^*(A_k) + \varepsilon$. Translating a cover of $A$ by $\mathbf{x}$ gives a cover of $A + \mathbf{x}$ with the same volumes.
+
+    (2) Cover the $k$-th point of $A$ by a cube of volume $\varepsilon2^{-k}$.
+
+    (3) $Q$ is contained in a half-open box of volume at most $\vol(Q) + \varepsilon$, so $\lambda^*(Q) \leq \vol(Q)$. For the converse inequality, we may assume that $Q = [a_1, b_1] \times \cdots \times [a_n, b_n]$ is closed, since every box contains a closed box with almost the same volume. Let $Q_1, Q_2, \ldots$ be half-open boxes that cover $Q$, and let $\varepsilon > 0$. Enlarge each $Q_k$ to an open box $Q_k' \supseteq Q_k$ with $\vol(Q_k') \leq \vol(Q_k) + \varepsilon2^{-k}$. By the Heine--Borel theorem (Theorem~\ref{L3-thm:heine-borel}), $Q$ is compact, so finitely many of the open boxes, say $Q_1', \ldots, Q_m'$, already cover $Q$. In each coordinate $i$, the endpoints of the $i$-th sides of $Q_1', \ldots, Q_m'$ that lie in $[a_i, b_i]$ cut $[a_i, b_i]$ into finitely many intervals, and $Q$ into a grid of closed cells $C$. Multiplying out the product $(b_1 - a_1)\cdots(b_n - a_n)$, whose factors are sums of the lengths of these intervals, shows that $\vol(Q) = \sum_C \vol(C)$. In the same way, the cells that are contained in the closure $\overline{Q_j'}$ form a grid of $\overline{Q_j'} \cap Q$, so their volumes add up to at most $\vol(Q_j')$. Every cell $C$ is contained in some $\overline{Q_j'}$: a point of the interior of $C$ lies in some $Q_j'$, and since no side of $Q_j'$ cuts through the interior of $C$, the whole interior of $C$ lies in $Q_j'$. Hence
+    \[\vol(Q) = \sum_C \vol(C) \leq \sum_{j=1}^m \sum_{C \subseteq \overline{Q_j'}}\vol(C) \leq \sum_{j=1}^m \vol(Q_j') \leq \sum_{k=1}^\infty \vol(Q_k) + \varepsilon.\]
+    Taking the infimum over all covers and letting $\varepsilon \to 0$ gives $\vol(Q) \leq \lambda^*(Q)$.
+
+    (4) We may assume that $\lambda^*(A) < \infty$. Choose half-open boxes $Q_k$ that cover $A$ with $\sum_k \vol(Q_k) \leq \lambda^*(A) + \frac{\varepsilon}{2}$, and enlarge them to open boxes $Q_k'$ with $\vol(Q_k') \leq \vol(Q_k) + \varepsilon2^{-k-1}$. Then $U = \bigcup_k Q_k'$ is open, and by (1) and (3), $\lambda^*(U) \leq \sum_k \vol(Q_k') \leq \lambda^*(A) + \varepsilon$.
+\end{proof}
+
+The countable covers are essential. With finite covers, we would get the Jordan content, which is the notion of size behind the Riemann integral (Exercise~\ref{L3-ex3:jordan}). For it, $\mathbb{Q} \cap [0, 1]$ has the content $1$, since finitely many intervals that cover it cover all of $[0, 1]$ except finitely many points. With countable covers, it is a null set, and this is what makes Dirichlet's function integrable.
+
+On the other hand, $\lambda^*$ is not countably additive on all subsets of $\mathbb{R}$. If $V$ is the Vitali set of Remark~\ref{L3-rem:vitali}, then the translates $V + q$ with rational $q \in [-1, 1]$ are pairwise disjoint, lie in $[-1, 2)$ and cover $[0, 1)$. If $\lambda^*$ were countably additive on them, then $1 \leq \sum_q \lambda^*(V) \leq 3$, which is impossible. So we have to restrict $\lambda^*$ to a smaller collection of sets.
+
+\paragraph{Carath\'eodory's construction.} Carath\'eodory (1914) found a short criterion for the sets that we may keep: those that cut every set additively.
+
+\begin{definition}[Measurable sets of an outer measure]\label{L3-def:caratheodory}
+    Let $\mu^*$ be an outer measure on $\Omega$. A set $A \subseteq \Omega$ is $\mu^*$-measurable if
+    \[\mu^*(E) = \mu^*(E \cap A) + \mu^*(E \setminus A) \qquad \text{for every set } E \subseteq \Omega.\]
+    The $\lambda^*$-measurable subsets of $\mathbb{R}^n$ are called Lebesgue measurable.
+\end{definition}
+
+By subadditivity, the inequality ``$\leq$'' always holds. So $A$ is $\mu^*$-measurable if $\mu^*(E) \geq \mu^*(E \cap A) + \mu^*(E \setminus A)$ for every $E$ with $\mu^*(E) < \infty$.
+
+\begin{theorem}[Carath\'eodory]\label{L3-thm:caratheodory}
+    Let $\mu^*$ be an outer measure on $\Omega$. The $\mu^*$-measurable sets form a $\sigma$-algebra $\mathcal{M}$, and $\mu^*$ is a measure on $\mathcal{M}$. Every set $N$ with $\mu^*(N) = 0$ is $\mu^*$-measurable.
+\end{theorem}
+
+\begin{proof}
+    If $\mu^*(N) = 0$, then $\mu^*(E \cap N) + \mu^*(E \setminus N) \leq 0 + \mu^*(E)$ by monotonicity, so $N \in \mathcal{M}$. Clearly $\Omega \in \mathcal{M}$, and since $E \setminus A = E \cap A^c$, the definition is symmetric in $A$ and $A^c$, so $\mathcal{M}$ is closed under complements.
+
+    Let $A, B \in \mathcal{M}$, and let $E \subseteq \Omega$. Splitting $E$ by $A$, and then $E \cap A^c$ by $B$, gives
+    \[\mu^*(E) = \mu^*(E \cap A) + \mu^*(E \cap A^c \cap B) + \mu^*(E \cap A^c \cap B^c) \geq \mu^*\big(E \cap (A \cup B)\big) + \mu^*\big(E \setminus (A \cup B)\big),\]
+    by subadditivity, since $E \cap (A \cup B)$ is the union of $E \cap A$ and $E \cap A^c \cap B$. So $A \cup B \in \mathcal{M}$, and $\mathcal{M}$ is closed under finite unions, and hence under finite intersections and differences. If $A$ and $B$ are disjoint, then splitting $E \cap (A \cup B)$ by $A$ gives $\mu^*(E \cap (A \cup B)) = \mu^*(E \cap A) + \mu^*(E \cap B)$, and by induction,
+    \[\mu^*\big(E \cap (A_1 \cup \cdots \cup A_m)\big) = \mu^*(E \cap A_1) + \cdots + \mu^*(E \cap A_m) \qquad \text{for disjoint } A_1, \ldots, A_m \in \mathcal{M}. \tag{$*$}\]
+
+    Now let $A_1, A_2, \ldots \in \mathcal{M}$, and let $A = \bigcup_k A_k$. Replacing $A_k$ by $A_k \setminus (A_1 \cup \cdots \cup A_{k-1})$, we may assume that the $A_k$ are disjoint. Since $S_m = A_1 \cup \cdots \cup A_m$ is in $\mathcal{M}$ and $E \setminus S_m \supseteq E \setminus A$, ($*$) and monotonicity give
+    \[\mu^*(E) = \mu^*(E \cap S_m) + \mu^*(E \setminus S_m) \geq \sum_{k=1}^m \mu^*(E \cap A_k) + \mu^*(E \setminus A)\]
+    for every $m$. Letting $m \to \infty$ and using subadditivity, we get
+    \[\mu^*(E) \geq \sum_{k=1}^\infty \mu^*(E \cap A_k) + \mu^*(E \setminus A) \geq \mu^*(E \cap A) + \mu^*(E \setminus A).\]
+    So $A \in \mathcal{M}$, and $\mathcal{M}$ is a $\sigma$-algebra. For $E = A$, the middle inequality gives $\mu^*(A) \geq \sum_k \mu^*(A_k)$, and together with subadditivity, $\mu^*(A) = \sum_k \mu^*(A_k)$. So $\mu^*$ is countably additive on $\mathcal{M}$.
+\end{proof}
+
+\begin{theorem}[The Lebesgue measure]\label{L3-thm:lebesgue-measure}
+    Every Borel set of $\mathbb{R}^n$ is Lebesgue measurable. So the Lebesgue outer measure is a measure $\lambda$ on the $\sigma$-algebra of Lebesgue measurable sets, and in particular on $\mathcal{B}(\mathbb{R}^n)$, the Lebesgue measure. It gives every box its volume, $\lambda(Q) = \vol(Q)$, and it is translation invariant: $\lambda(A + \mathbf{x}) = \lambda(A)$ for all Borel sets $A$ and all $\mathbf{x} \in \mathbb{R}^n$.
+\end{theorem}
+
+\begin{proof}
+    By Carath\'eodory's theorem, the Lebesgue measurable sets form a $\sigma$-algebra, so by Proposition~\ref{L3-prop:borel-generators}, it suffices to show that every half-space $H = \{\mathbf{x} : x_i < a\}$ is Lebesgue measurable. Let $E \subseteq \mathbb{R}^n$ with $\lambda^*(E) < \infty$, let $\varepsilon > 0$, and let $Q_1, Q_2, \ldots$ be half-open boxes that cover $E$ with $\sum_k \vol(Q_k) \leq \lambda^*(E) + \varepsilon$. The hyperplane $x_i = a$ cuts each $Q_k$ into the half-open boxes $Q_k \cap H$ and $Q_k \setminus H$, one of which may be empty, and their volumes add up to $\vol(Q_k)$, since the $i$-th side $[\alpha, \beta)$ of $Q_k$ is cut into $[\alpha, a)$ and $[a, \beta)$ if $\alpha < a < \beta$. These boxes cover $E \cap H$ and $E \setminus H$, respectively, so
+    \[\lambda^*(E \cap H) + \lambda^*(E \setminus H) \leq \sum_k \vol(Q_k \cap H) + \sum_k \vol(Q_k \setminus H) = \sum_k \vol(Q_k) \leq \lambda^*(E) + \varepsilon.\]
+    So $H$ is Lebesgue measurable. The volumes of boxes and the translation invariance come from Proposition~\ref{L3-prop:outer-measure}; translates of Borel sets are Borel sets, since the sets $A$ for which $A + \mathbf{x}$ is a Borel set form a $\sigma$-algebra that contains the open sets.
+\end{proof}
+
+\paragraph{Lebesgue measurable sets.} The Lebesgue measurable sets form a larger $\sigma$-algebra than the Borel sets. By Carath\'eodory's theorem, every subset of a null set is Lebesgue measurable, for example every subset of the Cantor set $C$ (Example~\ref{L3-ex:cantor}). Since $C$ is in bijection with the set of all sequences of zeros and ones, it has as many points as $\mathbb{R}$, and so as many subsets as $\mathbb{R}$, more than there are Borel sets (Remark~\ref{L3-rem:borel-hierarchy}). So most subsets of $C$ are Lebesgue measurable, but not Borel sets. Conversely, by the next proposition, every Lebesgue measurable set differs from a Borel set only by a null set. The Vitali set is not Lebesgue measurable. In this course, we work with Borel sets, which behave better under maps: preimages of Borel sets under continuous maps are Borel sets (Section~\ref{L3-sec:lebesgue-def}), while preimages of Lebesgue measurable sets need not be Lebesgue measurable.
+
+\begin{proposition}[Regularity]\label{L3-prop:regularity}
+    Let $A \subseteq \mathbb{R}^n$ be Lebesgue measurable, and let $\varepsilon > 0$.
+    \begin{enumerate}
+        \item There are an open set $U \supseteq A$ and a closed set $F \subseteq A$ with $\lambda(U \setminus A) < \varepsilon$ and $\lambda(A \setminus F) < \varepsilon$.
+        \item $\lambda(A) = \inf\{\lambda(U) : U \supseteq A \text{ open}\} = \sup\{\lambda(K) : K \subseteq A \text{ compact}\}$.
+        \item There are a $G_\delta$ set $G$ and an $F_\sigma$ set $F$ with $F \subseteq A \subseteq G$ and $\lambda(G \setminus F) = 0$. So $A = F \cup N$ with a Borel set $F$ and a null set $N$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) The dyadic cubes $D_1, D_2, \ldots$ of side $1$ partition $\mathbb{R}^n$, and $\lambda(A \cap D_k) \leq 1$. By Proposition~\ref{L3-prop:outer-measure}(4), there are open sets $U_k \supseteq A \cap D_k$ with $\lambda(U_k) \leq \lambda(A \cap D_k) + \varepsilon2^{-k-1}$, i.e., $\lambda(U_k \setminus (A \cap D_k)) \leq \varepsilon2^{-k-1}$. Then $U = \bigcup_k U_k$ is open and contains $A$, and since $U \setminus A \subseteq \bigcup_k \big(U_k \setminus (A \cap D_k)\big)$, $\lambda(U \setminus A) \leq \frac{\varepsilon}{2}$. For $F$, apply this to $A^c$: if $V \supseteq A^c$ is open with $\lambda(V \setminus A^c) < \varepsilon$, then $F = V^c$ is closed, $F \subseteq A$, and $A \setminus F = V \setminus A^c$.
+
+    (2) The first equality follows from (1). For the second, let $F$ be as in (1). The sets $K_m = F \cap [-m, m]^n$ are closed and bounded, hence compact, and they increase to $F$, so $\lambda(K_m) \to \lambda(F)$ by continuity from below. If $\lambda(A) < \infty$, then $\lambda(F) = \lambda(A) - \lambda(A \setminus F) > \lambda(A) - \varepsilon$, and if $\lambda(A) = \infty$, then $\lambda(F) = \infty$.
+
+    (3) Let $U_j$ and $F_j$ be as in (1) with $\varepsilon = \frac{1}{j}$, and let $G = \bigcap_j U_j$ and $F = \bigcup_j F_j$. Then $F \subseteq A \subseteq G$, and $\lambda(G \setminus F) \leq \lambda(U_j \setminus A) + \lambda(A \setminus F_j) < \frac{2}{j}$ for every $j$.
+\end{proof}
+
+\paragraph{Uniqueness.} Is $\lambda$ the only measure on the Borel sets that gives boxes their volumes? A measure is determined by its values on a much smaller collection of sets than its $\sigma$-algebra, if this collection is closed under intersections. The proof uses a tool that is useful in its own right. A collection $\mathcal{D}$ of subsets of $\Omega$ is a Dynkin system if $\Omega \in \mathcal{D}$, if $B \setminus A \in \mathcal{D}$ for all $A, B \in \mathcal{D}$ with $A \subseteq B$, and if $\bigcup_k A_k \in \mathcal{D}$ for all $A_1 \subseteq A_2 \subseteq \cdots$ in $\mathcal{D}$. For example, the sets on which two probability measures agree form a Dynkin system, but in general not a $\sigma$-algebra.
+
+\begin{lemma}[Dynkin's $\pi$-$\lambda$ theorem]\label{L3-lem:dynkin}
+    Let $\mathcal{C}$ be a collection of subsets of $\Omega$ that is closed under finite intersections. Then every Dynkin system that contains $\mathcal{C}$ also contains $\sigma(\mathcal{C})$.
+\end{lemma}
+
+\begin{proof}
+    Let $\mathcal{D}$ be the smallest Dynkin system that contains $\mathcal{C}$, the intersection of all of them. A Dynkin system that is closed under finite intersections is a $\sigma$-algebra: it contains the complements $A^c = \Omega \setminus A$, the finite unions $A \cup B = (A^c \cap B^c)^c$, and the countable unions, as increasing unions of finite unions. So it suffices to show that $\mathcal{D}$ is closed under intersections. For $B \in \mathcal{D}$, the sets $A$ with $A \cap B \in \mathcal{D}$ form a Dynkin system $\mathcal{D}_B$, since $\Omega \cap B = B$, $(A' \setminus A) \cap B = (A' \cap B) \setminus (A \cap B)$ and $\big(\bigcup_k A_k\big) \cap B = \bigcup_k (A_k \cap B)$. For $B \in \mathcal{C}$, $\mathcal{D}_B$ contains $\mathcal{C}$, hence $\mathcal{D}$. So $A \cap B \in \mathcal{D}$ for $A \in \mathcal{D}$ and $B \in \mathcal{C}$, i.e., for every $A \in \mathcal{D}$, $\mathcal{D}_A$ contains $\mathcal{C}$, hence $\mathcal{D}$.
+\end{proof}
+
+\begin{theorem}[Uniqueness of measures]\label{L3-thm:uniqueness}
+    Let $\mathcal{C}$ be a collection of subsets of $\Omega$ that is closed under finite intersections, and let $\mu$ and $\nu$ be measures on $\sigma(\mathcal{C})$ with $\mu(C) = \nu(C)$ for all $C \in \mathcal{C}$. If $\Omega$ is the union of countably many sets $C_1, C_2, \ldots \in \mathcal{C}$ with $\mu(C_k) < \infty$, then $\mu = \nu$.
+\end{theorem}
+
+\begin{proof}
+    Let $C \in \mathcal{C}$ with $\mu(C) < \infty$. The sets $A \in \sigma(\mathcal{C})$ with $\mu(A \cap C) = \nu(A \cap C)$ form a Dynkin system: it contains $\Omega$; for $A \subseteq B$ in it, $\mu((B \setminus A) \cap C) = \mu(B \cap C) - \mu(A \cap C)$, since these measures are finite, and the same holds for $\nu$; and it contains increasing unions by continuity from below. It contains $\mathcal{C}$, since $A \cap C \in \mathcal{C}$ for $A \in \mathcal{C}$, so by Lemma~\ref{L3-lem:dynkin}, it is all of $\sigma(\mathcal{C})$. Now let $A \in \sigma(\mathcal{C})$, $B_1 = C_1$ and $B_k = C_k \setminus (C_1 \cup \cdots \cup C_{k-1})$. The sets $A \cap B_k$ belong to $\sigma(\mathcal{C})$, are pairwise disjoint and contained in $C_k$, and their union is $A$. So
+    \[\mu(A) = \sum_k \mu(A \cap B_k \cap C_k) = \sum_k \nu(A \cap B_k \cap C_k) = \nu(A). \qedhere\]
+\end{proof}
+
+The half-open boxes, together with $\emptyset$, are closed under intersections and generate $\mathcal{B}(\mathbb{R}^n)$, and $\mathbb{R}^n$ is the union of the countably many dyadic cubes of side $1$. So $\lambda$ is the only measure on $\mathcal{B}(\mathbb{R}^n)$ that gives every half-open box its volume. In the same way, a probability measure on $\mathbb{R}$ is determined by its values on the intervals $(-\infty, x]$, which are closed under intersections; in Lecture~4, this shows that a distribution is determined by its cumulative distribution function. The condition on intersections is essential: the probability measures $\frac{1}{2}(\delta_1 + \delta_3)$ and $\frac{1}{2}(\delta_2 + \delta_4)$ on $\{1, 2, 3, 4\}$ agree on $\{1, 2\}$, $\{2, 3\}$ and $\{1, 2, 3, 4\}$, which generate all subsets, but not on $\{2\} = \{1, 2\} \cap \{2, 3\}$.
+
+\begin{proposition}[Translations and linear maps]\label{L3-prop:lebesgue-linear}
+    \begin{enumerate}
+        \item If $\mu$ is a translation-invariant measure on $\mathcal{B}(\mathbb{R}^n)$ with $c = \mu([0, 1)^n) < \infty$, then $\mu = c\lambda$.
+        \item $\lambda(T(A)) = |\det T|\,\lambda(A)$ for every invertible linear map $T: \mathbb{R}^n \to \mathbb{R}^n$ and every Borel set $A$. In particular, $\lambda(rA) = r^n\lambda(A)$ for $r > 0$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) For every $k$, the cube $[0, 1)^n$ is the disjoint union of $2^{nk}$ dyadic cubes of side $2^{-k}$, which are translates of each other, so each of them has the measure $c2^{-nk}$. Every dyadic cube is a translate of one of them, so $\mu$ and $c\lambda$ agree on all dyadic cubes. These cubes, together with $\emptyset$, are closed under intersections and generate $\mathcal{B}(\mathbb{R}^n)$ (Proposition~\ref{L3-prop:borel-generators}), and countably many of them, of finite measure, cover $\mathbb{R}^n$. By Theorem~\ref{L3-thm:uniqueness}, $\mu = c\lambda$.
+
+    (2) Since $T(A)$ is the preimage of $A$ under the continuous map $T^{-1}$, it is a Borel set. So $\nu(A) = \lambda(T(A))$ defines a measure on $\mathcal{B}(\mathbb{R}^n)$, since $T$ maps disjoint sets to disjoint sets. It is translation invariant, since $T(A + \mathbf{x}) = T(A) + T\mathbf{x}$, and $c_T = \nu([0, 1)^n) < \infty$, since $T([0, 1)^n)$ is bounded. By (1), $\lambda(T(A)) = c_T\lambda(A)$ for all Borel sets $A$. Applying this twice gives $c_{ST} = c_Sc_T$. If $T$ is orthogonal, then $T$ maps the unit ball $B$ onto itself, so $c_T\lambda(B) = \lambda(B)$, and since $B$ contains a small cube and lies in a large one, $0 < \lambda(B) < \infty$, so $c_T = 1$. If $T = \Sigma$ is diagonal with positive diagonal entries $\sigma_1, \ldots, \sigma_n$, then $\Sigma([0, 1)^n) = [0, \sigma_1) \times \cdots \times [0, \sigma_n)$, so $c_\Sigma = \sigma_1\cdots\sigma_n = \det\Sigma$. In general, the singular value decomposition $T = U\Sigma V^\top$ of Lecture~2, with orthogonal $U$ and $V$ and positive singular values (since $T$ is invertible), gives $c_T = c_Uc_\Sigma c_{V^\top} = \det\Sigma = |\det T|$.
+\end{proof}
+
+So the Lebesgue measure is, up to a constant factor, the only translation-invariant measure on $\mathbb{R}^n$ that is finite on bounded sets, and part (2) is the change of variables formula (Remark~\ref{L3-rem:change-of-variables}) for linear maps, for all Borel sets: a linear map multiplies all volumes by $|\det T|$, as for the parallelepipeds of Lecture~1. For a nonlinear map $\mathbf{f}$, small cubes are mapped approximately to parallelepipeds, with the volume $|\det D\mathbf{f}|$ times the volume of the cube, which is where the Jacobian determinant in the change of variables formula comes from.
+
+\subsection{Measurable functions and the Lebesgue integral}\label{L3-sec:lebesgue-def}
+
+\begin{definition}[Measurable function]\label{L3-def:measurable}
+    Let $(\Omega, \mathcal{F})$ be a measurable space. A function $f: \Omega \to \mathbb{R}$, or $f: \Omega \to [-\infty, \infty]$, is measurable if
+    \[\{f \leq x\} = \{\omega \in \Omega : f(\omega) \leq x\} \in \mathcal{F} \qquad \text{for every } x \in \mathbb{R}.\]
+    A map $f: \Omega \to \mathbb{R}^n$ is measurable if $f^{-1}(B) \in \mathcal{F}$ for every Borel set $B \subseteq \mathbb{R}^n$.
+\end{definition}
+
+For real-valued functions, the two conditions agree. Indeed, the sets $B \subseteq \mathbb{R}$ with $f^{-1}(B) \in \mathcal{F}$ form a $\sigma$-algebra, since preimages commute with complements and unions, and if it contains the intervals $(-\infty, x]$, it contains the $\sigma$-algebra that they generate, the Borel $\sigma$-algebra (Example~\ref{L3-ex:sigma-algebras}). For the same reason, it suffices to check the preimages of open sets, so continuous maps $f: \mathbb{R}^n \to \mathbb{R}^m$ are measurable with respect to the Borel $\sigma$-algebras: preimages of open sets are open (Proposition~\ref{L3-prop:continuity-open}). An indicator function $\mathbf{1}_A$ is measurable if and only if $A \in \mathcal{F}$, and one can show that a map $f = (f_1, \ldots, f_n)$ into $\mathbb{R}^n$ is measurable if and only if all $f_i$ are.
+
+\begin{proposition}[Operations on measurable functions]\label{L3-prop:measurable-closure}
+    Let $f, g, f_1, f_2, \ldots: \Omega \to \mathbb{R}$ be measurable. Then $f + g$, $fg$, $\max(f, g)$, $\min(f, g)$ and $h \circ f$ for continuous $h: \mathbb{R} \to \mathbb{R}$ are measurable, and so are $\sup_n f_n$, $\inf_n f_n$, $\limsup_n f_n$ and $\liminf_n f_n$ (with values in $[-\infty, \infty]$), and $\lim_n f_n$ if the limit exists everywhere.
+\end{proposition}
+
+\begin{proof}
+    $\{\sup_n f_n \leq x\} = \bigcap_n \{f_n \leq x\} \in \mathcal{F}$. The function $-f$ is measurable, since $\{-f \leq x\} = \{f \geq -x\}$ is the complement of $\{f < -x\} = \bigcup_k \{f \leq -x - \frac{1}{k}\}$. Hence $\inf_n f_n = -\sup_n(-f_n)$ is measurable, and so are $\limsup_n f_n = \inf_k\sup_{n \geq k} f_n$ and $\liminf_n f_n = \sup_k\inf_{n \geq k} f_n$, and the limit where it exists. For the sum, $f(\omega) + g(\omega) > x$ if and only if there is a rational number $q$ with $f(\omega) > q > x - g(\omega)$, so $\{f + g > x\} = \bigcup_{q \in \mathbb{Q}}\big(\{f > q\} \cap \{g > x - q\}\big)$ is a countable union of measurable sets, and so is its complement. For $h \circ f$, $\{h \circ f \leq x\} = f^{-1}\big(h^{-1}((-\infty, x])\big)$ is the preimage of a closed set. The other cases are similar, and we omit them.
+\end{proof}
+
+So all functions that we write down, built from continuous functions with arithmetic operations and limits, are measurable. A measurable map pushes a measure forward.
+
+\begin{definition}[Image measure]\label{L3-def:image-measure}
+    Let $(\Omega, \mathcal{F}, \mu)$ be a measure space, and let $f: \Omega \to \mathbb{R}^n$ be measurable. The image (or pushforward) of $\mu$ under $f$ is the measure $f_*\mu(B) = \mu\big(f^{-1}(B)\big)$ on the Borel sets $B \subseteq \mathbb{R}^n$.
+\end{definition}
+
+It is a measure, since preimages of disjoint sets are disjoint and $f^{-1}\big(\bigcup_k B_k\big) = \bigcup_k f^{-1}(B_k)$. It describes how $f$ distributes the mass of $\mu$ over $\mathbb{R}^n$. In Lecture~4, the distribution of a random variable is the image of the probability measure under it, and in Section~\ref{L3-sec:flows}, the flow of a differential equation pushes a probability distribution forward.
+
+\begin{definition}[Lebesgue integral]\label{L3-def:lebesgue}
+    Let $(\Omega, \mathcal{F}, \mu)$ be a measure space.
+    \begin{enumerate}
+        \item A simple function is a finite sum $s = \sum_{i=1}^k a_i\mathbf{1}_{A_i}$ with $a_i \geq 0$ and $A_i \in \mathcal{F}$, and its integral is $\int s\, d\mu = \sum_{i=1}^k a_i\mu(A_i)$, with $0 \cdot \infty = 0$.
+        \item For a measurable $f: \Omega \to [0, \infty]$,
+        \[\int f\, d\mu = \sup\Big\{\int s\, d\mu : s \text{ simple, } 0 \leq s \leq f\Big\} \in [0, \infty].\]
+        \item A measurable $f: \Omega \to \mathbb{R}$ is integrable if $\int |f|\, d\mu < \infty$, and then $\int f\, d\mu = \int f^+\, d\mu - \int f^-\, d\mu$, where $f^+ = \max(f, 0)$ and $f^- = \max(-f, 0)$, so that $f = f^+ - f^-$ and $|f| = f^+ + f^-$.
+    \end{enumerate}
+    For $A \in \mathcal{F}$, we write $\int_A f\, d\mu = \int f\mathbf{1}_A\, d\mu$. Other notations are $\int f(\omega)\, \mu(d\omega)$ and $\int f(\omega)\, d\mu(\omega)$, and for the Lebesgue measure, $\int f(\mathbf{x})\, d\mathbf{x}$.
+\end{definition}
+
+One checks that the integral of a simple function does not depend on how it is written as a sum, and that it is linear and monotone on simple functions; we omit this bookkeeping. The Riemann integral divides the domain of a function into small intervals. The Lebesgue integral divides the range instead: the simple functions
+\[s_n = \min\big(n, \, 2^{-n}\lfloor 2^nf\rfloor\big),\]
+which round $f$ down to a multiple of $2^{-n}$ and cut it off at $n$, increase to $f$, and $\int s_n\, d\mu$ adds up the values $j2^{-n}$, weighted by the measures of the sets $\{j2^{-n} \leq f < (j + 1)2^{-n}\}$ (Figure~\ref{L3-fig:lebesgue}). These sets can be complicated, for example unions of many intervals, but they only need to have a measure. By the monotone convergence theorem below, $\int s_n\, d\mu \to \int f\, d\mu$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1.6cm, y=1.6cm, >=Stealth]
+        \foreach \a/\b/\m in {0/0.5/1.000, 0.5/1/1.545, 1/1.5/1.622, 1.5/2/1.113, 2/2.5/0.543, 2.5/3/0.218}
+            \filldraw[fill=blue!25, draw=gray] (\a,0) rectangle (\b,\m);
+        \draw[->] (-0.1,0) -- (3.3,0) node[right] {$x$};
+        \draw[->] (0,-0.1) -- (0,2.1);
+        \draw[black, very thick, domain=0:3, samples=100] plot (\x, {1 + 0.8*sin(1.5*\x r)});
+        \node[above] at (1.5,2.05) {Riemann: divide the domain};
+        \begin{scope}[xshift=6cm]
+            \foreach \l/\a/\b/\c in {0/0/2.660/blue!12, 0.4/0/2.263/blue!22, 0.8/0.168/1.926/blue!32, 1.2/0.565/1.529/blue!42}
+                \filldraw[fill=\c, draw=gray] (\a,\l) rectangle (\b,\l+0.4);
+            \foreach \l in {0.4,0.8,1.2,1.6}
+                \draw[gray, dashed] (0,\l) -- (3.05,\l);
+            \foreach \l in {0.4,0.8,1.2,1.6}
+                \draw (0.04,\l) -- (-0.04,\l) node[left, font=\scriptsize] {$\l$};
+            \draw[->] (-0.1,0) -- (3.3,0) node[right] {$x$};
+            \draw[->] (0,-0.1) -- (0,2.1);
+            \draw[black, very thick, domain=0:3, samples=100] plot (\x, {1 + 0.8*sin(1.5*\x r)});
+            \draw[red!70!black, line width=2pt] (0.565,0) -- (1.529,0);
+            \node[red!70!black, below, font=\scriptsize] at (1.047,-0.03) {$\{f \geq 1.6\}$};
+            \node[above] at (1.5,2.05) {Lebesgue: divide the range};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Two ways of computing the area below the graph of $f(x) = 1 + 0.8\sin(1.5x)$ on $[0, 3]$. Left: the lower sum of Figure~\ref{L3-fig:darboux}, a sum of vertical strips over the intervals of a partition of the domain. Right: the integral of the simple function $0.4\lfloor f/0.4\rfloor$, which rounds $f$ down to a multiple of $h = 0.4$, as a sum of horizontal layers. The layer between the heights $jh$ and $(j + 1)h$ lies over the set $\{f \geq (j + 1)h\}$ and has the area $h\,\lambda(\{f \geq (j + 1)h\})$; the set $\{f \geq 1.6\} = [0.565, 1.529]$ of the top layer is marked in red. Only the measures of these sets enter, so this construction works on any measure space.}
+    \label{L3-fig:lebesgue}
+\end{figure}
+
+\begin{proposition}[Integrals of nonnegative functions]\label{L3-prop:integral-basic}
+    Let $f, g: \Omega \to [0, \infty]$ be measurable.
+    \begin{enumerate}
+        \item If $f \leq g$, then $\int f\, d\mu \leq \int g\, d\mu$, and $\int cf\, d\mu = c\int f\, d\mu$ for every $c \geq 0$.
+        \item (Markov's inequality.) $\mu(\{f \geq a\}) \leq \frac{1}{a}\int f\, d\mu$ for every $a > 0$.
+        \item $\int f\, d\mu = 0$ if and only if $f = 0$ almost everywhere. If $\int f\, d\mu < \infty$, then $f < \infty$ almost everywhere.
+        \item If $f = g$ almost everywhere, then $\int f\, d\mu = \int g\, d\mu$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) Every simple function $s \leq f$ also satisfies $s \leq g$. For $c > 0$, the simple functions below $cf$ are the multiples $cs$ of the simple functions $s$ below $f$; the case $c = 0$ is clear. (2) The simple function $a\mathbf{1}_{\{f \geq a\}}$ is at most $f$, so $a\mu(\{f \geq a\}) \leq \int f\, d\mu$. (3) If $\int f\, d\mu = 0$, then $\mu(\{f \geq \frac{1}{k}\}) = 0$ for every $k$ by (2), so $\{f > 0\} = \bigcup_k\{f \geq \frac{1}{k}\}$ is a null set. Conversely, if $f = 0$ outside a null set $N$, then every simple function $s \leq f$ vanishes outside $N$, so $s \leq (\max s)\mathbf{1}_N$ and $\int s\, d\mu \leq (\max s)\,\mu(N) = 0$. If $\int f\, d\mu < \infty$, then $\mu(\{f = \infty\}) \leq \mu(\{f \geq k\}) \leq \frac{1}{k}\int f\, d\mu$ for every $k$, so $\mu(\{f = \infty\}) = 0$. (4) Let $f = g$ outside a null set $N$, and let $s \leq f$ be simple. Then $s\mathbf{1}_{N^c} \leq g$, and $\int s\, d\mu = \int s\mathbf{1}_{N^c}\, d\mu + \int s\mathbf{1}_N\, d\mu = \int s\mathbf{1}_{N^c}\, d\mu \leq \int g\, d\mu$. Taking the supremum over $s$ gives $\int f\, d\mu \leq \int g\, d\mu$, and the other inequality follows in the same way.
+\end{proof}
+
+So null sets do not matter for integrals, and we may integrate functions that are only defined, or only finite, almost everywhere. For example, $\int \mathbf{1}_{\mathbb{Q}}\, d\lambda = \lambda(\mathbb{Q}) = 0$: the Lebesgue integral of Dirichlet's function exists, although its Riemann integral does not. For the Dirac measure, $\int f\, d\delta_x = f(x)$.
+
+\subsection{The convergence theorems}\label{L3-sec:convergence-theorems}
+
+When can we exchange a limit and an integral? This question comes up constantly: for limits of functions, for infinite series, and for derivatives of integrals with respect to parameters. The answer is the main advantage of the Lebesgue integral.
+
+\begin{theorem}[Monotone convergence]\label{L3-thm:monotone}
+    Let $0 \leq f_1 \leq f_2 \leq \cdots$ be measurable functions with $f_n \to f$ pointwise. Then $\int f_n\, d\mu \to \int f\, d\mu$.
+\end{theorem}
+
+\begin{proof}
+    By Proposition~\ref{L3-prop:integral-basic}, the integrals $\int f_n\, d\mu$ increase to a limit $L \leq \int f\, d\mu$. Conversely, let $s = \sum_i a_i\mathbf{1}_{A_i}$ be simple with $0 \leq s \leq f$, and let $0 < c < 1$. The sets $E_n = \{f_n \geq cs\}$ increase to $\Omega$: where $s > 0$, we have $f_n \to f \geq s > cs$, and where $s = 0$, trivially $f_n \geq cs$. Hence
+    \[\int f_n\, d\mu \geq \int cs\mathbf{1}_{E_n}\, d\mu = c\sum_i a_i\mu(A_i \cap E_n) \to c\int s\, d\mu,\]
+    by continuity from below (Proposition~\ref{L3-prop:measure-properties}). So $L \geq c\int s\, d\mu$ for all $c < 1$ and all such $s$, i.e., $L \geq \int f\, d\mu$.
+\end{proof}
+
+\begin{corollary}[Linearity]\label{L3-cor:linearity}
+    \begin{enumerate}
+        \item For measurable $f, g: \Omega \to [0, \infty]$, $\int (f + g)\, d\mu = \int f\, d\mu + \int g\, d\mu$.
+        \item (Series.) For measurable $f_1, f_2, \ldots \geq 0$, $\int \sum_k f_k\, d\mu = \sum_k \int f_k\, d\mu$.
+        \item The integrable functions form a vector space, on which the integral is linear and monotone, and $\big|\int f\, d\mu\big| \leq \int |f|\, d\mu$.
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+    (1) The simple functions $s_n$ that round $f$ down increase to $f$, the analogous simple functions $t_n$ increase to $g$, and the simple functions $s_n + t_n$ increase to $f + g$. The integral of simple functions is additive, so by monotone convergence, applied three times, $\int(f + g)\, d\mu = \lim_n\int(s_n + t_n)\, d\mu = \lim_n\int s_n\, d\mu + \lim_n\int t_n\, d\mu = \int f\, d\mu + \int g\, d\mu$. (2) Apply (1) to the partial sums, and monotone convergence to their limit. (3) If $f$ and $g$ are integrable, then so is $f + g$, since $|f + g| \leq |f| + |g|$. Since $(f + g)^+ - (f + g)^- = f + g = f^+ - f^- + g^+ - g^-$, we have $(f + g)^+ + f^- + g^- = (f + g)^- + f^+ + g^+$, and by (1), the two sides have the same integral. All the integrals are finite, so rearranging gives $\int(f + g)\, d\mu = \int f\, d\mu + \int g\, d\mu$. For $c \geq 0$, $(cf)^\pm = cf^\pm$, and for $c < 0$, $(cf)^\pm = |c|f^\mp$, which gives $\int cf\, d\mu = c\int f\, d\mu$. If $f \leq g$, then $\int g\, d\mu - \int f\, d\mu = \int(g - f)\, d\mu \geq 0$. Finally, apply monotonicity to $-|f| \leq f \leq |f|$.
+\end{proof}
+
+For the counting measure on $\mathbb{N}$, every function is $f = \sum_k f(k)\mathbf{1}_{\{k\}}$, so $\int f\, d\mu = \sum_k f(k)$ for $f \geq 0$, by part (2): series are integrals, and the integrable functions are the absolutely summable sequences. Applied to the functions $f_k$ of the introduction of this section, which increase to $\mathbf{1}_{\mathbb{Q}}$ on $[0, 1]$, monotone convergence gives $\int \mathbf{1}_{\mathbb{Q}}\, d\lambda = \lim_k 0 = 0$, as it should. Without monotonicity, the limit of the integrals can differ from the integral of the limit, but not in one direction.
+
+\begin{theorem}[Fatou's lemma and dominated convergence]\label{L3-thm:dominated}
+    \begin{enumerate}
+        \item (Fatou) Let $f_n \geq 0$ be measurable. Then $\int \liminf_n f_n\, d\mu \leq \liminf_n \int f_n\, d\mu$.
+        \item (Dominated convergence) Let $f_n \to f$ pointwise (or almost everywhere), and let $|f_n| \leq g$ for all $n$, with an integrable function $g$. Then $f$ is integrable, and $\int f_n\, d\mu \to \int f\, d\mu$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    (1) The functions $g_k = \inf_{n \geq k} f_n$ increase to $\liminf_n f_n$, and $\int g_k\, d\mu \leq \int f_n\, d\mu$ for all $n \geq k$. By monotone convergence, $\int \liminf_n f_n\, d\mu = \lim_k \int g_k\, d\mu \leq \liminf_n \int f_n\, d\mu$. (2) Since $|f| \leq g$, $f$ is integrable. Fatou's lemma, applied to the nonnegative functions $g + f_n$ and $g - f_n$, gives
+    \[\int g\, d\mu + \int f\, d\mu \leq \int g\, d\mu + \liminf_n \int f_n\, d\mu \qquad \text{and} \qquad \int g\, d\mu - \int f\, d\mu \leq \int g\, d\mu - \limsup_n \int f_n\, d\mu.\]
+    Hence $\limsup_n \int f_n\, d\mu \leq \int f\, d\mu \leq \liminf_n \int f_n\, d\mu$.
+\end{proof}
+
+For a sequence that converges only almost everywhere, change the $f_n$ on the null set where it does not converge; by Proposition~\ref{L3-prop:integral-basic}, this changes no integral.
+
+\begin{example}\label{L3-ex:escaping-mass}
+    \begin{enumerate}
+        \item (Mass can escape.) On $[0, \infty)$ with the Lebesgue measure, each of the sequences $f_n = n\mathbf{1}_{(0, 1/n)}$, $g_n = \mathbf{1}_{[n, n + 1]}$ and $h_n = \frac{1}{n}\mathbf{1}_{[0, n]}$ converges to $0$ at every point, and $h_n$ even uniformly, but all of them have the integral $1$. The mass concentrates at a point, escapes to infinity, or spreads out ever more thinly, and the limit of the integrals, $1$, is not the integral of the limit, $0$: Fatou's lemma holds with a strict inequality. Dominated convergence does not apply. For example, $\sup_n f_n(x) \geq \frac{1}{2x}$ for $0 < x \leq \frac{1}{2}$, which is not integrable. In Lecture~4, $f_n$ becomes a lottery ticket that wins $n$ euros with probability $\frac{1}{n}$.
+        \item (Differentiating under the integral sign.) Let $f(x, \theta)$ be integrable in $x$ and differentiable in $\theta$, with $|\frac{\partial f}{\partial\theta}(x, \theta)| \leq g(x)$ for all $\theta$ in an open interval, where $\int g\, d\mu < \infty$. Then
+        \[\frac{d}{d\theta}\int f(x, \theta)\, d\mu(x) = \int \frac{\partial f}{\partial\theta}(x, \theta)\, d\mu(x).\]
+        Indeed, for $h_n \to 0$, the difference quotients $\frac{f(x, \theta + h_n) - f(x, \theta)}{h_n}$ converge to $\frac{\partial f}{\partial\theta}(x, \theta)$, and by the mean value theorem, they are bounded by $g(x)$; now apply dominated convergence. This proves the Leibniz rule (Proposition~\ref{L3-prop:leibniz}) for unbounded regions, under the condition stated there, and for general measures. In Lecture~4, it shows that the gradient of an expected loss is the expected gradient, if the partial derivatives are dominated in this way.
+    \end{enumerate}
+\end{example}
+
+\subsection{Riemann and Lebesgue integrals}\label{L3-sec:riemann-lebesgue}
+
+\begin{theorem}[Riemann integrals are Lebesgue integrals]\label{L3-thm:riemann-lebesgue}
+    Let $f: [a, b] \to \mathbb{R}$ be bounded, Borel measurable and Riemann integrable. Then $f$ is Lebesgue integrable on $[a, b]$, and
+    \[\int_{[a, b]} f\, d\lambda = \int_a^b f(x)\, dx.\]
+\end{theorem}
+
+\begin{proof}
+    If $|f| \leq B$, then $\int_{[a, b]} |f|\, d\lambda \leq B(b - a)$, so $f$ is integrable. For a partition $P$, the step functions
+    \[\varphi = m_1\mathbf{1}_{[x_0, x_1]} + \sum_{i=2}^k m_i\mathbf{1}_{(x_{i-1}, x_i]} \qquad \text{and} \qquad \psi = M_1\mathbf{1}_{[x_0, x_1]} + \sum_{i=2}^k M_i\mathbf{1}_{(x_{i-1}, x_i]}\]
+    satisfy $\varphi \leq f \leq \psi$ on $[a, b]$. By linearity and monotonicity (Corollary~\ref{L3-cor:linearity}), and since intervals have their lengths as Lebesgue measures,
+    \[L(f, P) = \int \varphi\, d\lambda \leq \int_{[a, b]} f\, d\lambda \leq \int \psi\, d\lambda = U(f, P).\]
+    Taking the supremum over $P$ on the left and the infimum on the right gives $\int_a^b f(x)\, dx \leq \int_{[a, b]} f\, d\lambda \leq \int_a^b f(x)\, dx$.
+\end{proof}
+
+\begin{remark}[Lebesgue's criterion]\label{L3-rem:lebesgue-criterion}
+    The assumption that $f$ is Borel measurable is only a technicality. The Lebesgue measurable sets (Section~\ref{L3-sec:lebesgue-measure}) form a larger $\sigma$-algebra, on which $\lambda$ is still a measure; they are the Borel sets with subsets of Borel null sets added (Proposition~\ref{L3-prop:regularity}). One can show that every Riemann integrable function is measurable with respect to it. So the theorem holds for all Riemann integrable functions. Lebesgue also characterized them: a bounded function on $[a, b]$ is Riemann integrable if and only if the set of its points of discontinuity is a null set. Dirichlet's function $\mathbf{1}_{\mathbb{Q}}$ is discontinuous everywhere. Thomae's function, which is $\frac{1}{q}$ at a rational number $\frac{p}{q}$ in lowest terms and $0$ at the irrational numbers, is discontinuous exactly at the rational numbers, a null set, and it is Riemann integrable (Exercise~\ref{L3-ex3:thomae}).
+\end{remark}
+
+\begin{proposition}[Improper integrals]\label{L3-prop:improper-lebesgue}
+    Let $f: [a, \infty) \to \mathbb{R}$ be Borel measurable and Riemann integrable on $[a, c]$ for every $c > a$.
+    \begin{enumerate}
+        \item If $f \geq 0$, then $\int_{[a, \infty)} f\, d\lambda = \int_a^\infty f(x)\, dx$, where both sides are $\infty$ if the improper integral diverges.
+        \item The function $f$ is Lebesgue integrable on $[a, \infty)$ if and only if the improper integral $\int_a^\infty f(x)\, dx$ converges absolutely, and then the two integrals agree.
+    \end{enumerate}
+    The same holds for the other kinds of improper integrals.
+\end{proposition}
+
+\begin{proof}
+    (1) The functions $f\mathbf{1}_{[a, n]}$ increase to $f$ as $n \to \infty$, so by monotone convergence and Theorem~\ref{L3-thm:riemann-lebesgue}, $\int_{[a, \infty)} f\, d\lambda = \lim_n \int_a^n f(x)\, dx$. Since $c \mapsto \int_a^c f(x)\, dx$ is nondecreasing, this is also the limit as $c \to \infty$. (2) The function $|f|$ is Riemann integrable on every $[a, c]$ (Proposition~\ref{L3-prop:riemann-properties}), so by (1), $\int_{[a, \infty)}|f|\, d\lambda < \infty$ if and only if $\int_a^\infty |f(x)|\, dx$ converges. In this case, for every sequence $c_n \to \infty$, $|f\mathbf{1}_{[a, c_n]}| \leq |f|$, and dominated convergence gives $\int_{[a, \infty)} f\, d\lambda = \lim_n \int_a^{c_n} f(x)\, dx$.
+\end{proof}
+
+So for nonnegative functions, and for absolutely convergent integrals, the Riemann and the Lebesgue integral agree, and we write $\int f(x)\, dx$ for both. The improper integral $\int_0^\infty \frac{\sin x}{x}\, dx$ of Example~\ref{L3-ex:sinc} converges, but not absolutely, so $\frac{\sin x}{x}$ is not Lebesgue integrable on $[0, \infty)$: the integrals of its positive and its negative part are both infinite, and $\infty - \infty$ has no meaning. This is the price of the convergence theorems. The Lebesgue integral, like a series that may be summed in any order, needs absolute convergence; by Riemann's rearrangement theorem, a conditionally convergent series can be rearranged to have any sum. The change of variables formula (Theorem~\ref{L3-thm:change-of-variables}) holds for the Lebesgue integral, for every measurable $g \geq 0$ and every integrable $g$, and we use it in this form.
+
+\begin{example}[Integrating a series term by term]\label{L3-ex:sophomore}
+    For $0 < x \leq 1$, we have $-x\log x \geq 0$, so $x^{-x} = e^{-x\log x} = \sum_{k \geq 0}\frac{(-x\log x)^k}{k!}$ is a series of nonnegative functions, which we may integrate term by term (Corollary~\ref{L3-cor:linearity}). With the substitution $x = e^{-u}$, and then $t = (k + 1)u$,
+    \[\int_0^1 (-x\log x)^k\, dx = \int_0^\infty u^ke^{-(k + 1)u}\, du = \frac{1}{(k + 1)^{k+1}}\int_0^\infty t^ke^{-t}\, dt = \frac{k!}{(k + 1)^{k+1}},\]
+    using the Gamma function of Example~\ref{L3-ex:gamma}. Hence
+    \[\int_0^1 x^{-x}\, dx = \sum_{k \geq 0}\frac{1}{(k + 1)^{k+1}} = \sum_{n=1}^\infty \frac{1}{n^n} = 1 + \frac{1}{4} + \frac{1}{27} + \frac{1}{256} + \cdots \approx 1.29129,\]
+    an identity found by Johann Bernoulli in 1697, and known as the ``sophomore's dream''.
+\end{example}
+
+\subsection{Product measures and the Fubini--Tonelli theorem}\label{L3-sec:fubini-tonelli}
+
+To integrate over a product $\Omega_1 \times \Omega_2$ one variable at a time, as in Fubini's theorem, we need a measure on the product.
+
+\begin{theorem}[Product measures and Fubini--Tonelli]\label{L3-thm:fubini-tonelli}
+    Let $\mu$ and $\nu$ be $\sigma$-finite measures on $(\Omega_1, \mathcal{F}_1)$ and $(\Omega_2, \mathcal{F}_2)$, and let $\mathcal{F}_1 \otimes \mathcal{F}_2$ be the $\sigma$-algebra on $\Omega_1 \times \Omega_2$ generated by the products $A \times B$ with $A \in \mathcal{F}_1$ and $B \in \mathcal{F}_2$. There is exactly one measure $\mu \otimes \nu$ on it with $(\mu \otimes \nu)(A \times B) = \mu(A)\nu(B)$, the product measure. For every measurable $f \geq 0$ (Tonelli), and for every $f$ that is integrable with respect to $\mu \otimes \nu$ (Fubini),
+    \[\int f\, d(\mu \otimes \nu) = \int\bigg(\int f(x, y)\, d\nu(y)\bigg) d\mu(x) = \int\bigg(\int f(x, y)\, d\mu(x)\bigg) d\nu(y).\]
+\end{theorem}
+
+We do not prove this theorem. (In Tonelli's theorem, the inner integrals are measurable functions of the outer variable, possibly with the value $\infty$; in Fubini's theorem, they are finite almost everywhere.) The Lebesgue measure on $\mathbb{R}^2$ is $\lambda \otimes \lambda$, and the theorem contains Fubini's theorem (Theorem~\ref{L3-thm:fubini}), together with the condition for unbounded functions and regions: for nonnegative functions, the order of integration never matters, and for functions of both signs, it does not matter if $\int |f| < \infty$. In Example~\ref{L3-ex:fubini}, the two orders give $\frac{\pi}{4}$ and $-\frac{\pi}{4}$, and indeed $\iint |f| = \infty$. The theorem also makes the computation of the Gaussian integral in Example~\ref{L3-ex:polar} rigorous, since $e^{-x^2 - y^2} \geq 0$. For counting measures, it says that a double series $\sum_m\sum_n a_{mn}$ can be summed in either order if $a_{mn} \geq 0$ or $\sum_{m, n}|a_{mn}| < \infty$.
+
+\begin{example}[The layer cake formula]\label{L3-ex:layer-cake}
+    Let $(\Omega, \mathcal{F}, \mu)$ be $\sigma$-finite, and let $f: \Omega \to [0, \infty)$ be measurable. Then $f(\omega) = \int_0^\infty \mathbf{1}_{\{t < f(\omega)\}}\, dt$, and Tonelli's theorem for $\mu \otimes \lambda$ on $\Omega \times [0, \infty)$ gives
+    \[\int f\, d\mu = \int_0^\infty \mu(\{f > t\})\, dt.\]
+    The integral is the integral of the measures of the superlevel sets: this is the right side of Figure~\ref{L3-fig:lebesgue}, with infinitely thin layers. For example, for $f(\mathbf{x}) = e^{-\norm{\mathbf{x}}}$ on $\mathbb{R}^2$, the set $\{f > t\}$ is the open disk of radius $\log\frac{1}{t}$ for $0 < t < 1$, and empty for $t \geq 1$, so
+    \[\int_{\mathbb{R}^2} e^{-\norm{\mathbf{x}}}\, d\mathbf{x} = \int_0^1 \pi(\log t)^2\, dt = 2\pi,\]
+    in agreement with polar coordinates, $2\pi\int_0^\infty re^{-r}\, dr = 2\pi$. In Lecture~4, the layer cake formula becomes the tail formula $\mathbb{E}[X] = \int_0^\infty P(X > t)\, dt$ for expectations.
 \end{example}
 
 \section{Differential Forms and Stokes' Theorem}\label{L3-sec:forms}
@@ -2761,7 +3517,9 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
     \item Lagrange multipliers: at a constrained local minimum (with linearly independent constraint gradients), $\nabla f + \sum_i \lambda_i\nabla g_i = \mathbf{0}$. This gives eigenvectors for $\max_{\norm{\mathbf{x}} = 1}\mathbf{x}^\top A\mathbf{x}$ and the minimum norm solution $A^\top(AA^\top)^{-1}\mathbf{b}$. For inequality constraints, the KKT conditions add $\mu_i \geq 0$ and complementary slackness $\mu_i g_i(\mathbf{x}^*) = 0$, and for convex problems they are sufficient. Behind these theorems: by the implicit function theorem, $\{F = \mathbf{0}\}$ with $DF$ of full rank is a submanifold, locally a graph, whose tangent space is $\Null DF$ and whose normal space is spanned by the gradients of the constraints.
     \item The dual function $d(\boldsymbol{\mu}) = \inf_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\mu})$ is concave, and $d(\boldsymbol{\mu}) \leq p^*$ for all $\boldsymbol{\mu} \geq \mathbf{0}$ (weak duality). For convex problems in which the KKT conditions hold, the KKT multipliers maximize $d$ and $d^* = p^*$ (strong duality). The dual of the support vector machine only depends on the inner products $\mathbf{x}_i^\top\mathbf{x}_j$, which leads to kernel methods. The convex conjugate $f^*(\mathbf{y}) = \sup_{\mathbf{x}}(\mathbf{y}^\top\mathbf{x} - f(\mathbf{x}))$ satisfies $f + f^* \geq \mathbf{x}^\top\mathbf{y}$ and $f^{**} = f$ for convex differentiable $f$; for linear constraints $A\mathbf{x} \leq \mathbf{b}$, $d(\boldsymbol{\mu}) = -\mathbf{b}^\top\boldsymbol{\mu} - f^*(-A^\top\boldsymbol{\mu})$, so the dual of a linear program is a linear program, and the dual of a quadratic program has only sign constraints.
     \item A vector field $F: D \to \mathbb{R}^n$ has a square Jacobian, which splits into a symmetric part (stretching) and a skew-symmetric part (rotation). The divergence $\Div F = \tr DF$ is the net outflow of $F$ per unit volume, and the Laplacian is $\Delta f = \Div\nabla f = \tr\nabla^2 f$. The curl ($\frac{\partial F_2}{\partial x_1} - \frac{\partial F_1}{\partial x_2}$ in the plane, $\nabla \times F$ in space) measures rotation. Gradient fields have zero curl, and on $\mathbb{R}^n$ the converse holds; the rotation field $(-y, x)$ of the game $\min_x\max_y xy$ is not the gradient of anything.
-    \item Multiple integrals are computed as iterated one-dimensional integrals (Fubini), which needs $\int |f| < \infty$ for unbounded functions or regions. Under a change of variables, small volumes scale by $|\det D\Phi|$; for example, $\int e^{-\frac{1}{2}\mathbf{x}^\top\Sigma^{-1}\mathbf{x}}\, d\mathbf{x} = (2\pi)^{n/2}\sqrt{\det\Sigma}$. Line integrals of gradients depend only on the endpoints (integrated gradients). The divergence theorem $\int_V \Div F\, d\mathbf{x} = \int_{\partial V} F^\top\mathbf{n}\, dS$ (Green's theorem in the plane) gives integration by parts, $\int g\Div F = -\int \nabla g^\top F$, the basis of score matching.
+    \item A bounded function on $[a, b]$ is Riemann integrable if its lower and upper sums come arbitrarily close; continuous, monotone and piecewise continuous functions are integrable. By the fundamental theorem of calculus, $\frac{d}{dx}\int_a^x f(t)\, dt = f(x)$ where $f$ is continuous, and $\int_a^b f(x)\, dx = G(b) - G(a)$ for every antiderivative $G$. The chain rule gives the substitution rule and the product rule integration by parts; rational functions are integrated with partial fractions, and square roots of quadratic expressions disappear with trigonometric substitutions. Improper integrals are limits: $\int_1^\infty x^{-p}\, dx$ converges if and only if $p > 1$, and the Gamma function $\Gamma(s) = \int_0^\infty x^{s-1}e^{-x}\, dx$ interpolates the factorials, $\Gamma(n + 1) = n!$.
+    \item Multiple integrals are computed as iterated one-dimensional integrals (Fubini), which needs $\int |f| < \infty$ for unbounded functions or regions. Under a change of variables, small volumes scale by $|\det D\Phi|$: $dx\, dy = r\, dr\, d\varphi$ in polar and $d\mathbf{x} = r^2\sin\theta\, dr\, d\theta\, d\varphi$ in spherical coordinates, and the unit ball of $\mathbb{R}^n$ has the volume $\frac{\pi^{n/2}}{\Gamma(n/2 + 1)}$, which tends to $0$ as $n \to \infty$. For example, $\int e^{-\frac{1}{2}\mathbf{x}^\top\Sigma^{-1}\mathbf{x}}\, d\mathbf{x} = (2\pi)^{n/2}\sqrt{\det\Sigma}$. Line integrals of gradients depend only on the endpoints (integrated gradients). The divergence theorem $\int_V \Div F\, d\mathbf{x} = \int_{\partial V} F^\top\mathbf{n}\, dS$ (Green's theorem in the plane) gives integration by parts, $\int g\Div F = -\int \nabla g^\top F$, the basis of score matching.
+    \item A measure assigns sizes to the sets of a $\sigma$-algebra; it is countably additive, hence monotone, subadditive and continuous along monotone sequences of sets. The Borel sets are generated by the open sets, by boxes or by half-spaces. The Lebesgue outer measure $\lambda^*(A)$ is the infimum of the total volumes of countable covers of $A$ by boxes; by Carath\'eodory's theorem, it is a measure on the Lebesgue measurable sets, which include the Borel sets, but not on all subsets of $\mathbb{R}$ (Vitali). The Lebesgue measure is the only measure that gives boxes their volumes (by Dynkin's $\pi$-$\lambda$ theorem), the only translation-invariant one up to a constant factor, and $\lambda(T(A)) = |\det T|\,\lambda(A)$ for linear maps. Countable sets and the Cantor set are null sets. The Lebesgue integral divides the range of a function instead of its domain, $\int f\, d\mu = \int_0^\infty \mu(\{f > t\})\, dt$ for $f \geq 0$, and null sets do not matter. Monotone convergence (for increasing nonnegative functions) and dominated convergence (if $|f_n| \leq g$ with $\int g\, d\mu < \infty$) allow us to exchange limits and integrals, series and integrals, and derivatives and integrals; without them, mass can escape. Riemann integrals and absolutely convergent improper integrals are Lebesgue integrals, while conditionally convergent ones, such as $\int_0^\infty \frac{\sin x}{x}\, dx = \frac{\pi}{2}$, are not. By Fubini--Tonelli, nonnegative and integrable functions on a product of $\sigma$-finite measure spaces can be integrated in either order.
     \item Differential forms are integrated over oriented manifolds, and the exterior derivative $d$ contains the gradient, the curl and the divergence. Stokes' theorem $\int_M d\omega = \int_{\partial M}\omega$ contains the fundamental theorem of calculus, the fundamental theorem for line integrals, Green's theorem, the divergence theorem and the classical Stokes theorem.
     \item An ODE $\mathbf{x}' = F(\mathbf{x})$ with a Lipschitz continuous $F$ has a unique solution for each initial value. Linear systems $\mathbf{x}' = A\mathbf{x}$ are solved with eigenvectors, $\mathbf{x}(t) = \sum_i c_ie^{\lambda_i t}\mathbf{v}_i = e^{At}\mathbf{x}_0$, and the signs of the real parts of the eigenvalues decide stability. Along the gradient flow $\mathbf{x}' = -\nabla f(\mathbf{x})$, $f$ decreases; gradient descent is Euler's method for it, and its step size limit $\frac{2}{\lambda_{\max}}$ is the stability limit of Euler's method for stiff problems.
     \item The flow $\varphi_t$ of a vector field $F$ expands volumes at the rate $\Div F$; for linear fields, $\det e^{At} = e^{t\tr A}$. A probability density moved by the flow satisfies the continuity equation $\frac{\partial p_t}{\partial t} = -\Div(p_tF)$, and along each solution, $\frac{d}{dt}\log p_t(\mathbf{x}(t)) = -\Div F(\mathbf{x}(t))$, which continuous normalizing flows use instead of a Jacobian determinant.
@@ -2780,7 +3538,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
     \item Compute the Taylor polynomial $T_3$ of $f(x) = \log(1 + x)$ at $0$, and use it to approximate $\log(1.1)$. Use Taylor's theorem to show that the error is at most $2.5 \cdot 10^{-5}$.
     \item \homework{} Let $f(x, y, z) = x e^{yz} + y^2 z$. Compute $\nabla f$ and the directional derivative of $f$ at $(1, 0, 2)$ in the direction of the unit vector $\frac{1}{3}(1, 2, 2)^\top$. In which direction does $f$ decrease fastest at this point, and at which rate?
     \item Let $f(x, y) = \sqrt{|xy|}$. Show that both partial derivatives of $f$ at the origin exist, but that $f$ is not differentiable at the origin. (Hint: Proposition~\ref{L3-prop:differentiable}.)
-    \item \begin{enumerate}[label=(\alph*)]
+    \item\label{L3-ex3:spherical} \begin{enumerate}[label=(\alph*)]
         \item Compute the Jacobian and the Jacobian determinant of $f(x, y) = (e^x\cos y, \, e^x\sin y)^\top$.
         \item Show that spherical coordinates $f(r, \theta, \varphi) = (r\sin\theta\cos\varphi, \, r\sin\theta\sin\varphi, \, r\cos\theta)^\top$ have the Jacobian determinant $r^2\sin\theta$. Use the change of variables formula (Remark~\ref{L3-rem:change-of-variables}) to show that the ball of radius $R$ has the volume $\frac{4}{3}\pi R^3$.
     \end{enumerate}
@@ -2915,6 +3673,69 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
     \begin{enumerate}[label=(\alph*)]
         \item Let $M = \{\mathbf{x} \in \mathbb{R}^2 : 1 \leq \norm{\mathbf{x}} \leq 2\}$ be the closed annulus, with the standard orientation. Show that $M$ is a submanifold with boundary, describe $\partial M$ with the induced orientation, and verify Theorem~\ref{L3-thm:stokes} for $\omega = x_1\, dx_2$ by computing both sides.
         \item Let $\omega$ be a $1$-form on $\mathbb{R}^3$. Show in two ways that $\int_{S^2} d\omega = 0$: with Theorem~\ref{L3-thm:stokes} for $S^2$, and with Theorem~\ref{L3-thm:stokes} for the closed upper and lower hemispheres, whose induced orientations traverse the equator in opposite directions.
+    \end{enumerate}
+    \item\label{L3-ex3:thomae} (Riemann integrability.)
+    \begin{enumerate}[label=(\alph*)]
+        \item Show from Definition~\ref{L3-def:riemann}, with the partitions of $[0, 1]$ into $k$ intervals of equal length, that $\int_0^1 e^x\, dx = e - 1$. (Hint: the lower and upper sums are geometric sums, and $k(e^{1/k} - 1) \to 1$.)
+        \item Let $f$ be Thomae's function on $[0, 1]$ (Remark~\ref{L3-rem:lebesgue-criterion}). Show that $L(f, P) = 0$ for every partition $P$, and that for every $\varepsilon > 0$, only finitely many points $x$ have $f(x) \geq \varepsilon$. Conclude that $f$ is Riemann integrable with $\int_0^1 f(x)\, dx = 0$, and that $f$ is continuous exactly at the irrational numbers.
+    \end{enumerate}
+    \item (The Gamma function and Gaussian moments.)
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $\Gamma(n + \frac{1}{2}) = \frac{(2n)!}{4^nn!}\sqrt{\pi}$ for $n = 0, 1, 2, \ldots$, and compute $\Gamma(\frac{5}{2})$.
+        \item Use the substitution $x = \frac{t^2}{2}$ to show that $\int_{-\infty}^\infty t^{2k}e^{-t^2/2}\, dt = 2^{k + 1/2}\,\Gamma(k + \frac{1}{2})$, and conclude that the standard normal density $\varphi(t) = \frac{1}{\sqrt{2\pi}}e^{-t^2/2}$ has the moments $\int_{-\infty}^\infty t^{2k}\varphi(t)\, dt = (2k - 1)(2k - 3)\cdots 3 \cdot 1$. Why are the odd moments $0$?
+    \end{enumerate}
+    \item (Wallis' product.) Let $I_n = \int_0^{\pi/2}\sin^n x\, dx$, as in Example~\ref{L3-ex:by-parts}.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $I_{2k} = \frac{2k - 1}{2k} \cdot \frac{2k - 3}{2k - 2}\cdots\frac{1}{2} \cdot \frac{\pi}{2}$ and $I_{2k+1} = \frac{2k}{2k + 1} \cdot \frac{2k - 2}{2k - 1}\cdots\frac{2}{3}$.
+        \item Show that $I_{2k+1} \leq I_{2k} \leq I_{2k-1}$, and conclude that $\frac{I_{2k}}{I_{2k+1}} \to 1$.
+        \item Deduce Wallis' product $\frac{\pi}{2} = \lim_{k \to \infty}\prod_{j=1}^k \frac{(2j)^2}{(2j - 1)(2j + 1)} = \frac{2}{1} \cdot \frac{2}{3} \cdot \frac{4}{3} \cdot \frac{4}{5} \cdot \frac{6}{5} \cdots$.
+    \end{enumerate}
+    \item (Improper integrals and series.)
+    \begin{enumerate}[label=(\alph*)]
+        \item For which $p > 0$ do the integrals $\int_0^\infty \frac{dx}{x^p(1 + x)}$ and $\int_2^\infty \frac{dx}{x(\log x)^p}$ converge?
+        \item (The integral test.) Let $f \geq 0$ be nonincreasing on $[1, \infty)$. Show that $\sum_{n=2}^N f(n) \leq \int_1^N f(x)\, dx \leq \sum_{n=1}^{N-1} f(n)$, and conclude that $\sum_n f(n)$ converges if and only if $\int_1^\infty f(x)\, dx$ converges. Which of the series $\sum_{n \geq 2}\frac{1}{n\log n}$ and $\sum_{n \geq 2}\frac{1}{n(\log n)^2}$ converge?
+    \end{enumerate}
+    \item\label{L3-ex3:dirichlet} (The Dirichlet integral.) For $a > 0$, let $F(a) = \int_0^\infty e^{-ax}\frac{\sin x}{x}\, dx$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $F'(a) = -\int_0^\infty e^{-ax}\sin x\, dx = -\frac{1}{1 + a^2}$, justifying the differentiation under the integral sign with Example~\ref{L3-ex:escaping-mass}, and that $|F(a)| \leq \frac{1}{a}$. Conclude that $F(a) = \frac{\pi}{2} - \arctan a$.
+        \item One can show that $F(a) \to \int_0^\infty \frac{\sin x}{x}\, dx$ as $a \downarrow 0$, for example by writing both integrals as alternating series of integrals over the intervals $[k\pi, (k + 1)\pi]$. Conclude that the improper integral of Example~\ref{L3-ex:sinc} is $\frac{\pi}{2}$, although $\frac{\sin x}{x}$ is not Lebesgue integrable.
+    \end{enumerate}
+    \item (Convergence theorems.)
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $\int_0^\infty \frac{x}{e^x - 1}\, dx = \sum_{k=1}^\infty \frac{1}{k^2}$, by expanding $\frac{1}{e^x - 1} = \sum_{k \geq 1}e^{-kx}$. (The value is $\frac{\pi^2}{6}$.)
+        \item Show that $\lim_{n \to \infty}\int_0^n \big(1 + \frac{x}{n}\big)^ne^{-2x}\, dx = 1$. (Hint: $(1 + \frac{x}{n})^n \leq e^x$.)
+        \item Let $f$ be Lebesgue integrable on $\mathbb{R}$. Show that $\int_{[-n, n]} f\, d\lambda \to \int f\, d\lambda$ as $n \to \infty$, and that $F(x) = \int_{(-\infty, x]} f\, d\lambda$ is continuous.
+    \end{enumerate}
+    \item (Measures.) Let $(\Omega, \mathcal{F}, \mu)$ be a measure space.
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $\Omega$ be uncountable. Show that the sets $A$ for which $A$ or $A^c$ is countable form a $\sigma$-algebra, and that $\mu(A) = 0$ for countable $A$ and $\mu(A) = 1$ otherwise defines a measure on it. For $\Omega = \mathbb{R}$, is $[0, 1]$ in this $\sigma$-algebra?
+        \item (Densities.) Let $p: \Omega \to [0, \infty]$ be measurable. Show that $\nu(A) = \int_A p\, d\mu$ is a measure, and that $\int g\, d\nu = \int gp\, d\mu$ for every measurable $g \geq 0$. (Hint: first for indicator functions, then for simple functions, then with monotone convergence.)
+        \item (Image measures.) Let $f: \Omega \to \mathbb{R}^n$ be measurable. Show that $\int g\, d(f_*\mu) = \int g \circ f\, d\mu$ for every measurable $g: \mathbb{R}^n \to [0, \infty]$, in the same way as in (b).
+    \end{enumerate}
+    \item (Fubini--Tonelli.)
+    \begin{enumerate}[label=(\alph*)]
+        \item (Frullani's integral.) Let $0 < a < b$. Write $\frac{e^{-ax} - e^{-bx}}{x} = \int_a^b e^{-tx}\, dt$, and use Tonelli's theorem to show that $\int_0^\infty \frac{e^{-ax} - e^{-bx}}{x}\, dx = \log\frac{b}{a}$.
+        \item (The Beta function.) For $a, b > 0$, write $\Gamma(a)\Gamma(b) = \int_0^\infty\int_0^\infty x^{a-1}y^{b-1}e^{-x-y}\, dx\, dy$, and substitute $x = uv$, $y = u(1 - v)$ with $u > 0$ and $0 < v < 1$ to show that
+        \[\int_0^1 v^{a-1}(1 - v)^{b-1}\, dv = \frac{\Gamma(a)\Gamma(b)}{\Gamma(a + b)}.\]
+        This is the normalizing constant of the Beta distributions of Lecture~4. Compute $\int_0^1 v^3(1 - v)^4\, dv$.
+    \end{enumerate}
+    \item\label{L3-ex3:null-sets-rn} (Null sets in $\mathbb{R}^n$.)
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $f: [0, 1] \to \mathbb{R}$ be continuous. Show that its graph $\{(x, f(x)) : 0 \leq x \leq 1\}$ is a null set in $\mathbb{R}^2$. (Hint: by uniform continuity (Proposition~\ref{L3-prop:uniform-continuity}), the graph can be covered by $k$ rectangles of width $\frac{1}{k}$ and small height.)
+        \item Show that every linear subspace $V \neq \mathbb{R}^n$ is a null set. (Hint: show it for $\{\mathbf{x} : x_n = 0\}$, and use an orthogonal map and Proposition~\ref{L3-prop:lebesgue-linear}.) Conclude that for every singular linear map $T$ and every $A \subseteq \mathbb{R}^n$, $T(A)$ is a Lebesgue measurable null set, so that $\lambda(T(A)) = |\det T|\,\lambda(A)$ also holds for singular $T$. (The set $T(A)$ need not be a Borel set, by Remark~\ref{L3-rem:borel-hierarchy}.)
+    \end{enumerate}
+    \item\label{L3-ex3:jordan} (Jordan content.) For a bounded set $A \subseteq \mathbb{R}$, let $c^*(A)$ be defined like the outer measure $\lambda^*(A)$ (Definition~\ref{L3-def:outer-measure}), but with covers by finitely many half-open intervals.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $c^*(\overline{A}) = c^*(A)$, where $\overline{A}$ is the closure of $A$, and conclude that $c^*(\mathbb{Q} \cap [0, 1]) = 1$, while $\lambda^*(\mathbb{Q} \cap [0, 1]) = 0$.
+        \item Let $A \subseteq [0, 1]$. Show that $\inf_P U(\mathbf{1}_A, P) = c^*(A)$, where $P$ runs over the partitions of $[0, 1]$. (Hint: for a finite cover of $A$ by intervals, take a partition that contains their endpoints, and also points very close to them.)
+    \end{enumerate}
+    So the upper Riemann integral of an indicator function is the Jordan content of the set, while its Lebesgue integral is the Lebesgue measure: the two integrals differ as finite and countable covers do.
+    \item (Steinhaus' theorem.) Let $A \subseteq \mathbb{R}$ be Lebesgue measurable with $\lambda(A) > 0$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that there are a compact set $K \subseteq A$ and an open set $U \supseteq K$ with $\lambda(K) > 0$ and $\lambda(U) < 2\lambda(K)$. (Hint: Proposition~\ref{L3-prop:regularity}.)
+        \item Show that there is a $\delta > 0$ with $K + t \subseteq U$ for $|t| < \delta$. (Hint: if $U \neq \mathbb{R}$, the continuous function $x \mapsto \inf_{y \notin U}|x - y|$ has a positive minimum on $K$.)
+        \item Show that $K$ and $K + t$ intersect for $|t| < \delta$, and conclude that the difference set $A - A = \{a - b : a, b \in A\}$ contains the interval $(-\delta, \delta)$.
+        \item Conclude that every Lebesgue measurable subset of the Vitali set of Remark~\ref{L3-rem:vitali} is a null set.
     \end{enumerate}
 \end{enumerate}
 
@@ -3081,6 +3902,21 @@ y = X @ w_true + 0.3 * rng.normal(size=N)
         \item Implement gradient descent with backtracking line search (Proposition~\ref{L3-prop:backtracking}, with $\bar\eta = 1$), and apply it to the Rosenbrock function $f(x, y) = (1 - x)^2 + 100(y - x^2)^2$ from $(-1.2, 1)$. Compare with the constant step size $\eta = 10^{-3}$: how many iterations and how many evaluations of $f$ does each method need to reach $\norm{\nabla f} < 10^{-4}$?
         \item Generate $20$ data points $y_i = 2e^{-0.5t_i} + 0.05\varepsilon_i$ with $t_i$ equally spaced in $[0, 10]$ and standard normal $\varepsilon_i$, and fit the model $y = ae^{-bt}$ with Gauss--Newton and with Levenberg--Marquardt, starting from $(a, b) = (1, 2)$. Plot $f(\boldsymbol{\theta}_k)$ for both methods.
         \item For the Rosenbrock function, compute Hessian-vector products as $\frac{1}{2\varepsilon}\big(\nabla f(\mathbf{x} + \varepsilon\mathbf{v}) - \nabla f(\mathbf{x} - \varepsilon\mathbf{v})\big)$, compare them with the exact Hessian, and use them in power iteration to find the largest eigenvalue of the Hessian at the minimum $(1, 1)$. What does it say about the largest stable step size of gradient descent near the minimum?
+    \end{itemize}
+
+    \item \textbf{Numerical integration.} Implement the left Riemann sum, the midpoint rule, the trapezoid rule and Simpson's rule $\frac{h}{6}\sum_i\big(f(x_{i-1}) + 4f(\frac{x_{i-1} + x_i}{2}) + f(x_i)\big)$ for $k$ intervals of length $h = \frac{b - a}{k}$, without loops (use \py{np.linspace} and \py{np.sum}).
+    \begin{itemize}
+        \item For $\int_0^1 e^{-x^2}\, dx = \frac{\sqrt{\pi}}{2}\operatorname{erf}(1)$ (use \py{math.erf}), plot the errors of the four rules against $k = 2, 4, 8, \ldots, 2^{12}$ with \py{plt.loglog}, and estimate the order of each rule from the slopes. You should find $1$, $2$, $2$ and $4$.
+        \item Repeat this for $\int_0^1 \sqrt{x}\, dx = \frac{2}{3}$. Why do the rules converge more slowly? Substitute $x = t^2$ and try again.
+        \item Compute $\Gamma(s)$ for $s = 0.5, 1.5, 5$ with Simpson's rule, using $\Gamma(s) = 2\int_0^\infty t^{2s-1}e^{-t^2}\, dt$ (Example~\ref{L3-ex:gamma}) truncated to $[0, 10]$, and compare with \py{math.gamma}. Why is the substitution needed for $s = 0.5$?
+        \item Compute $\int_0^1 x^{-x}\, dx$ numerically, and compare it with the partial sums of $\sum_n n^{-n}$ (Example~\ref{L3-ex:sophomore}). How many terms give $12$ correct digits?
+    \end{itemize}
+
+    \item \textbf{Riemann and Lebesgue sums.} Let $f(x) = 1 + 0.8\sin(1.5x)$ on $[0, 3]$, as in Figures~\ref{L3-fig:darboux} and~\ref{L3-fig:lebesgue}, with the integral $3 + \frac{0.8}{1.5}(1 - \cos 4.5)$.
+    \begin{itemize}
+        \item Compute the lower and upper sums for $k$ equal intervals (approximate $m_i$ and $M_i$ by the minimum and maximum over $100$ points of each interval), and the Lebesgue sums $h\sum_{j \geq 1}\lambda(\{f \geq jh\})$ for $h = 0.4, 0.2, 0.1, \ldots$, where you estimate the lengths $\lambda(\{f \geq c\})$ as $3$ times the fraction of the points of a fine grid on $[0, 3]$ at which $f \geq c$. Plot both errors.
+        \item Check the layer cake formula of Example~\ref{L3-ex:layer-cake} for $f(\mathbf{x}) = e^{-\norm{\mathbf{x}}}$ on $\mathbb{R}^2$: estimate the areas of the sets $\{f > t\}$ by counting the points of a grid on $[-30, 30]^2$, integrate over $t$ with the midpoint rule, and compare with $2\pi$.
+        \item Every floating point number is rational. What does a program that evaluates Dirichlet's function $\mathbf{1}_{\mathbb{Q}}$ at random points of $[0, 1]$ compute, and what would the Monte Carlo estimate of $\int_0^1 \mathbf{1}_{\mathbb{Q}}\, d\lambda$ be? Why does this not contradict $\int \mathbf{1}_{\mathbb{Q}}\, d\lambda = 0$?
     \end{itemize}
 \end{enumerate}
 \endgroup
