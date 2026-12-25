@@ -164,6 +164,12 @@ Syllabus/syllabus_semester2.out
 Syllabus/syllabus_semester2.fdb_latexmk
 Syllabus/syllabus_semester2.fls
 Syllabus/syllabus_semester2.synctex.gz
+Syllabus/papers_semester2.aux
+Syllabus/papers_semester2.log
+Syllabus/papers_semester2.out
+Syllabus/papers_semester2.fdb_latexmk
+Syllabus/papers_semester2.fls
+Syllabus/papers_semester2.synctex.gz
 
 # Real exams and their solutions stay on this computer: never commit them.
 Exams/real/

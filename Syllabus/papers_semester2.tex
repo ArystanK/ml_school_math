@@ -1,0 +1,446 @@
+\documentclass[11pt]{article}
+
+% Suggested papers for the paper defense (midterm) of Mathematics for Machine Learning II, written 2026-12-26.
+% Part I: papers that need only the first semester and Chapter 3 (the defense is after Lecture 5).
+% Part II: papers that need Chapter 4: reading for the project and for students who read ahead.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\title{Mathematics for Machine Learning II\\[0.3em]\large Papers for the Paper Defense}
+\author{}
+\date{December 2026}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=0.6em, topsep=0.4em}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{$\star$}
+\newcommand{\two}{$\star\star$}
+\newcommand{\three}{$\star\star\star$}
+% One paper: reference, what to defend, sections used, difficulty.
+\newcommand{\paper}[4]{\item #1\par\nopagebreak[4]\textbf{Defend:} #2\par\nopagebreak[4]{\small\textcolor{black!60}{Uses: #3.\quad Difficulty: #4}}}
+% One paper of Part II: reference, one line on it, sections of Chapter 4 it needs.
+\newcommand{\later}[3]{\item #1\par\nopagebreak[4]#2 {\small\textcolor{black!60}{Needs: #3.}}}
+
+\begin{document}
+
+\maketitle
+
+\section*{How to choose}
+
+The paper defense takes the place of the midterm exam, after Lecture~5. You read one research paper, understand it completely, and defend it: you present its main result, reconstruct its key argument at the board, and answer questions about it. The papers in \textbf{Part~I} need only the first semester and Chapter~3 of the notes; choose one of them. The papers in \textbf{Part~II} need probability (Chapter~4): they are reading for the project, and a student who reads ahead may defend one of them with the instructor's approval.
+
+\begin{itemize}
+    \item Sign up for a paper by the end of Lecture~2. Each paper is defended by one student only; the first to sign up gets it.
+    \item You may propose another paper of comparable depth instead. Ask for the instructor's approval by the end of Lecture~2.
+    \item The difficulty is marked from \one{} (short or expository, few prerequisites) to \three{} (long proofs, or mathematics beyond the notes). Choose a paper you can understand completely. A \one{} paper defended in depth is better than a \three{} paper you cannot explain.
+    \item \emph{Uses} lists the sections of the notes to review before you read; $\S$1.x and $\S$2.x are the first semester.
+\end{itemize}
+
+\section*{What to prepare}
+
+The defense takes $20$ minutes: a $10$-minute talk at the board (slides only for figures and plots) and $10$ minutes of questions.
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{The statement} ($25$ points): the problem, the setting, and the main result, stated precisely with all its assumptions.
+    \item \textbf{The key argument} ($35$ points): the proof or derivation named under \emph{Defend} below, reconstructed at the board in your own notation, with every step justified.
+    \item \textbf{A reproduction} ($15$ points): a short NumPy program that reproduces one example, computation or figure of the paper on a small scale.
+    \item \textbf{The questions} ($25$ points): questions on the paper, on its assumptions and limits, and on the mathematics of the course that it uses.
+\end{enumerate}
+
+\textbf{How to read a paper.} Read the abstract, the introduction and the figures first, and find the one result that the paper is about. Then write out its proof in your own notation and fill in every step the authors skip; the steps you cannot fill in are the questions to bring to the instructor. Only then read the rest. Start early: a paper takes several readings.
+
+\section*{Part I. Papers for the paper defense}
+
+\subsection*{Backpropagation and training deep networks}
+
+\begin{enumerate}[label=\arabic*., series=papers]
+\paper{Rumelhart, D. E., Hinton, G. E., \& Williams, R. J. (1986). Learning representations by back-propagating errors. \emph{Nature}, 323(6088), 533--536.}
+{the backward pass (the ``generalized delta rule'') for a layered network of sigmoid units, derived with the chain rule, and what the hidden units learn in one of the paper's examples.}
+{$\S$3.5, 3.7}{\one}
+
+\paper{Baydin, A. G., Pearlmutter, B. A., Radul, A. A., \& Siskind, J. M. (2018). Automatic differentiation in machine learning: a survey. \emph{Journal of Machine Learning Research}, 18(153), 1--43.}
+{forward mode with dual numbers and reverse mode with adjoints, on an evaluation trace; why the Jacobian of $f: \R^n \to \R^m$ costs about $n$ forward passes or $m$ reverse passes, and why reverse mode needs memory.}
+{$\S$3.4, 3.5, 3.7}{\one}
+
+\paper{Pearlmutter, B. A. (1994). Fast exact multiplication by the Hessian. \emph{Neural Computation}, 6(1), 147--160.}
+{the $\mathcal{R}$-operator: $H\mathbf{v}$ is the directional derivative of the gradient in the direction $\mathbf{v}$, and it can be computed exactly at the cost of a few gradient evaluations; work it out for a network with one hidden layer.}
+{$\S$3.6--3.8}{\two}
+
+\paper{Glorot, X., \& Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural networks. \emph{AISTATS}, PMLR 9, 249--256.}
+{the variance analysis of the forward and the backward pass, in the linear regime of the activation, that leads to the normalized initialization $\operatorname{Var}(W_{ij}) = \frac{2}{n_{\mathrm{in}} + n_{\mathrm{out}}}$.}
+{$\S$3.7; the variance of a sum of independent random variables ($\S$4.3.2 and 4.4.1, read ahead)}{\one}
+
+\paper{He, K., Zhang, X., Ren, S., \& Sun, J. (2015). Delving deep into rectifiers: surpassing human-level performance on ImageNet classification. \emph{ICCV}, 1026--1034.}
+{the derivation of the initialization $\operatorname{Var}(w) = \frac{2}{n}$ for ReLU networks, from the forward and from the backward pass, and the gradient of the parametric ReLU.}
+{$\S$3.7; variances ($\S$4.3.2 and 4.4.1, read ahead)}{\one}
+
+\paper{Pascanu, R., Mikolov, T., \& Bengio, Y. (2013). On the difficulty of training recurrent neural networks. \emph{ICML}, PMLR 28(3), 1310--1318.}
+{backpropagation through time as a product of Jacobians; the sufficient condition for vanishing gradients and the necessary condition for exploding gradients in terms of the largest singular value of the recurrent matrix; gradient clipping.}
+{$\S$1.10.5, 2.11; $\S$3.5, 3.7}{\two}
+
+\paper{Saxe, A. M., McClelland, J. L., \& Ganguli, S. (2014). Exact solutions to the nonlinear dynamics of learning in deep linear neural networks. \emph{ICLR}.}
+{for a linear network with one hidden layer and whitened inputs, gradient flow decouples in the SVD basis of the input--output correlation matrix; solve the ODE for the strength of one mode, which gives a sigmoidal learning curve on the time scale $1/s$ for the singular value $s$.}
+{$\S$2.11; $\S$3.6, 3.18}{\two}
+
+\paper{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, {\L}., \& Polosukhin, I. (2017). Attention is all you need. \emph{NeurIPS}, 30.}
+{scaled dot-product attention as matrix products in Einstein notation; why the scores are divided by $\sqrt{d_k}$; the Jacobian of the softmax; multi-head attention; and why the sinusoidal encoding of position $p + k$ is a linear function (a rotation) of the encoding of position $p$.}
+{$\S$1.11, 2.9; $\S$3.6}{\one}
+
+\paper{Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., \& Chen, W. (2022). LoRA: low-rank adaptation of large language models. \emph{ICLR}.}
+{the low-rank update $W_0 + BA$ and its number of parameters; why the initialization $B = 0$ starts training at the pretrained model; the gradients with respect to $A$ and $B$; the paper's comparison, through the SVD, of the subspaces learned with different ranks.}
+{$\S$1.7, 2.11; $\S$3.6}{\one}
+
+\paper{Su, J., Ahmed, M., Lu, Y., Pan, S., Bo, W., \& Liu, Y. (2024). RoFormer: enhanced transformer with rotary position embedding. \emph{Neurocomputing}, 568, 127063.}
+{rotating queries and keys by angles proportional to their positions makes the attention score depend only on the relative position, $(R_m\mathbf{q})^\top(R_n\mathbf{k}) = \mathbf{q}^\top R_{n-m}\mathbf{k}$; the block-diagonal rotation matrix and its fast implementation; the decay of the scores with the distance.}
+{$\S$1.6.6, 2.9}{\one}
+\end{enumerate}
+
+\subsection*{Gradient methods and their convergence}
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\paper{Polyak, B. T. (1964). Some methods of speeding up the convergence of iteration methods. \emph{USSR Computational Mathematics and Mathematical Physics}, 4(5), 1--17. (Russian original: \emph{Zh. Vychisl. Mat. Mat. Fiz.}, 4(5), 791--803.)}
+{the heavy-ball method on a quadratic function: write it as a linear recursion for $(\mathbf{x}_k, \mathbf{x}_{k-1})$, find the eigenvalues of its $2 \times 2$ blocks, and derive the optimal parameters and the rate $\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}$.}
+{$\S$1.10, 2.10; $\S$3.10.2}{\two}
+
+\paper{Nesterov, Yu. E. (1983). A method for solving the convex programming problem with convergence rate $O(1/k^2)$. \emph{Soviet Mathematics Doklady}, 27, 372--376. (Russian original: \emph{Doklady AN SSSR}, 269(3), 543--547.)}
+{the accelerated gradient method and the proof of the rate $O(1/k^2)$ for $L$-smooth convex functions, for example with a potential (Lyapunov) function; compare with the rate $O(1/k)$ of gradient descent.}
+{$\S$3.10, 3.11}{\three}
+
+\paper{Goh, G. (2017). Why momentum really works. \emph{Distill}.}
+{gradient descent and momentum on a convex quadratic, mode by mode in the eigenbasis of the Hessian; the rate of each mode, the optimal step size and momentum, and their dependence on the condition number.}
+{$\S$2.10; $\S$3.10.2}{\one}
+
+\paper{Kingma, D. P., \& Ba, J. (2015). Adam: a method for stochastic optimization. \emph{ICLR}.}
+{the algorithm, the bias correction of the moving averages, the bound on the size of each step, and the invariance to rescaling the gradient; the online convex setting of the convergence analysis (whose proof has a gap: see paper~\ref{p:amsgrad}).}
+{$\S$3.10, 3.11; expectations ($\S$4.3, read ahead)}{\one}
+
+\paper{Reddi, S. J., Kale, S., \& Kumar, S. (2018). On the convergence of Adam and beyond. \emph{ICLR}.\label{p:amsgrad}}
+{the one-dimensional online convex problem on which Adam converges to the worst point, and the fix AMSGrad, with the step of the proof that it repairs.}
+{$\S$3.11}{\two}
+
+\paper{Beck, A., \& Teboulle, M. (2009). A fast iterative shrinkage-thresholding algorithm for linear inverse problems. \emph{SIAM Journal on Imaging Sciences}, 2(1), 183--202.}
+{ISTA as the proximal gradient method for the lasso and its rate $O(1/k)$; the accelerated FISTA and its rate $O(1/k^2)$, with the key lemma and the choice of the sequence $t_k$.}
+{$\S$3.11.2}{\two}
+
+\paper{Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. \emph{Journal of the Royal Statistical Society, Series B}, 58(1), 267--288.}
+{the lasso as a constrained least-squares problem; the solution for an orthonormal design by soft thresholding, from the KKT conditions; why the $\ell_1$ ball gives sparse solutions and the $\ell_2$ ball does not.}
+{$\S$2.8.3; $\S$3.11, 3.12}{\one}
+
+\paper{Karimi, H., Nutini, J., \& Schmidt, M. (2016). Linear convergence of gradient and proximal-gradient methods under the Polyak--{\L}ojasiewicz condition. \emph{ECML PKDD}.}
+{the Polyak--{\L}ojasiewicz inequality; the short proof that gradient descent converges linearly under it; functions that satisfy it without being strongly convex, such as least squares with a rank-deficient matrix and some nonconvex functions.}
+{$\S$3.10, 3.11}{\one}
+
+\paper{Dauphin, Y. N., Pascanu, R., Gulcehre, C., Cho, K., Ganguli, S., \& Bengio, Y. (2014). Identifying and attacking the saddle point problem in high-dimensional non-convex optimization. \emph{NeurIPS}, 27.}
+{gradient descent and Newton's method near a saddle point, in the eigenbasis of the Hessian: Newton's method is attracted to saddle points; the saddle-free Newton method, which replaces the Hessian $H$ by $|H|$.}
+{$\S$2.10; $\S$3.9, 3.10}{\two}
+
+\paper{Lee, J. D., Simchowitz, M., Jordan, M. I., \& Recht, B. (2016). Gradient descent only converges to minimizers. \emph{COLT}, PMLR 49, 1246--1257.}
+{for a quadratic function with a saddle point, gradient descent converges to the saddle only from a lower-dimensional set of initial points; the general theorem through the stable manifold theorem, and why the gradient descent map is a diffeomorphism when $\eta < 1/L$.}
+{$\S$3.9, 3.10, 3.12.1; sets of measure zero ($\S$3.16.1)}{\three}
+
+\paper{Cohen, J. M., Kaur, S., Li, Y., Kolter, J. Z., \& Talwalkar, A. (2021). Gradient descent on neural networks typically occurs at the edge of stability. \emph{ICLR}.}
+{gradient descent on a quadratic diverges when the largest eigenvalue of the Hessian exceeds $2/\eta$; the paper's observation that the sharpness rises to $2/\eta$ and stays there; measure the sharpness of a small network by power iteration with Hessian--vector products.}
+{$\S$1.10.5; $\S$3.8, 3.10.2}{\two}
+
+\paper{Soudry, D., Hoffer, E., Nacson, M. S., Gunasekar, S., \& Srebro, N. (2018). The implicit bias of gradient descent on separable data. \emph{Journal of Machine Learning Research}, 19(70), 1--57.}
+{on linearly separable data, gradient descent on the logistic loss diverges in norm, but its direction converges to the maximum-margin separator (the hard-margin SVM) at the rate $1/\log t$; the role of the KKT conditions of the SVM in the proof.}
+{$\S$2.6.2; $\S$3.10--3.12}{\three}
+
+\paper{Gunasekar, S., Woodworth, B., Bhojanapalli, S., Neyshabur, B., \& Srebro, N. (2017). Implicit regularization in matrix factorization. \emph{NeurIPS}, 30.}
+{gradient flow on a factorization $X = UU^\top$ started near zero; the conjecture that it converges to the solution of minimal nuclear norm, and its proof when the measurement matrices commute.}
+{$\S$2.11; $\S$3.6, 3.18}{\three}
+
+\paper{Belkin, M., Hsu, D., Ma, S., \& Mandal, S. (2019). Reconciling modern machine-learning practice and the classical bias--variance trade-off. \emph{PNAS}, 116(32), 15849--15854.}
+{the double descent curve; interpolation with the minimum-norm solution given by the pseudo-inverse, and why it becomes smoother as the number of features grows; reproduce the curve with random Fourier features on a small data set.}
+{$\S$2.11.4; $\S$3.10}{\one}
+\end{enumerate}
+
+\subsection*{Constraints, duality, implicit layers and manifolds}
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\paper{Boser, B. E., Guyon, I. M., \& Vapnik, V. N. (1992). A training algorithm for optimal margin classifiers. \emph{Proceedings of the 5th Annual Workshop on Computational Learning Theory (COLT)}, 144--152.}
+{the maximum-margin problem, its Lagrangian dual, the support vectors from complementary slackness, and the kernel trick.}
+{$\S$2.6.2; $\S$3.12.4--3.12.6}{\two}
+
+\paper{Cortes, C., \& Vapnik, V. (1995). Support-vector networks. \emph{Machine Learning}, 20(3), 273--297.}
+{the soft-margin SVM, its dual with the box constraints $0 \leq \alpha_i \leq C$, and what the KKT conditions say about the points inside, on and beyond the margin.}
+{$\S$3.12.5, 3.12.6}{\two}
+
+\paper{Martins, A. F. T., \& Astudillo, R. F. (2016). From softmax to sparsemax: a sparse model of attention and multi-label classification. \emph{ICML}, PMLR 48, 1614--1623.}
+{sparsemax as the Euclidean projection onto the probability simplex; its closed form with a threshold $\tau$, from the KKT conditions; its Jacobian; the sparsemax loss and its gradient.}
+{$\S$3.6, 3.12.5}{\two}
+
+\paper{Amos, B., \& Kolter, J. Z. (2017). OptNet: differentiable optimization as a layer in neural networks. \emph{ICML}, PMLR 70, 136--145.}
+{differentiating the KKT conditions of a quadratic program with the implicit function theorem gives the derivatives of its solution with respect to the parameters of the problem; the cost of this backward pass.}
+{$\S$3.12.2, 3.12.5}{\three}
+
+\paper{Bai, S., Kolter, J. Z., \& Koltun, V. (2019). Deep equilibrium models. \emph{NeurIPS}, 32.}
+{the output as a fixed point $\mathbf{z}^* = f(\mathbf{z}^*, \mathbf{x})$; the backward pass by the implicit function theorem, with the inverse of $I - \frac{\partial f}{\partial\mathbf{z}}$; why the memory does not grow with the depth.}
+{$\S$3.12.1, 3.12.2}{\two}
+
+\paper{Behrmann, J., Grathwohl, W., Chen, R. T. Q., Duvenaud, D., \& Jacobsen, J.-H. (2019). Invertible residual networks. \emph{ICML}, PMLR 97, 573--582.}
+{if $\operatorname{Lip}(g) < 1$, the map $\mathbf{x} \mapsto \mathbf{x} + g(\mathbf{x})$ is invertible, and its inverse is computed by the fixed-point iteration of the Banach theorem; spectral normalization; the power series for $\log\det(I + J_g)$.}
+{$\S$2.11.3; $\S$3.12.1, 3.15.2}{\two}
+
+\paper{Blondel, M., Berthet, Q., Cuturi, M., Frostig, R., Hoyer, S., Llinares-L\'opez, F., Pedregosa, F., \& Vert, J.-P. (2022). Efficient and modular implicit differentiation. \emph{NeurIPS}, 35.}
+{optimality conditions $F(\mathbf{x}^*(\theta), \theta) = \mathbf{0}$ and the derivative $\partial\mathbf{x}^*/\partial\theta$ from the implicit function theorem; the examples of stationarity, the fixed point of the proximal gradient method, and the KKT conditions; products with the Jacobian without forming it.}
+{$\S$3.11.2, 3.12.2}{\two}
+
+\paper{Lee, D. D., \& Seung, H. S. (2001). Algorithms for non-negative matrix factorization. \emph{NeurIPS}, 13, 556--562.}
+{the multiplicative update rules for $V \approx WH$, and the proof with an auxiliary function that they never increase the Euclidean objective.}
+{$\S$3.9, 3.11}{\two}
+
+\paper{Cuturi, M. (2013). Sinkhorn distances: lightspeed computation of optimal transport. \emph{NeurIPS}, 26.}
+{optimal transport between two discrete distributions as a linear program; entropic regularization, the Lagrangian, and the form $\operatorname{diag}(\mathbf{u})\,K\operatorname{diag}(\mathbf{v})$ of the solution; the Sinkhorn iterations, which alternately rescale the rows and the columns.}
+{$\S$3.11, 3.12}{\two}
+
+\paper{Edelman, A., Arias, T. A., \& Smith, S. T. (1998). The geometry of algorithms with orthogonality constraints. \emph{SIAM Journal on Matrix Analysis and Applications}, 20(2), 303--353.}
+{the Stiefel manifold as a submanifold of $\R^{n \times p}$, its tangent spaces and the projection of the gradient onto them, and a gradient step followed by a return to the manifold; apply it to $\operatorname{tr}(X^\top AX)$, whose maximizers span the top eigenvectors.}
+{$\S$2.10; $\S$3.12.3, 3.12.4; Appendix A.3}{\three}
+
+\paper{Nickel, M., \& Kiela, D. (2017). Poincar\'e embeddings for learning hierarchical representations. \emph{NeurIPS}, 30.}
+{the Poincar\'e ball, its metric and its distance; why trees embed with low distortion in hyperbolic space; the Riemannian gradient as the Euclidean gradient rescaled by the inverse of the metric, and the projected update.}
+{$\S$3.12.3; Appendix A.3}{\two}
+\end{enumerate}
+
+\subsection*{Spectral methods and the geometry of data}
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\paper{Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. \emph{Philosophical Magazine}, 2(11), 559--572.}
+{the line and the plane that minimize the sum of squared distances to the points pass through their centroid along the principal axes of the ``correlation ellipsoid'', that is, along eigenvectors of the covariance matrix.}
+{$\S$2.8, 2.10, 2.11.6}{\one}
+
+\paper{Eckart, C., \& Young, G. (1936). The approximation of one matrix by another of lower rank. \emph{Psychometrika}, 1(3), 211--218.}
+{the best approximation of rank $k$ in the Frobenius norm is the truncated SVD, with the original proof; compare it with the proof in the notes.}
+{$\S$2.11.3}{\one}
+
+\paper{Bryan, K., \& Leise, T. (2006). The \$25{,}000{,}000{,}000 eigenvector: the linear algebra behind Google. \emph{SIAM Review}, 48(3), 569--581.}
+{the PageRank matrix of a link graph; why damping makes the ranking vector exist and be unique; power iteration and its rate.}
+{$\S$1.10}{\one}
+
+\paper{Shi, J., \& Malik, J. (2000). Normalized cuts and image segmentation. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 22(8), 888--905.}
+{the normalized cut, its relaxation to the generalized eigenvalue problem $(D - W)\mathbf{y} = \lambda D\mathbf{y}$, and the second eigenvector as a relaxed partition.}
+{$\S$2.10, 2.10.1; $\S$3.12.4}{\two}
+
+\paper{Ng, A. Y., Jordan, M. I., \& Weiss, Y. (2001). On spectral clustering: analysis and an algorithm. \emph{NeurIPS}, 14.}
+{the algorithm with the normalized affinity matrix and the normalization of the rows; the ideal case of $k$ clusters with no edges between them, in which the top eigenvectors indicate the clusters; the idea of the perturbation argument.}
+{$\S$2.10.1}{\two}
+
+\paper{von Luxburg, U. (2007). A tutorial on spectral clustering. \emph{Statistics and Computing}, 17(4), 395--416.}
+{the unnormalized and the two normalized graph Laplacians (the multiplicity of the eigenvalue $0$ is the number of connected components), and spectral clustering as a relaxation of RatioCut and of Ncut, going beyond $\S$2.10.1.}
+{$\S$2.10.1}{\one}
+
+\paper{Belkin, M., \& Niyogi, P. (2003). Laplacian eigenmaps for dimensionality reduction and data representation. \emph{Neural Computation}, 15(6), 1373--1396.}
+{the embedding minimizes $\sum_{i,j} W_{ij}\norm{\mathbf{y}_i - \mathbf{y}_j}^2$ under a normalization constraint, which leads to a generalized eigenvalue problem; the justification through the Laplace--Beltrami operator, with $\int\norm{\nabla f}^2 = -\int f\,\Delta f$ from integration by parts.}
+{$\S$2.10.1; $\S$3.12.4, 3.13, 3.15.6}{\two}
+
+\paper{Tenenbaum, J. B., de Silva, V., \& Langford, J. C. (2000). A global geometric framework for nonlinear dimensionality reduction. \emph{Science}, 290(5500), 2319--2323.}
+{Isomap: geodesic distances approximated by shortest paths in a neighborhood graph, followed by classical multidimensional scaling (double centering and the top eigenvectors); why multidimensional scaling recovers points exactly from their Euclidean distances.}
+{$\S$2.10, 2.11}{\one}
+
+\paper{Roweis, S. T., \& Saul, L. K. (2000). Nonlinear dimensionality reduction by locally linear embedding. \emph{Science}, 290(5500), 2323--2326.}
+{the reconstruction weights from a least-squares problem with the constraint $\sum_j w_{ij} = 1$, solved with a Lagrange multiplier, and the embedding from the bottom eigenvectors of $(I - W)^\top(I - W)$.}
+{$\S$2.8.3, 2.10; $\S$3.12.4}{\one}
+
+\paper{Levy, O., \& Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. \emph{NeurIPS}, 27.}
+{at the optimum of the skip-gram objective with $k$ negative samples, $\mathbf{w}^\top\mathbf{c} = \operatorname{PMI}(w, c) - \log k$, from setting a derivative to zero for each pair; factorizing the shifted positive PMI matrix with the SVD instead.}
+{$\S$2.11.3; $\S$3.9}{\two}
+
+\paper{Bruna, J., Zaremba, W., Szlam, A., \& LeCun, Y. (2014). Spectral networks and locally connected networks on graphs. \emph{ICLR}.}
+{convolution on a graph defined as multiplication in the eigenbasis of the graph Laplacian, the analog of the discrete Fourier transform that diagonalizes circulant matrices; why smooth spectral multipliers give spatially localized filters.}
+{$\S$1.10.6, 2.10.1}{\two}
+
+\paper{Kipf, T. N., \& Welling, M. (2017). Semi-supervised classification with graph convolutional networks. \emph{ICLR}.}
+{spectral graph convolutions, their first-order Chebyshev approximation, and the renormalization $\tilde D^{-1/2}\tilde A\tilde D^{-1/2}$, with the bound on its eigenvalues that keeps stacked layers stable.}
+{$\S$1.10.5, 2.10.1}{\two}
+\end{enumerate}
+
+\subsection*{Integrals, vector fields and flows}
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\paper{Chen, R. T. Q., Rubanova, Y., Bettencourt, J., \& Duvenaud, D. (2018). Neural ordinary differential equations. \emph{NeurIPS}, 31.}
+{the adjoint method: derive the adjoint equation $\mathbf{a}'(t) = -\mathbf{a}(t)^\top\frac{\partial f}{\partial\mathbf{z}}$ for the gradient of a loss of $\mathbf{z}(T)$, for example as the limit of backpropagation through Euler steps; the instantaneous change of variables $\frac{d}{dt}\log p = -\operatorname{tr}\frac{\partial f}{\partial\mathbf{z}}$.}
+{$\S$3.7, 3.18, 3.19}{\three}
+
+\paper{Haber, E., \& Ruthotto, L. (2018). Stable architectures for deep neural networks. \emph{Inverse Problems}, 34(1), 014004.}
+{a residual network as Euler's method for an ODE; stability of the forward pass through the eigenvalues of the Jacobian and the stability of Euler's method; the antisymmetric and the Hamiltonian architectures, whose Jacobians have imaginary eigenvalues.}
+{$\S$1.10; $\S$3.18}{\two}
+
+\paper{Dinh, L., Sohl-Dickstein, J., \& Bengio, S. (2017). Density estimation using Real NVP. \emph{ICLR}.}
+{the change of variables formula for densities; affine coupling layers have triangular Jacobians, so the log-determinant is a sum and the inverse is explicit; composing layers with alternating masks.}
+{$\S$1.6.5; $\S$3.15.2, 3.19}{\two}
+
+\paper{Grathwohl, W., Chen, R. T. Q., Bettencourt, J., Sutskever, I., \& Duvenaud, D. (2019). FFJORD: free-form continuous dynamics for scalable reversible generative models. \emph{ICLR}.}
+{continuous normalizing flows and the equation $\frac{d}{dt}\log p = -\operatorname{tr}\frac{\partial f}{\partial\mathbf{z}}$; Hutchinson's estimator $\mathbb{E}[\boldsymbol{\varepsilon}^\top A\boldsymbol{\varepsilon}] = \operatorname{tr}A$ (Exercise~32 of Chapter~3) with vector--Jacobian products, which makes the cost linear in the dimension.}
+{$\S$3.7, 3.18, 3.19}{\three}
+
+\paper{Hyv\"arinen, A. (2005). Estimation of non-normalized statistical models by score matching. \emph{Journal of Machine Learning Research}, 6, 695--709.}
+{the score-matching objective does not involve the normalizing constant; the integration by parts that turns it into $\mathbb{E}\big[\operatorname{tr}\nabla\psi_\theta + \frac{1}{2}\norm{\psi_\theta}^2\big] + \text{const}$, with the conditions it needs; the Gaussian example.}
+{$\S$3.13, 3.15.6}{\two}
+
+\paper{Sundararajan, M., Taly, A., \& Yan, Q. (2017). Axiomatic attribution for deep networks. \emph{ICML}, PMLR 70, 3319--3328.}
+{integrated gradients as a line integral of the gradient along a straight path; completeness (the attributions add up to $F(\mathbf{x}) - F(\mathbf{x}')$) from the fundamental theorem for line integrals; the axioms of sensitivity and implementation invariance, and why plain gradients violate sensitivity.}
+{$\S$3.15.4}{\one}
+
+\paper{Greydanus, S., Dzamba, M., \& Yosinski, J. (2019). Hamiltonian neural networks. \emph{NeurIPS}, 32.}
+{Hamilton's equations as a vector field that conserves $H$ and has zero divergence, so that its flow preserves volume (Liouville's formula); learning $H$ with a network by matching the symplectic gradient.}
+{$\S$3.13, 3.18, 3.19}{\two}
+\end{enumerate}
+
+\subsection*{Topology and geometry}
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\paper{Edelsbrunner, H., Letscher, D., \& Zomorodian, A. (2002). Topological persistence and simplification. \emph{Discrete \& Computational Geometry}, 28(4), 511--533.\label{p:persistence}}
+{filtrations of simplicial complexes, births and deaths of homology classes, and the persistence algorithm as a reduction of the boundary matrix over $\mathbb{Z}/2$, carried out on a small example.}
+{$\S$1.7, 1.9 (kernels, images and quotients); Appendix A.5, A.6}{\three}
+
+\paper{Cohen-Steiner, D., Edelsbrunner, H., \& Harer, J. (2007). Stability of persistence diagrams. \emph{Discrete \& Computational Geometry}, 37(1), 103--120.}
+{the stability theorem: the bottleneck distance between the persistence diagrams of two tame functions is at most the sup-norm distance between the functions; its proof in a simple case, or its main lemma.}
+{$\S$3.1; paper~\ref{p:persistence}}{\three}
+
+\paper{Carlsson, G. (2009). Topology and data. \emph{Bulletin of the American Mathematical Society}, 46(2), 255--308.}
+{one part of the survey: Vietoris--Rips and \v{C}ech complexes, persistent homology and barcodes, and the analysis of the space of $3 \times 3$ patches of natural images.}
+{$\S$3.1; Appendix A.6}{\three}
+
+\paper{Singh, G., M\'emoli, F., \& Carlsson, G. (2007). Topological methods for the analysis of high dimensional data sets and 3D object recognition. \emph{Eurographics Symposium on Point-Based Graphics}.}
+{the Mapper construction (a filter function, a cover of its image, clustering of the preimages, and the nerve of the resulting cover) and its relation to the Reeb graph of a function.}
+{$\S$3.1; Appendix A.6}{\two}
+
+\paper{Jiang, X., Lim, L.-H., Yao, Y., \& Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. \emph{Mathematical Programming}, 127(1), 203--244.\label{p:hodgerank}}
+{pairwise comparisons as a flow on the edges of a graph; the combinatorial gradient, curl and divergence; the Hodge decomposition of an edge flow into gradient, curl and harmonic parts as orthogonal projections; the global ranking as a least-squares problem.}
+{$\S$2.6, 2.8; $\S$3.13, 3.17 (their discrete analogs)}{\two}
+
+\paper{Lim, L.-H. (2020). Hodge Laplacians on graphs. \emph{SIAM Review}, 62(3), 685--715.\label{p:hodge}}
+{the graph analogs of the gradient, the curl and the divergence; the Hodge Laplacians and the Hodge decomposition; their relation to Stokes' theorem and to cohomology.}
+{$\S$2.6; $\S$3.13, 3.17; Appendix A.5}{\two}
+
+\paper{Hansen, J., \& Ghrist, R. (2019). Toward a spectral theory of cellular sheaves. \emph{Journal of Applied and Computational Topology}, 3(4), 315--358.\label{p:sheaves}}
+{cellular sheaves on graphs, the coboundary map and the sheaf Laplacian; global sections as the kernel of the Laplacian; harmonic extension; the constant sheaf, whose sheaf Laplacian is the graph Laplacian.}
+{$\S$1.8, 2.10.1}{\three}
+
+\paper{Bodnar, C., Di Giovanni, F., Chamberlain, B. P., Li\`o, P., \& Bronstein, M. M. (2022). Neural sheaf diffusion: a topological perspective on heterophily and oversmoothing in GNNs. \emph{NeurIPS}, 35.}
+{sheaf diffusion as the gradient flow of the sheaf Dirichlet energy; its limit is the projection onto the global sections; why nontrivial restriction maps can separate classes on graphs where ordinary diffusion oversmooths.}
+{$\S$2.10.1; $\S$3.18; paper~\ref{p:sheaves}}{\three}
+
+\paper{Cohen, T., \& Welling, M. (2016). Group equivariant convolutional networks. \emph{ICML}, PMLR 48, 2990--2999.}
+{group convolutions for the group $p4$ of translations and rotations by multiples of $90^\circ$: the lifting layer and the group convolution layer, and the proof that they are equivariant.}
+{$\S$1.6.4 (groups), 1.10.6; Appendix A.2}{\two}
+
+\paper{Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. \emph{Mathematics of Control, Signals and Systems}, 2(4), 303--314.}
+{the universal approximation theorem and its proof by contradiction: by the Hahn--Banach and the Riesz representation theorems, a measure that annihilates every function $\sigma(\mathbf{w}^\top\mathbf{x} + b)$ is zero.}
+{$\S$3.1, 3.16; Appendix A.7, A.8}{\three}
+\end{enumerate}
+
+\section*{Part II. Papers that need probability}
+
+These papers need Chapter~4, and some of them more. They are good starting points for the project: the project may extend one of them, or test one of its claims beyond the experiments of the paper.
+
+\begin{enumerate}[label=\arabic*., resume*=papers]
+\later{Robbins, H., \& Monro, S. (1951). A stochastic approximation method. \emph{Annals of Mathematical Statistics}, 22(3), 400--407.}
+{The first stochastic approximation method, the ancestor of SGD, and its convergence.}{$\S$4.7.4, 4.8.4}
+
+\later{Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., \& Teller, E. (1953). Equation of state calculations by fast computing machines. \emph{Journal of Chemical Physics}, 21(6), 1087--1092.}
+{The Metropolis algorithm.}{$\S$4.8.1}
+
+\later{Vapnik, V. N., \& Chervonenkis, A. Ya. (1971). On the uniform convergence of relative frequencies of events to their probabilities. \emph{Theory of Probability and Its Applications}, 16(2), 264--280. (Published in Russian in the same year.)}
+{The VC dimension and uniform laws of large numbers.}{$\S$4.9.5}
+
+\later{Dempster, A. P., Laird, N. M., \& Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. \emph{Journal of the Royal Statistical Society, Series B}, 39(1), 1--38.}
+{The EM algorithm and the monotonicity of the likelihood.}{$\S$4.15}
+
+\later{Valiant, L. G. (1984). A theory of the learnable. \emph{Communications of the ACM}, 27(11), 1134--1142.}
+{The PAC model of learning.}{$\S$4.9.5}
+
+\later{Sutton, R. S. (1988). Learning to predict by the methods of temporal differences. \emph{Machine Learning}, 3(1), 9--44.}
+{Temporal-difference learning.}{$\S$4.8.2}
+
+\later{Watkins, C. J. C. H., \& Dayan, P. (1992). Q-learning. \emph{Machine Learning}, 8(3--4), 279--292.}
+{The convergence of Q-learning.}{$\S$4.8.2, 4.8.4}
+
+\later{Barron, A. R. (1993). Universal approximation bounds for superpositions of a sigmoidal function. \emph{IEEE Transactions on Information Theory}, 39(3), 930--945.}
+{Approximation rates that do not depend on the dimension, by a probabilistic argument.}{$\S$4.3, 4.7; Appendix A.8}
+
+\later{Freund, Y., \& Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. \emph{Journal of Computer and System Sciences}, 55(1), 119--139.}
+{Hedge and AdaBoost.}{$\S$4.9}
+
+\later{Schapire, R. E., Freund, Y., Bartlett, P., \& Lee, W. S. (1998). Boosting the margin: a new explanation for the effectiveness of voting methods. \emph{Annals of Statistics}, 26(5), 1651--1686.}
+{Margin bounds for boosting.}{$\S$4.9}
+
+\later{Amari, S. (1998). Natural gradient works efficiently in learning. \emph{Neural Computation}, 10(2), 251--276.}
+{The Fisher information as a Riemannian metric, and the natural gradient.}{$\S$4.10.3, 4.14; Appendix A.12}
+
+\later{McAllester, D. A. (1999). Some PAC-Bayesian theorems. \emph{Machine Learning}, 37(3), 355--363.}
+{PAC-Bayes bounds.}{$\S$4.9, 4.14}
+
+\later{Tipping, M. E., \& Bishop, C. M. (1999). Probabilistic principal component analysis. \emph{Journal of the Royal Statistical Society, Series B}, 61(3), 611--622.}
+{PCA as maximum likelihood in a latent variable model.}{$\S$4.6, 4.15.4}
+
+\later{Bousquet, O., \& Elisseeff, A. (2002). Stability and generalization. \emph{Journal of Machine Learning Research}, 2, 499--526.}
+{Generalization bounds from algorithmic stability.}{$\S$4.9.4}
+
+\later{Bartlett, P. L., \& Mendelson, S. (2002). Rademacher and Gaussian complexities: risk bounds and structural results. \emph{Journal of Machine Learning Research}, 3, 463--482.}
+{Rademacher complexity.}{$\S$4.9}
+
+\later{Dasgupta, S., \& Gupta, A. (2003). An elementary proof of a theorem of Johnson and Lindenstrauss. \emph{Random Structures \& Algorithms}, 22(1), 60--65.}
+{The Johnson--Lindenstrauss lemma in five pages.}{$\S$4.9.6}
+
+\later{Donoho, D. L. (2006). Compressed sensing. \emph{IEEE Transactions on Information Theory}, 52(4), 1289--1306.}
+{Recovery of sparse signals from few random measurements.}{$\S$4.9.6, 4.9.7}
+
+\later{Rahimi, A., \& Recht, B. (2007). Random features for large-scale kernel machines. \emph{NeurIPS}, 20.}
+{Random Fourier features.}{$\S$4.9; Appendix A.10}
+
+\later{Cand\`es, E. J., \& Recht, B. (2009). Exact matrix completion via convex optimization. \emph{Foundations of Computational Mathematics}, 9(6), 717--772.}
+{Nuclear-norm minimization recovers a low-rank matrix from few entries.}{$\S$4.9.8; $\S$3.12.6}
+
+\later{Welling, M., \& Teh, Y. W. (2011). Bayesian learning via stochastic gradient Langevin dynamics. \emph{ICML}.}
+{SGD plus noise samples from the posterior.}{$\S$4.13, 4.16.1}
+
+\later{Tropp, J. A. (2012). User-friendly tail bounds for sums of random matrices. \emph{Foundations of Computational Mathematics}, 12(4), 389--434.}
+{Matrix Chernoff and Bernstein inequalities.}{$\S$4.9.8}
+
+\later{Mallat, S. (2012). Group invariant scattering. \emph{Communications on Pure and Applied Mathematics}, 65(10), 1331--1398.}
+{Wavelet scattering: translation invariance and stability to deformations.}{Appendix A.7, A.8, and Fourier analysis}
+
+\later{Kingma, D. P., \& Welling, M. (2014). Auto-encoding variational Bayes. \emph{ICLR}.}
+{Variational autoencoders and the reparameterization trick.}{$\S$4.15.5}
+
+\later{Bubenik, P. (2015). Statistical topological data analysis using persistence landscapes. \emph{Journal of Machine Learning Research}, 16, 77--102.}
+{Persistence landscapes, with a law of large numbers and a central limit theorem.}{$\S$4.7; paper~\ref{p:persistence}}
+
+\later{Jacot, A., Gabriel, F., \& Hongler, C. (2018). Neural tangent kernel: convergence and generalization in neural networks. \emph{NeurIPS}, 31.}
+{Infinitely wide networks train like kernel methods.}{$\S$4.6, 4.7; Appendix A.10}
+
+\later{Mei, S., Montanari, A., \& Nguyen, P.-M. (2018). A mean field view of the landscape of two-layer neural networks. \emph{PNAS}, 115(33), E7665--E7671.}
+{SGD on wide two-layer networks as a gradient flow of distributions.}{$\S$4.7, 4.16}
+
+\later{Song, Y., \& Ermon, S. (2019). Generative modeling by estimating gradients of the data distribution. \emph{NeurIPS}, 32.}
+{Score matching at many noise levels with Langevin sampling.}{$\S$4.16.1}
+
+\later{Ho, J., Jain, A., \& Abbeel, P. (2020). Denoising diffusion probabilistic models. \emph{NeurIPS}, 33.}
+{Diffusion models trained through the evidence lower bound.}{$\S$4.6, 4.15.2, 4.16}
+
+\later{Bartlett, P. L., Long, P. M., Lugosi, G., \& Tsigler, A. (2020). Benign overfitting in linear regression. \emph{PNAS}, 117(48), 30063--30070.}
+{When the minimum-norm interpolant still generalizes.}{$\S$4.6, 4.9}
+
+\later{Schaub, M. T., Benson, A. R., Horn, P., Lippner, G., \& Jadbabaie, A. (2020). Random walks on simplicial complexes and the normalized Hodge 1-Laplacian. \emph{SIAM Review}, 62(2), 353--391.}
+{Random walks on edges, governed by a Hodge Laplacian.}{$\S$4.8; paper~\ref{p:hodge}}
+
+\later{Song, Y., Sohl-Dickstein, J., Kingma, D. P., Kumar, A., Ermon, S., \& Poole, B. (2021). Score-based generative modeling through stochastic differential equations. \emph{ICLR}.}
+{Diffusion models as reverse-time SDEs.}{$\S$4.16}
+
+\later{Hastie, T., Montanari, A., Rosset, S., \& Tibshirani, R. J. (2022). Surprises in high-dimensional ridgeless least squares interpolation. \emph{Annals of Statistics}, 50(2), 949--986.}
+{Double descent in least squares, computed exactly with random matrix theory.}{$\S$4.9.7}
+\end{enumerate}
+
+\end{document}
