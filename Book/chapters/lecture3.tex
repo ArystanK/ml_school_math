@@ -3554,7 +3554,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Show that $\tanh(x) = 2\sigma(2x) - 1$, and use $\sigma' = \sigma(1 - \sigma)$ to show that $\tanh' = 1 - \tanh^2$.
     \end{enumerate}
     \item Compute the Taylor polynomial $T_3$ of $f(x) = \log(1 + x)$ at $0$, and use it to approximate $\log(1.1)$. Use Taylor's theorem to show that the error is at most $2.5 \cdot 10^{-5}$.
-    \item \homework{} Let $f(x, y, z) = x e^{yz} + y^2 z$. Compute $\nabla f$ and the directional derivative of $f$ at $(1, 0, 2)$ in the direction of the unit vector $\frac{1}{3}(1, 2, 2)^\top$. In which direction does $f$ decrease fastest at this point, and at which rate?
+    \item Let $f(x, y, z) = x e^{yz} + y^2 z$. Compute $\nabla f$ and the directional derivative of $f$ at $(1, 0, 2)$ in the direction of the unit vector $\frac{1}{3}(1, 2, 2)^\top$. In which direction does $f$ decrease fastest at this point, and at which rate?
     \item Let $f(x, y) = \sqrt{|xy|}$. Show that both partial derivatives of $f$ at the origin exist, but that $f$ is not differentiable at the origin. (Hint: Proposition~\ref{L3-prop:differentiable}.)
     \item\label{L3-ex3:spherical} \begin{enumerate}[label=(\alph*)]
         \item Compute the Jacobian and the Jacobian determinant of $f(x, y) = (e^x\cos y, \, e^x\sin y)^\top$.
@@ -3576,7 +3576,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
     be the cross-entropy with ``soft labels''. Show that $\nabla\ell(\mathbf{z}) = \softmax(\mathbf{z}) - \mathbf{y}$. Check that $\ell(\mathbf{z} + c\mathbf{1}) = \ell(\mathbf{z})$ for all $c \in \mathbb{R}$, and that $\nabla\ell(\mathbf{z})^\top\mathbf{1} = 0$. Why do these two facts fit together?
     \item Let $f(x_1, x_2) = x_1^2 x_2 + e^{x_1 x_2}$. Draw the computation graph of $f$, and compute $\nabla f(1, 0)$ with forward mode (two passes) and with reverse mode (one pass), as in Example~\ref{L3-ex:autodiff}.
     \item \homework{} Consider the network $\hat y = w_2\,\sigma(w_1 x + b_1) + b_2$ with one input, one hidden unit with the sigmoid activation function, and one output, and the loss $L = \frac{1}{2}(\hat y - y)^2$. Derive formulas for the four partial derivatives of $L$ with respect to $w_1$, $b_1$, $w_2$ and $b_2$, using backpropagation. Evaluate them for $x = 1$, $y = 0$, $w_1 = b_1 = b_2 = 0$ and $w_2 = 2$.
-    \item Compute the gradient and the Hessian of $f(x, y) = \log(1 + x + 2y)$, and its second-order Taylor approximation at the origin. Use it to approximate $f(0.1, 0.05)$, and compare with the exact value. Is the Hessian at the origin positive definite, negative definite, or neither?
+    \item \homework{} Compute the gradient and the Hessian of $f(x, y) = \log(1 + x + 2y)$, and its second-order Taylor approximation at the origin. Use it to approximate $f(0.1, 0.05)$, and compare with the exact value. Is the Hessian at the origin positive definite, negative definite, or neither?
     \item \homework{} Find and classify all critical points of $f(x, y) = x^4 + y^4 - 4xy$. Which of them are global minima?
     \item\label{L3-ex3:inconclusive} Show that $f(x, y) = x^2 + y^4$ and $g(x, y) = x^2 - y^4$ have the same gradient and the same Hessian at the origin, but that the origin is a minimum of $f$ and a saddle point of $g$.
     \item \homework{} Let $f(x_1, x_2) = x_1^2 + 9x_2^2$.
@@ -3585,7 +3585,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Find the best step size and the corresponding rate $\rho$. How many steps are needed to reduce the error by a factor $10^{-6}$?
         \item Substitute $x_2 = \frac{u}{3}$. How does the function look in the variables $(x_1, u)$, and how many steps does gradient descent need now with the best step size?
     \end{enumerate}
-    \item \begin{enumerate}[label=(\alph*)]
+    \item \homework{} \begin{enumerate}[label=(\alph*)]
         \item Show that Newton's method finds the minimum of $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top A\mathbf{x} - \mathbf{b}^\top\mathbf{x}$ (with $A$ symmetric positive definite) in one step, from every starting point.
         \item Let $B$ be an invertible matrix, $\mathbf{c}$ a vector, and $g(\mathbf{y}) = f(B\mathbf{y} + \mathbf{c})$. Show that if $\mathbf{x}_0 = B\mathbf{y}_0 + \mathbf{c}$, then the Newton iterates for $f$ and $g$ satisfy $\mathbf{x}_k = B\mathbf{y}_k + \mathbf{c}$ for all $k$. Show by an example that this is false for gradient descent.
         \item Apply Newton's method to $f(x) = x^4$, starting at $x_0 = 1$. Show that $x_k = (\frac{2}{3})^k$. Why is the convergence not quadratic here?
@@ -3601,7 +3601,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Show that if $f$ is convex, then every sublevel set $\{\mathbf{x} : f(\mathbf{x}) \leq c\}$ is convex. Give an example of a function on $\mathbb{R}$ that is not convex, although all its sublevel sets are convex.
         \item Show that the gradient of a differentiable convex function satisfies $\big(\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\big)^\top(\mathbf{x} - \mathbf{y}) \geq 0$ for all $\mathbf{x}, \mathbf{y}$. (Hint: add two inequalities of Theorem~\ref{L3-thm:convex-first-order}.) What does this say for $n = 1$?
     \end{enumerate}
-    \item Let $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top A\mathbf{x}$ with $A = \diag(1, 4)$.
+    \item \homework{} Let $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top A\mathbf{x}$ with $A = \diag(1, 4)$.
     \begin{enumerate}[label=(\alph*)]
         \item Find the largest $\mu$ and the smallest $L$ for which $f$ is $\mu$-strongly convex and $L$-smooth.
         \item How many steps of gradient descent with $\eta = \frac{1}{L}$ does Theorem~\ref{L3-thm:gd-rates} need to guarantee $f(\mathbf{x}_k) - f^* \leq 10^{-6}\big(f(\mathbf{x}_0) - f^*\big)$? Compare with the exact behavior of gradient descent on this function (Theorem~\ref{L3-thm:gd-quadratic}).
@@ -3614,7 +3614,7 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Find the rectangle with sides parallel to the axes and the largest area that fits into the ellipse $\frac{x^2}{a^2} + \frac{y^2}{b^2} \leq 1$.
     \end{enumerate}
     \item \homework{} Solve the problem: minimize $x^2 + y^2$ subject to $x + y \geq 2$, using the KKT conditions. Which constraint is active, and what is the multiplier? What changes for the constraint $x + y \geq -2$?
-    \item Find the dual function and solve the dual problem for (a) minimizing $x^2 + y^2$ subject to $x + y \geq 2$, and (b) minimizing $e^x$ subject to $x \geq 0$. Check that $d^* = p^*$ in both cases, and compare the dual solutions with the KKT multipliers.
+    \item \homework{} Find the dual function and solve the dual problem for (a) minimizing $x^2 + y^2$ subject to $x + y \geq 2$, and (b) minimizing $e^x$ subject to $x \geq 0$. Check that $d^* = p^*$ in both cases, and compare the dual solutions with the KKT multipliers.
     \item (Convex conjugates.)
     \begin{enumerate}[label=(\alph*)]
         \item Compute the conjugates of $f(x) = ax^2 + bx$ (with $a > 0$), of $f(x) = |x|$, and of the softplus function $f(x) = \log(1 + e^x)$. (For the last one, the answer is a binary negative entropy.)
@@ -3658,19 +3658,19 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Check Liouville's formula $\det e^{At} = e^{t\tr A}$ for this matrix. By which factor does the flow change areas in the time $t$?
     \end{enumerate}
     \item Let $\mathbf{x}' = A\mathbf{x}$, and let $\mathbf{x}(0)$ be random with the density $p_0$. Use the change of variables formula (Remark~\ref{L3-rem:change-of-variables}) and Proposition~\ref{L3-prop:liouville} to show that $\log p_t(\mathbf{x}(t)) = \log p_0(\mathbf{x}(0)) - t\tr A$, and check that this agrees with Proposition~\ref{L3-prop:continuity}. What is the distribution of $\mathbf{x}(t)$ if $\mathbf{x}(0) \sim \mathcal{N}(\mathbf{0}, I)$?
-    \item \homework{} Which of the following subsets of $\mathbb{R}^2$ are open, closed, both or neither? Find their interior, closure and boundary: (a) $\{x > 0, y > 0\}$; (b) $\{x^2 + y^2 \leq 1\}$; (c) $\{(x, 0) : 0 \leq x < 1\}$; (d) $\mathbb{Q}^2$, the points with rational coordinates.
+    \item Which of the following subsets of $\mathbb{R}^2$ are open, closed, both or neither? Find their interior, closure and boundary: (a) $\{x > 0, y > 0\}$; (b) $\{x^2 + y^2 \leq 1\}$; (c) $\{(x, 0) : 0 \leq x < 1\}$; (d) $\mathbb{Q}^2$, the points with rational coordinates.
     \item Show that the union of infinitely many closed sets need not be closed. Show that a set $U \subseteq X$ is open if and only if it is a union of open balls.
-    \item \homework{} \begin{enumerate}[label=(\alph*)]
+    \item \begin{enumerate}[label=(\alph*)]
         \item Show that the set of $m \times n$ matrices of rank at most $r$ is closed in $\mathbb{R}^{m \times n}$. (Hint: the rank is at most $r$ if and only if all $(r + 1) \times (r + 1)$ minors are $0$.)
         \item Show that every square matrix $A$ is a limit of invertible matrices. (Hint: $\det(A + tI)$ is a polynomial in $t$.) So $\mathrm{GL}(n, \mathbb{R})$ is open and dense in $\mathbb{R}^{n \times n}$.
     \end{enumerate}
     \item Which of the following sets are compact? (a) The closed unit ball of the $\ell_1$ norm in $\mathbb{R}^n$; (b) $\{(x, y) : xy = 1\}$; (c) $\mathrm{SO}(n)$; (d) $\mathrm{GL}(n, \mathbb{R})$; (e) the ellipsoid $\{\mathbf{x} : \mathbf{x}^\top A\mathbf{x} \leq 1\}$ for a symmetric positive definite $A$; (f) the same set for $A = \diag(1, -1)$.
     \item \homework{} Show that the regularized logistic regression loss $\frac{1}{N}\sum_i \log(1 + e^{-y_i\mathbf{w}^\top\mathbf{x}_i}) + \lambda\norm{\mathbf{w}}^2$ with $\lambda > 0$ has a global minimum, and that it is unique. (Use Proposition~\ref{L3-prop:coercive} and Lecture~3.)
     \item Let $A \in \mathbb{R}^{n \times n}$. Show that $N(\mathbf{x}) = \norm{A\mathbf{x}}$ is a norm if and only if $A$ is invertible, and that the best constants in $c\norm{\mathbf{x}} \leq N(\mathbf{x}) \leq C\norm{\mathbf{x}}$ are the smallest and the largest singular value of $A$ (Lecture~2).
-    \item Use the iteration $x_{k+1} = \cos x_k$ with $x_0 = 1$ to compute the solution of $\cos x = x$ to six decimal places. How many steps does the a priori bound of Theorem~\ref{L3-thm:banach} require, and how many do you actually need?
+    \item \homework{} Use the iteration $x_{k+1} = \cos x_k$ with $x_0 = 1$ to compute the solution of $\cos x = x$ to six decimal places. How many steps does the a priori bound of Theorem~\ref{L3-thm:banach} require, and how many do you actually need?
     \item Show that $f(x) = x + \frac{1}{2}\tanh(x)$ is a homeomorphism of $\mathbb{R}$, and compute $f^{-1}(1)$ with the iteration of Corollary~\ref{L3-cor:residual}, starting at $x_0 = 0$. Is $f$ a diffeomorphism?
-    \item At which points of the folium $x^3 + y^3 = 3xy$ can the curve not be written locally as a graph $y = g(x)$? Compute $g'(x)$ at the point $(\frac{3}{2}, \frac{3}{2})$.
-    \item \begin{enumerate}[label=(\alph*)]
+    \item \homework{} At which points of the folium $x^3 + y^3 = 3xy$ can the curve not be written locally as a graph $y = g(x)$? Compute $g'(x)$ at the point $(\frac{3}{2}, \frac{3}{2})$.
+    \item \homework{} \begin{enumerate}[label=(\alph*)]
         \item Find the tangent space of the sphere $x^2 + y^2 + z^2 = 9$ at $(1, 2, 2)$ as $\Null DF$, and the tangent plane $(1, 2, 2) + T_{(1, 2, 2)}M$ as an equation.
         \item Show that $T_Q \mathrm{O}(n) = \{QK : K^\top = -K\}$ and $T_I \mathrm{SL}(n, \mathbb{R}) = \{H : \tr H = 0\}$ have the dimensions predicted by Example~\ref{L3-ex:submanifolds}.
     \end{enumerate}
@@ -3692,23 +3692,23 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Let $M = \{\mathbf{x} \in \mathbb{R}^2 : 1 \leq \norm{\mathbf{x}} \leq 2\}$ be the closed annulus, with the standard orientation. Show that $M$ is a submanifold with boundary, describe $\partial M$ with the induced orientation, and verify Theorem~\ref{L3-thm:stokes} for $\omega = x_1\, dx_2$ by computing both sides.
         \item Let $\omega$ be a $1$-form on $\mathbb{R}^3$. Show in two ways that $\int_{S^2} d\omega = 0$: with Theorem~\ref{L3-thm:stokes} for $S^2$, and with Theorem~\ref{L3-thm:stokes} for the closed upper and lower hemispheres, whose induced orientations traverse the equator in opposite directions.
     \end{enumerate}
-    \item\label{L3-ex3:thomae} (Riemann integrability.)
+    \item\label{L3-ex3:thomae} \homework{} (Riemann integrability.)
     \begin{enumerate}[label=(\alph*)]
         \item Show from Definition~\ref{L3-def:riemann}, with the partitions of $[0, 1]$ into $k$ intervals of equal length, that $\int_0^1 e^x\, dx = e - 1$. (Hint: the lower and upper sums are geometric sums, and $k(e^{1/k} - 1) \to 1$.)
         \item Let $f$ be Thomae's function on $[0, 1]$ (Remark~\ref{L3-rem:lebesgue-criterion}). Show that $L(f, P) = 0$ for every partition $P$, and that for every $\varepsilon > 0$, only finitely many points $x$ have $f(x) \geq \varepsilon$. Conclude that $f$ is Riemann integrable with $\int_0^1 f(x)\, dx = 0$, and that $f$ is continuous exactly at the irrational numbers.
     \end{enumerate}
-    \item (The Gamma function and Gaussian moments.)
+    \item \homework{} (The Gamma function and Gaussian moments.)
     \begin{enumerate}[label=(\alph*)]
         \item Show that $\Gamma(n + \frac{1}{2}) = \frac{(2n)!}{4^nn!}\sqrt{\pi}$ for $n = 0, 1, 2, \ldots$, and compute $\Gamma(\frac{5}{2})$.
         \item Use the substitution $x = \frac{t^2}{2}$ to show that $\int_{-\infty}^\infty t^{2k}e^{-t^2/2}\, dt = 2^{k + 1/2}\,\Gamma(k + \frac{1}{2})$, and conclude that the standard normal density $\varphi(t) = \frac{1}{\sqrt{2\pi}}e^{-t^2/2}$ has the moments $\int_{-\infty}^\infty t^{2k}\varphi(t)\, dt = (2k - 1)(2k - 3)\cdots 3 \cdot 1$. Why are the odd moments $0$?
     \end{enumerate}
-    \item (Wallis' product.) Let $I_n = \int_0^{\pi/2}\sin^n x\, dx$, as in Example~\ref{L3-ex:by-parts}.
+    \item \homework{} (Wallis' product.) Let $I_n = \int_0^{\pi/2}\sin^n x\, dx$, as in Example~\ref{L3-ex:by-parts}.
     \begin{enumerate}[label=(\alph*)]
         \item Show that $I_{2k} = \frac{2k - 1}{2k} \cdot \frac{2k - 3}{2k - 2}\cdots\frac{1}{2} \cdot \frac{\pi}{2}$ and $I_{2k+1} = \frac{2k}{2k + 1} \cdot \frac{2k - 2}{2k - 1}\cdots\frac{2}{3}$.
         \item Show that $I_{2k+1} \leq I_{2k} \leq I_{2k-1}$, and conclude that $\frac{I_{2k}}{I_{2k+1}} \to 1$.
         \item Deduce Wallis' product $\frac{\pi}{2} = \lim_{k \to \infty}\prod_{j=1}^k \frac{(2j)^2}{(2j - 1)(2j + 1)} = \frac{2}{1} \cdot \frac{2}{3} \cdot \frac{4}{3} \cdot \frac{4}{5} \cdot \frac{6}{5} \cdots$.
     \end{enumerate}
-    \item (Improper integrals and series.)
+    \item \homework{} (Improper integrals and series.)
     \begin{enumerate}[label=(\alph*)]
         \item For which $p > 0$ do the integrals $\int_0^\infty \frac{dx}{x^p(1 + x)}$ and $\int_2^\infty \frac{dx}{x(\log x)^p}$ converge?
         \item (The integral test.) Let $f \geq 0$ be nonincreasing on $[1, \infty)$. Show that $\sum_{n=2}^N f(n) \leq \int_1^N f(x)\, dx \leq \sum_{n=1}^{N-1} f(n)$, and conclude that $\sum_n f(n)$ converges if and only if $\int_1^\infty f(x)\, dx$ converges. Which of the series $\sum_{n \geq 2}\frac{1}{n\log n}$ and $\sum_{n \geq 2}\frac{1}{n(\log n)^2}$ converge?
@@ -3718,19 +3718,19 @@ which replaces the determinant of a Jacobian by the integral of a trace, estimat
         \item Show that $F'(a) = -\int_0^\infty e^{-ax}\sin x\, dx = -\frac{1}{1 + a^2}$, justifying the differentiation under the integral sign with Example~\ref{L3-ex:escaping-mass}, and that $|F(a)| \leq \frac{1}{a}$. Conclude that $F(a) = \frac{\pi}{2} - \arctan a$.
         \item One can show that $F(a) \to \int_0^\infty \frac{\sin x}{x}\, dx$ as $a \downarrow 0$, for example by writing both integrals as alternating series of integrals over the intervals $[k\pi, (k + 1)\pi]$. Conclude that the improper integral of Example~\ref{L3-ex:sinc} is $\frac{\pi}{2}$, although $\frac{\sin x}{x}$ is not Lebesgue integrable.
     \end{enumerate}
-    \item (Convergence theorems.)
+    \item \homework{} (Convergence theorems.)
     \begin{enumerate}[label=(\alph*)]
         \item Show that $\int_0^\infty \frac{x}{e^x - 1}\, dx = \sum_{k=1}^\infty \frac{1}{k^2}$, by expanding $\frac{1}{e^x - 1} = \sum_{k \geq 1}e^{-kx}$. (The value is $\frac{\pi^2}{6}$.)
         \item Show that $\lim_{n \to \infty}\int_0^n \big(1 + \frac{x}{n}\big)^ne^{-2x}\, dx = 1$. (Hint: $(1 + \frac{x}{n})^n \leq e^x$.)
         \item Let $f$ be Lebesgue integrable on $\mathbb{R}$. Show that $\int_{[-n, n]} f\, d\lambda \to \int f\, d\lambda$ as $n \to \infty$, and that $F(x) = \int_{(-\infty, x]} f\, d\lambda$ is continuous.
     \end{enumerate}
-    \item (Measures.) Let $(\Omega, \mathcal{F}, \mu)$ be a measure space.
+    \item \homework{} (Measures.) Let $(\Omega, \mathcal{F}, \mu)$ be a measure space.
     \begin{enumerate}[label=(\alph*)]
         \item Let $\Omega$ be uncountable. Show that the sets $A$ for which $A$ or $A^c$ is countable form a $\sigma$-algebra, and that $\mu(A) = 0$ for countable $A$ and $\mu(A) = 1$ otherwise defines a measure on it. For $\Omega = \mathbb{R}$, is $[0, 1]$ in this $\sigma$-algebra?
         \item (Densities.) Let $p: \Omega \to [0, \infty]$ be measurable. Show that $\nu(A) = \int_A p\, d\mu$ is a measure, and that $\int g\, d\nu = \int gp\, d\mu$ for every measurable $g \geq 0$. (Hint: first for indicator functions, then for simple functions, then with monotone convergence.)
         \item (Image measures.) Let $f: \Omega \to \mathbb{R}^n$ be measurable. Show that $\int g\, d(f_*\mu) = \int g \circ f\, d\mu$ for every measurable $g: \mathbb{R}^n \to [0, \infty]$, in the same way as in (b).
     \end{enumerate}
-    \item (Fubini--Tonelli.)
+    \item \homework{} (Fubini--Tonelli.)
     \begin{enumerate}[label=(\alph*)]
         \item (Frullani's integral.) Let $0 < a < b$. Write $\frac{e^{-ax} - e^{-bx}}{x} = \int_a^b e^{-tx}\, dt$, and use Tonelli's theorem to show that $\int_0^\infty \frac{e^{-ax} - e^{-bx}}{x}\, dx = \log\frac{b}{a}$.
         \item (The Beta function.) For $a, b > 0$, write $\Gamma(a)\Gamma(b) = \int_0^\infty\int_0^\infty x^{a-1}y^{b-1}e^{-x-y}\, dx\, dy$, and substitute $x = uv$, $y = u(1 - v)$ with $u > 0$ and $0 < v < 1$ to show that
@@ -3867,7 +3867,7 @@ y = X @ w_true + 0.5 * rng.normal(size=N)
         \item With a constant step size, SGD stops improving at some level. Try the decreasing step sizes $\eta_k = \frac{\eta_0}{1 + k/1000}$ and compare.
     \end{itemize}
 
-    \item \textbf{Constrained optimization.}
+    \item \homework{} \textbf{Constrained optimization.}
     \begin{itemize}
         \item (Projected gradient ascent.) For a random symmetric positive semidefinite matrix $A = B^\top B$, maximize $\mathbf{x}^\top A\mathbf{x}$ on the unit sphere by repeating $\mathbf{x} \leftarrow \frac{\mathbf{x} + \eta A\mathbf{x}}{\norm{\mathbf{x} + \eta A\mathbf{x}}}$. Compare the result with the top eigenvector from \py{np.linalg.eigh} (Example~\ref{L3-ex:lagrange-eigen}). What happens as $\eta \to \infty$? (Compare with power iteration from Lecture~1.)
         \item (Projected gradient descent.) Let \py{A = rng.normal(size=(30, 10))}, let \py{x_true} be a random vector of norm $3$, and \py{b = A @ x_true + 0.1 * rng.normal(size=30)}. Minimize $\norm{A\mathbf{x} - \mathbf{b}}^2$ subject to $\norm{\mathbf{x}} \leq 1$, by alternating gradient steps with step size $\frac{1}{L}$, where $L = 2\norm{A}_2^2$, with the projection of Example~\ref{L3-ex:kkt-ball}. At the result, compute the multiplier $\mu$ from the stationarity condition, and check all four KKT conditions.
@@ -3922,7 +3922,7 @@ y = X @ w_true + 0.3 * rng.normal(size=N)
         \item For the Rosenbrock function, compute Hessian-vector products as $\frac{1}{2\varepsilon}\big(\nabla f(\mathbf{x} + \varepsilon\mathbf{v}) - \nabla f(\mathbf{x} - \varepsilon\mathbf{v})\big)$, compare them with the exact Hessian, and use them in power iteration to find the largest eigenvalue of the Hessian at the minimum $(1, 1)$. What does it say about the largest stable step size of gradient descent near the minimum?
     \end{itemize}
 
-    \item \textbf{Numerical integration.} Implement the left Riemann sum, the midpoint rule, the trapezoid rule and Simpson's rule $\frac{h}{6}\sum_i\big(f(x_{i-1}) + 4f(\frac{x_{i-1} + x_i}{2}) + f(x_i)\big)$ for $k$ intervals of length $h = \frac{b - a}{k}$, without loops (use \py{np.linspace} and \py{np.sum}).
+    \item \homework{} \textbf{Numerical integration.} Implement the left Riemann sum, the midpoint rule, the trapezoid rule and Simpson's rule $\frac{h}{6}\sum_i\big(f(x_{i-1}) + 4f(\frac{x_{i-1} + x_i}{2}) + f(x_i)\big)$ for $k$ intervals of length $h = \frac{b - a}{k}$, without loops (use \py{np.linspace} and \py{np.sum}).
     \begin{itemize}
         \item For $\int_0^1 e^{-x^2}\, dx = \frac{\sqrt{\pi}}{2}\operatorname{erf}(1)$ (use \py{math.erf}), plot the errors of the four rules against $k = 2, 4, 8, \ldots, 2^{12}$ with \py{plt.loglog}, and estimate the order of each rule from the slopes. You should find $1$, $2$, $2$ and $4$.
         \item Repeat this for $\int_0^1 \sqrt{x}\, dx = \frac{2}{3}$. Why do the rules converge more slowly? Substitute $x = t^2$ and try again.
@@ -3930,7 +3930,7 @@ y = X @ w_true + 0.3 * rng.normal(size=N)
         \item Compute $\int_0^1 x^{-x}\, dx$ numerically, and compare it with the partial sums of $\sum_n n^{-n}$ (Example~\ref{L3-ex:sophomore}). How many terms give $12$ correct digits?
     \end{itemize}
 
-    \item \textbf{Riemann and Lebesgue sums.} Let $f(x) = 1 + 0.8\sin(1.5x)$ on $[0, 3]$, as in Figures~\ref{L3-fig:darboux} and~\ref{L3-fig:lebesgue}, with the integral $3 + \frac{0.8}{1.5}(1 - \cos 4.5)$.
+    \item \homework{} \textbf{Riemann and Lebesgue sums.} Let $f(x) = 1 + 0.8\sin(1.5x)$ on $[0, 3]$, as in Figures~\ref{L3-fig:darboux} and~\ref{L3-fig:lebesgue}, with the integral $3 + \frac{0.8}{1.5}(1 - \cos 4.5)$.
     \begin{itemize}
         \item Compute the lower and upper sums for $k$ equal intervals (approximate $m_i$ and $M_i$ by the minimum and maximum over $100$ points of each interval), and the Lebesgue sums $h\sum_{j \geq 1}\lambda(\{f \geq jh\})$ for $h = 0.4, 0.2, 0.1, \ldots$, where you estimate the lengths $\lambda(\{f \geq c\})$ as $3$ times the fraction of the points of a fine grid on $[0, 3]$ at which $f \geq c$. Plot both errors.
         \item Check the layer cake formula of Example~\ref{L3-ex:layer-cake} for $f(\mathbf{x}) = e^{-\norm{\mathbf{x}}}$ on $\mathbb{R}^2$: estimate the areas of the sets $\{f > t\}$ by counting the points of a grid on $[-30, 30]^2$, integrate over $t$ with the midpoint rule, and compare with $2\pi$.
